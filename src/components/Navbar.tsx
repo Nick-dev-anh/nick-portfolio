@@ -104,18 +104,9 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
           ))}
         </nav>
 
-        {/* Action Controls: Language + Theme + Status + Socials */}
+        {/* Action Controls: Language + Theme + Socials */}
         <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
           
-          {/* Availability Pill (Desktop) */}
-          <div className="hidden lg:flex items-center space-x-2 rtl:space-x-reverse px-3 py-1 rounded-full bg-slate-900 text-lime border border-slate-800 dark:bg-lime/10 dark:text-lime dark:border-lime/30 text-xs font-mono select-none shadow-sm">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-radar-ping absolute inline-flex h-full w-full rounded-full bg-lime opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-lime"></span>
-            </span>
-            <span>{t.nav.available}</span>
-          </div>
-
           {/* Bilingual Language Switcher Button */}
           <button
             type="button"
@@ -182,16 +173,8 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
       {mobileMenuOpen && (
         <div
           id="mobile-nav"
-          className="md:hidden border-b border-slate-800 bg-slate-950 px-4 pt-4 pb-6 space-y-4 animate-in fade-in slide-in-from-top-2"
+          className="md:hidden border-b border-slate-800 bg-slate-950 px-4 pt-3 pb-6 space-y-4 animate-in fade-in slide-in-from-top-2"
         >
-          <div className="flex items-center space-x-2 rtl:space-x-reverse px-3 py-1.5 rounded-full bg-lime/10 border border-lime/30 text-xs font-mono text-lime w-fit">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-radar-ping absolute inline-flex h-full w-full rounded-full bg-lime opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-lime"></span>
-            </span>
-            <span>{t.nav.available}</span>
-          </div>
-
           <nav aria-label="Mobile Navigation" className="flex flex-col space-y-1 pt-1">
             {navLinks.map((link) => (
               <a
