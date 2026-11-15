@@ -100,7 +100,11 @@ export function Hero({ isLoading = false }: HeroProps) {
 
                     {/* Title & Headline */}
                     <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-950 dark:text-white mb-4">
-                      {t.hero.greeting} <span className="text-lime">{t.hero.name}</span>{t.hero.suffix ? ` ${t.hero.suffix}` : ""}.
+                      {t.hero.greeting}{" "}
+                      <span className="text-lime font-black [paint-order:stroke_fill] [-webkit-text-stroke:2.5px_#05070a] [text-shadow:_0_2px_4px_rgba(0,0,0,0.6)] dark:[-webkit-text-stroke:0px] dark:[text-shadow:none] px-1 inline-block">
+                        {t.hero.name}
+                      </span>
+                      {t.hero.suffix ? ` ${t.hero.suffix}` : ""}.
                     </h1>
                     
                     <p className="text-lg sm:text-xl font-bold text-slate-950 dark:text-slate-light mb-4 leading-relaxed">
