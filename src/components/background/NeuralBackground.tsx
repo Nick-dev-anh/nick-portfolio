@@ -17,12 +17,14 @@ export interface NeuralBackgroundProps {
   className?: string;
   style?: React.CSSProperties;
   forceDark?: boolean;
+  onReady?: () => void;
 }
 
 export function NeuralBackground({
   className = "fixed inset-0 w-full h-full pointer-events-none will-change-transform",
   style,
   forceDark = false,
+  onReady,
 }: NeuralBackgroundProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { isDark } = useTheme();
@@ -207,6 +209,12 @@ export function NeuralBackground({
 
     animId = requestAnimationFrame(render);
 
+    if (onReady) {
+      requestAnimationFrame(() => {
+        onReady();
+      });
+    }
+
     return () => {
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
@@ -214,7 +222,7 @@ export function NeuralBackground({
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [effectiveIsDark]);
+  }, [effectiveIsDark, onReady]);
 
   return (
     <canvas

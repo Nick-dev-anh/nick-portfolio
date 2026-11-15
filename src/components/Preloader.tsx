@@ -106,23 +106,31 @@ const DEBRIS_CONFIG = [
   { ratio: 0.98, jitter: -4, size: 1.2, color: "#059669" },
 ];
 
+export type PreloaderPhase = "bg_initial" | "active_boot" | "ascending" | "finished";
+
 export function Preloader({ onComplete }: PreloaderProps) {
-  const [progress, setProgress] = useState<number>(4);
+  const [phase, setPhase] = useState<PreloaderPhase>("bg_initial");
+  const [progress, setProgress] = useState<number>(0);
   const [logIndex, setLogIndex] = useState<number>(0);
-  const [isAscending, setIsAscending] = useState<boolean>(false);
-  const [isFinished, setIsFinished] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
 
-  // Status refs
-  const isFinishedRef = useRef<boolean>(false);
-  const isAscendingRef = useRef<boolean>(false);
+  // Status refs for synchronous, race-condition-free event and animation handling
+  const phaseRef = useRef<PreloaderPhase>("bg_initial");
   const currentDistanceRef = useRef<number>(0);
   const animFrameRef = useRef<number | null>(null);
+  const bootTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // DOM refs
   const avatarCardRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<SVGPathElement>(null);
   const orbitingLogoRef = useRef<HTMLDivElement>(null);
+
+  // Synchronous phase updater
+  const updatePhase = useCallback((newPhase: PreloaderPhase) => {
+    phaseRef.current = newPhase;
+    setPhase(newPhase);
+  }, []);
 
   // Meteorite Engine DOM refs (Direct screen-space hardware acceleration)
   const flyingLogoRef = useRef<HTMLDivElement>(null);
@@ -137,26 +145,55 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
   // Immediate finish handler
   const handleImmediateFinish = useCallback(() => {
-    if (isFinishedRef.current) return;
-    isFinishedRef.current = true;
-    setIsFinished(true);
+    if (phaseRef.current === "finished") return;
+    updatePhase("finished");
     if (animFrameRef.current !== null) {
       cancelAnimationFrame(animFrameRef.current);
+    }
+    if (bootTimeoutRef.current) {
+      clearTimeout(bootTimeoutRef.current);
+    }
+    if (progressIntervalRef.current) {
+      clearInterval(progressIntervalRef.current);
     }
     if (onComplete) {
       onComplete();
     }
-  }, [onComplete]);
+  }, [onComplete, updatePhase]);
+
+  // Stage 1 -> Stage 2 Handshake: Called when NeuralBackground renders its first frame
+  const handleBgReady = useCallback(() => {
+    if (phaseRef.current !== "bg_initial") return;
+    // Dwell for 350ms so user registers the ambient neural space before UI ignition
+    if (bootTimeoutRef.current) clearTimeout(bootTimeoutRef.current);
+    bootTimeoutRef.current = setTimeout(() => {
+      if (phaseRef.current === "bg_initial") {
+        updatePhase("active_boot");
+      }
+    }, 350);
+  }, [updatePhase]);
+
+  // Failsafe timer (450ms) ensures progression even if canvas context is delayed
+  useEffect(() => {
+    const failsafe = setTimeout(() => {
+      if (phaseRef.current === "bg_initial") {
+        updatePhase("active_boot");
+      }
+    }, 450);
+    return () => clearTimeout(failsafe);
+  }, [updatePhase]);
 
   // Launch Celestial Meteorite Ascension
   const triggerLogoAscension = useCallback(() => {
-    if (isAscendingRef.current || isFinishedRef.current) return;
-    isAscendingRef.current = true;
-    setIsAscending(true);
+    if (phaseRef.current === "ascending" || phaseRef.current === "finished") return;
+    updatePhase("ascending");
 
     // Stop perimeter loop animation
     if (animFrameRef.current !== null) {
       cancelAnimationFrame(animFrameRef.current);
+    }
+    if (progressIntervalRef.current) {
+      clearInterval(progressIntervalRef.current);
     }
 
     try {
@@ -192,7 +229,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
       const maxTrailLength = Math.min(220, totalDistance * 0.55);
 
       const flightTick = (now: number) => {
-        if (isFinishedRef.current) return;
+        if (phaseRef.current === "finished") return;
 
         const elapsed = now - startTime;
         const p = Math.min(1, elapsed / duration);
@@ -329,8 +366,8 @@ export function Preloader({ onComplete }: PreloaderProps) {
       if (e) {
         e.stopPropagation();
       }
-      if (isFinishedRef.current) return;
-      if (!isAscendingRef.current) {
+      if (phaseRef.current === "finished") return;
+      if (phaseRef.current !== "ascending") {
         triggerLogoAscension();
       } else {
         handleImmediateFinish();
@@ -342,24 +379,24 @@ export function Preloader({ onComplete }: PreloaderProps) {
   // Hard Failsafe: Preloader is guaranteed to dismiss within 4.8s under all circumstances
   useEffect(() => {
     const failsafe = setTimeout(() => {
-      if (!isFinishedRef.current) {
+      if (phaseRef.current !== "finished") {
         handleImmediateFinish();
       }
     }, 4800);
     return () => clearTimeout(failsafe);
   }, [handleImmediateFinish]);
 
-  // Instant kickoff & smooth numeric progress counter (~1.8s duration)
+  // Staged numeric progress counter (~1.8s duration) - only runs during active_boot
   useEffect(() => {
-    if (isAscendingRef.current || isFinishedRef.current) return;
+    if (phase !== "active_boot") return;
 
-    // Immediate first tick on mount to eliminate any 1st-frame hesitation
-    setProgress((p) => Math.max(p, 8));
+    // Immediate first tick upon UI ignition
+    setProgress((p) => Math.max(p, 4));
 
-    const interval = setInterval(() => {
+    progressIntervalRef.current = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
-          clearInterval(interval);
+          if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
           setTimeout(triggerLogoAscension, 160);
           return 100;
         }
@@ -376,17 +413,23 @@ export function Preloader({ onComplete }: PreloaderProps) {
       });
     }, 28);
 
-    return () => clearInterval(interval);
-  }, [triggerLogoAscension]);
+    return () => {
+      if (progressIntervalRef.current) {
+        clearInterval(progressIntervalRef.current);
+      }
+    };
+  }, [phase, triggerLogoAscension]);
 
-  // Continuous perimeter orbit loop (2.4s per loop for extra smoothness)
+  // Continuous perimeter orbit loop (2.4s per loop) - only runs during active_boot
   useEffect(() => {
+    if (phase !== "active_boot") return;
+
     const loopDuration = 2400; // 2.4s per circuit
     const trailLength = 95; // px
     const startTime = performance.now();
 
     const tick = (now: number) => {
-      if (isAscendingRef.current || isFinishedRef.current) return;
+      if (phaseRef.current !== "active_boot") return;
 
       try {
         if (orbitingLogoRef.current) {
@@ -418,7 +461,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         cancelAnimationFrame(animFrameRef.current);
       }
     };
-  }, []);
+  }, [phase]);
 
   // Keyboard skip listener
   useEffect(() => {
@@ -432,8 +475,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleSkip]);
 
+  // Convenience booleans for JSX animations
+  const isBgOnly = phase === "bg_initial";
+  const isAscending = phase === "ascending";
+
   // If finished, return null immediately
-  if (isFinished) {
+  if (phase === "finished") {
     return null;
   }
 
@@ -453,6 +500,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         {/* Interactive Neural Tensor Graph Background in Preloader */}
         <NeuralBackground
           forceDark
+          onReady={handleBgReady}
           className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
           style={{ zIndex: 1 }}
         />
@@ -466,11 +514,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
           style={{ zIndex: 2 }}
         />
 
-        {/* Top Header Bar (initial=false ensures immediate SSR visibility) */}
+        {/* Top Header Bar (Staged entrance once background is ready) */}
         <motion.div
-          initial={false}
-          animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? -20 : 0 }}
-          transition={{ duration: 0.2 }}
+          initial={{ opacity: 0, y: -12 }}
+          animate={{
+            opacity: isBgOnly ? 0 : isAscending ? 0 : 1,
+            y: isBgOnly ? -12 : isAscending ? -20 : 0,
+          }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="w-full flex items-center justify-between text-xs font-mono text-slate-400 z-10"
         >
           <div className="flex items-center space-x-2 rtl:space-x-reverse">
@@ -489,13 +540,15 @@ export function Preloader({ onComplete }: PreloaderProps) {
           </button>
         </motion.div>
 
-        {/* Center Stage: Cyber Avatar Card & Orbiting Logo (Immediately disappears when flight starts) */}
+        {/* Center Stage: Cyber Avatar Card & Orbiting Logo (Staged entrance after background settles) */}
         <motion.div
+          initial={{ opacity: 0, scale: 0.92, y: 10 }}
           animate={{
-            opacity: isAscending ? 0 : 1,
-            scale: isAscending ? 0.8 : 1,
+            opacity: isBgOnly ? 0 : isAscending ? 0 : 1,
+            scale: isBgOnly ? 0.92 : isAscending ? 0.8 : 1,
+            y: isBgOnly ? 10 : isAscending ? 20 : 0,
           }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
+          transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col items-center justify-center space-y-6 z-10 text-center max-w-sm w-full"
         >
           {/* Centerpiece Container (152px x 152px) */}
@@ -676,11 +729,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
           </motion.div>
         </motion.div>
 
-        {/* Bottom Skip Indicator (initial=false ensures immediate SSR visibility) */}
+        {/* Bottom Skip Indicator (Staged entrance once background is ready) */}
         <motion.div
-          initial={false}
-          animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? 15 : 0 }}
-          transition={{ duration: 0.2 }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{
+            opacity: isBgOnly ? 0 : isAscending ? 0 : 1,
+            y: isBgOnly ? 8 : isAscending ? 15 : 0,
+          }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="text-[11px] font-mono text-slate-400 flex items-center space-x-2 rtl:space-x-reverse z-10"
         >
           <span>Click anywhere or press</span>
