@@ -90,7 +90,7 @@ interface AscensionState {
   endX: number;
   endY: number;
   scale: number;
-  tailAngleDeg: number;
+  cssRotation: number;
 }
 
 export function Preloader({ onComplete }: PreloaderProps) {
@@ -150,29 +150,30 @@ export function Preloader({ onComplete }: PreloaderProps) {
       const endY = targetRect && targetRect.height > 0 ? targetRect.top + targetRect.height / 2 : 32;
       const targetScale = targetRect && targetRect.width > 0 ? targetRect.width / 28 : 1.3;
 
-      // 3. Flight vector angle & flowing light trail angle
-      const dx = endX - startX;
-      const dy = endY - startY;
-      const flightAngleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
-      // The comet tail points directly BEHIND the direction of flight
-      const tailAngleDeg = flightAngleDeg - 90;
+      // 3. Exact geometrical back-vector for the trailing green light stream:
+      // Vector pointing directly backwards from logo (end) to start:
+      const backX = startX - endX;
+      const backY = startY - endY;
+      const tailAngle = Math.atan2(backY, backX) * (180 / Math.PI);
+      // Since origin-top div extends downward (+90 deg), subtract 90 deg for CSS rotate:
+      const cssRotation = tailAngle - 90;
 
       setAscension({
         startX,
         startY,
         endX,
         endY,
-        scale: Math.max(1.1, targetScale),
-        tailAngleDeg,
+        scale: Math.max(1.15, targetScale),
+        cssRotation,
       });
     } catch {
       // Safe fallback
     }
 
-    // After rocket flight completes (650ms), finish preloader
+    // After rocket flight completes (1.15s), finish preloader
     setTimeout(() => {
       handleImmediateFinish();
-    }, 650);
+    }, 1150);
   }, [handleImmediateFinish]);
 
   // Universal skip
@@ -191,17 +192,17 @@ export function Preloader({ onComplete }: PreloaderProps) {
     [triggerLogoAscension, handleImmediateFinish]
   );
 
-  // Hard Failsafe: Preloader is guaranteed to dismiss within 3.5s under all circumstances
+  // Hard Failsafe: Preloader is guaranteed to dismiss within 4.8s under all circumstances
   useEffect(() => {
     const failsafe = setTimeout(() => {
       if (!isFinishedRef.current) {
         handleImmediateFinish();
       }
-    }, 3500);
+    }, 4800);
     return () => clearTimeout(failsafe);
   }, [handleImmediateFinish]);
 
-  // Smooth numeric progress counter (~2.0s duration)
+  // Smooth & measured numeric progress counter (~2.6s duration)
   useEffect(() => {
     if (isAscendingRef.current || isFinishedRef.current) return;
 
@@ -209,11 +210,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(triggerLogoAscension, 150);
+          setTimeout(triggerLogoAscension, 200);
           return 100;
         }
 
-        const increment = prev < 20 ? 4 : prev < 60 ? 3 : prev < 85 ? 3 : 5;
+        // Measured progression allowing ample time to appreciate the perimeter orbit
+        const increment = prev < 20 ? 3 : prev < 60 ? 2 : prev < 85 ? 2 : 3;
         const next = Math.min(100, prev + increment);
 
         if (next < 25) setLogIndex(0);
@@ -223,14 +225,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
         return next;
       });
-    }, 28);
+    }, 32);
 
     return () => clearInterval(interval);
   }, [triggerLogoAscension]);
 
-  // Continuous perimeter orbit loop
+  // Continuous perimeter orbit loop (2.4s per loop for extra smoothness)
   useEffect(() => {
-    const loopDuration = 2200; // 2.2s per circuit
+    const loopDuration = 2400; // 2.4s per circuit
     const trailLength = 95; // px
     const startTime = performance.now();
 
@@ -300,7 +302,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         <motion.div
           initial={{ opacity: 1 }}
           animate={{ opacity: isAscending ? 0 : 1 }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
           className="absolute inset-0 bg-[#05070A] pointer-events-none"
         />
 
@@ -308,7 +310,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         <motion.div
           initial={{ opacity: 1 }}
           animate={{ opacity: isAscending ? 0 : 1 }}
-          transition={{ duration: 0.4 }}
+          transition={{ duration: 0.6 }}
           className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(57,255,20,0.08),transparent_65%)] pointer-events-none"
         />
 
@@ -316,7 +318,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? -20 : 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.3 }}
           className="w-full flex items-center justify-between text-xs font-mono text-slate-400 z-10"
         >
           <div className="flex items-center space-x-2 rtl:space-x-reverse">
@@ -341,7 +343,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
           <div ref={avatarCardRef} className="relative w-[152px] h-[152px] z-30">
             {/* Ambient radial blur behind avatar card */}
             <div
-              className={`absolute -inset-6 bg-lime/15 rounded-full blur-2xl pointer-events-none transition-opacity duration-300 ${
+              className={`absolute -inset-6 bg-lime/15 rounded-full blur-2xl pointer-events-none transition-opacity duration-500 ${
                 isAscending ? "opacity-0" : "opacity-100"
               }`}
             />
@@ -350,9 +352,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
             <motion.div
               animate={{
                 opacity: isAscending ? 0 : 1,
-                scale: isAscending ? 0.92 : 1,
+                scale: isAscending ? 0.94 : 1,
               }}
-              transition={{ duration: 0.35, ease: "easeOut" }}
+              transition={{ duration: 0.5, ease: "easeOut" }}
               className="relative w-full h-full rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-md"
             >
               {!imgError ? (
@@ -391,7 +393,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
             {/* Static perimeter track & laser trail SVG (Fades out when launch begins) */}
             <motion.div
               animate={{ opacity: isAscending ? 0 : 1 }}
-              transition={{ duration: 0.15 }}
+              transition={{ duration: 0.2 }}
               className="absolute inset-0 pointer-events-none"
             >
               <svg
@@ -458,7 +460,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
           {/* Surrounding Telemetry, Title, & Progress Bar */}
           <motion.div
             animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? 20 : 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.35 }}
             className="w-full space-y-6"
           >
             {/* Brand Title with Terminal Cursor */}
@@ -518,7 +520,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         </motion.div>
       </div>
 
-      {/* DEDICATED VIEWPORT-ANCHORED ASCENDING ROCKET MONOGRAM WITH FLOWING GREEN LIGHT */}
+      {/* DEDICATED VIEWPORT-ANCHORED ASCENDING ROCKET MONOGRAM WITH ACCURATE FLOWING GREEN LIGHT STREAM */}
       <AnimatePresence>
         {isAscending && ascension && (
           <motion.div
@@ -536,34 +538,44 @@ export function Preloader({ onComplete }: PreloaderProps) {
               opacity: 1,
             }}
             transition={{
-              duration: 0.65,
-              ease: [0.16, 1, 0.3, 1],
+              duration: 1.15,
+              ease: [0.22, 1, 0.36, 1], // Silky smooth cinematic deceleration
             }}
             className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[60] will-change-transform flex items-center justify-center"
           >
-            {/* FLOWING GREEN LIGHT STREAM (Angled directly behind the flight path) */}
-            <div
+            {/* FLOWING GREEN LIGHT STREAM (Geometrically locked directly behind the logo) */}
+            <motion.div
               style={{
-                transform: `rotate(${ascension.tailAngleDeg}deg)`,
+                transform: `rotate(${ascension.cssRotation}deg)`,
               }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 origin-top w-4 h-36 sm:h-52 pointer-events-none z-0 flex flex-col items-center"
+              initial={{ scaleY: 0.1, opacity: 0 }}
+              animate={{
+                scaleY: [0.1, 1, 1, 0.1],
+                opacity: [0, 1, 1, 0],
+              }}
+              transition={{
+                duration: 1.15,
+                times: [0, 0.2, 0.8, 1],
+                ease: "easeInOut",
+              }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 origin-top w-5 h-44 sm:h-64 pointer-events-none z-0 flex flex-col items-center"
             >
-              {/* Luminous laser beam core */}
-              <div className="w-1.5 h-full bg-gradient-to-b from-white via-lime to-transparent rounded-full shadow-[0_0_20px_#39FF14]" />
-              {/* Diffuse flowing green plasma aura */}
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-lime via-lime/40 to-transparent blur-md rounded-full" />
-              {/* Floating energy particle sparks */}
-              <div className="absolute top-4 w-2.5 h-2.5 rounded-full bg-white blur-[1px] animate-ping" />
-              <div className="absolute top-14 w-2 h-2 rounded-full bg-lime blur-[1px] animate-pulse" />
-              <div className="absolute top-28 w-1.5 h-1.5 rounded-full bg-emerald-400 blur-[1px] opacity-75" />
-            </div>
+              {/* Ultra-bright white/lime laser core */}
+              <div className="w-1.5 h-full bg-gradient-to-b from-white via-lime to-transparent rounded-full shadow-[0_0_24px_#39FF14]" />
+              {/* Luminous diffuse plasma flare */}
+              <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-lime/95 via-lime/35 to-transparent blur-md rounded-full" />
+              {/* Animated energy spark particles drifting along the stream */}
+              <div className="absolute top-5 w-2.5 h-2.5 rounded-full bg-white blur-[1px] animate-ping" />
+              <div className="absolute top-16 w-2 h-2 rounded-full bg-lime blur-[1px] animate-pulse" />
+              <div className="absolute top-32 w-1.5 h-1.5 rounded-full bg-emerald-400 blur-[1px] opacity-75" />
+            </motion.div>
 
             {/* Glowing beacon aura around flying logo */}
-            <div className="absolute -inset-2 bg-lime/70 rounded-full blur-md animate-pulse shadow-[0_0_24px_#39FF14]" />
+            <div className="absolute -inset-2.5 bg-lime/70 rounded-full blur-md animate-pulse shadow-[0_0_28px_#39FF14]" />
 
             {/* Monogram Badge */}
-            <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_16px_rgba(57,255,20,0.95)] z-10">
-              <NickLogo size={28} />
+            <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_18px_rgba(57,255,20,0.95)] z-10">
+              <NickLogo size={30} />
             </div>
           </motion.div>
         )}
