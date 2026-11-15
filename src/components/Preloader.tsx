@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { NickLogo } from "@/components/NickLogo";
 import { Terminal } from "lucide-react";
 
@@ -26,7 +26,7 @@ const straightH = H - 2 * R; // 120px
 const cornerLen = 0.5 * Math.PI * R; // ~25.13px
 const TOTAL_PERIMETER_LEN = 2 * straightW + 2 * straightH + 4 * cornerLen; // ~580.53px
 
-// Analytical perimeter point calculation without DOM SVG methods
+// Analytical perimeter coordinate lookup
 function getPerimeterPoint(dist: number): { x: number; y: number } {
   let d = ((dist % TOTAL_PERIMETER_LEN) + TOTAL_PERIMETER_LEN) % TOTAL_PERIMETER_LEN;
 
@@ -84,21 +84,12 @@ function getPerimeterPoint(dist: number): { x: number; y: number } {
 const PERIMETER_PATH =
   "M 16 0 L 136 0 A 16 16 0 0 1 152 16 L 152 136 A 16 16 0 0 1 136 152 L 16 152 A 16 16 0 0 1 0 136 L 0 16 A 16 16 0 0 1 16 0 Z";
 
-interface AscensionState {
-  startX: number;
-  startY: number;
-  endX: number;
-  endY: number;
-  cssRotation: number;
-}
-
 export function Preloader({ onComplete }: PreloaderProps) {
   const [progress, setProgress] = useState<number>(0);
   const [logIndex, setLogIndex] = useState<number>(0);
   const [isAscending, setIsAscending] = useState<boolean>(false);
   const [isFinished, setIsFinished] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
-  const [ascension, setAscension] = useState<AscensionState | null>(null);
 
   // Status refs
   const isFinishedRef = useRef<boolean>(false);
@@ -110,6 +101,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
   const avatarCardRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<SVGPathElement>(null);
   const orbitingLogoRef = useRef<HTMLDivElement>(null);
+
+  // Flight Rocket & Trail DOM refs (Direct screen-space hardware acceleration)
+  const flyingLogoRef = useRef<HTMLDivElement>(null);
+  const beamCoreRef = useRef<SVGLineElement>(null);
+  const beamPlasmaRef = useRef<SVGLineElement>(null);
+  const beamAuraRef = useRef<SVGLineElement>(null);
+  const beamGradHeadRef = useRef<SVGStopElement>(null);
+  const beamGradTailRef = useRef<SVGStopElement>(null);
 
   // Immediate finish handler
   const handleImmediateFinish = useCallback(() => {
@@ -136,18 +135,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
 
     try {
-      // Navbar target element measurement
+      // 1. Navbar target measurement
       const targetEl = document.getElementById("navbar-logo-target");
       const targetRect = targetEl?.getBoundingClientRect();
 
-      // Destination coordinates for exact 36x36 alignment
       const endX = targetRect && targetRect.width > 0 ? targetRect.left : 40;
       const endY = targetRect && targetRect.height > 0 ? targetRect.top : 14;
 
-      const targetCenterX = endX + 18;
-      const targetCenterY = endY + 18;
-
-      // Departure coordinates on avatar card perimeter
+      // 2. Departure coordinates on avatar card perimeter
       const cardRect = avatarCardRef.current?.getBoundingClientRect();
       const pt = getPerimeterPoint(currentDistanceRef.current);
       const startCenterX = cardRect ? cardRect.left + pt.x : window.innerWidth / 2;
@@ -156,27 +151,84 @@ export function Preloader({ onComplete }: PreloaderProps) {
       const startX = startCenterX - 18;
       const startY = startCenterY - 18;
 
-      // Mathematical back-vector pointing from target directly back toward start
-      const backX = startCenterX - targetCenterX;
-      const backY = startCenterY - targetCenterY;
-      const tailAngle = Math.atan2(backY, backX) * (180 / Math.PI);
-      const cssRotation = tailAngle - 90;
+      // Trajectory vector
+      const dx = endX - startX;
+      const dy = endY - startY;
+      const totalDistance = Math.hypot(dx, dy) || 1;
+      const ux = dx / totalDistance;
+      const uy = dy / totalDistance;
 
-      setAscension({
-        startX,
-        startY,
-        endX,
-        endY,
-        cssRotation,
-      });
+      // 3. Screen-Space 120fps Native Flight Loop (1.25s duration)
+      const duration = 1250; // 1.25s smooth majestic glide
+      const startTime = performance.now();
+      const maxTrailLength = Math.min(180, totalDistance * 0.45);
+
+      const flightTick = (now: number) => {
+        if (isFinishedRef.current) return;
+
+        const elapsed = now - startTime;
+        const p = Math.min(1, elapsed / duration);
+
+        // Cubic-bezier ease-out curve (silky smooth glide into slot)
+        const ease = 1 - Math.pow(1 - p, 3);
+
+        // Current logo top-left coordinate
+        const curX = startX + dx * ease;
+        const curY = startY + dy * ease;
+
+        // Logo center coordinate
+        const headX = curX + 18;
+        const headY = curY + 18;
+
+        // Dynamic flowing trail length: expands on takeoff, streams during flight, absorbs on docking
+        const trailLength =
+          p < 0.2
+            ? maxTrailLength * (p / 0.2)
+            : p > 0.8
+            ? maxTrailLength * ((1 - p) / 0.2)
+            : maxTrailLength;
+
+        // Tail coordinate strictly locked directly behind the logo's center
+        const tailX = headX - trailLength * ux;
+        const tailY = headY - trailLength * uy;
+
+        // Update flying logo position with sub-pixel zero-offset precision
+        if (flyingLogoRef.current) {
+          flyingLogoRef.current.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
+        }
+
+        // Update exact SVG laser beam coordinates (pinned to headX, headY)
+        if (beamCoreRef.current) {
+          beamCoreRef.current.setAttribute("x1", headX.toFixed(1));
+          beamCoreRef.current.setAttribute("y1", headY.toFixed(1));
+          beamCoreRef.current.setAttribute("x2", tailX.toFixed(1));
+          beamCoreRef.current.setAttribute("y2", tailY.toFixed(1));
+        }
+        if (beamPlasmaRef.current) {
+          beamPlasmaRef.current.setAttribute("x1", headX.toFixed(1));
+          beamPlasmaRef.current.setAttribute("y1", headY.toFixed(1));
+          beamPlasmaRef.current.setAttribute("x2", tailX.toFixed(1));
+          beamPlasmaRef.current.setAttribute("y2", tailY.toFixed(1));
+        }
+        if (beamAuraRef.current) {
+          beamAuraRef.current.setAttribute("x1", headX.toFixed(1));
+          beamAuraRef.current.setAttribute("y1", headY.toFixed(1));
+          beamAuraRef.current.setAttribute("x2", tailX.toFixed(1));
+          beamAuraRef.current.setAttribute("y2", tailY.toFixed(1));
+        }
+
+        if (p < 1) {
+          requestAnimationFrame(flightTick);
+        } else {
+          // Flight arrived with 100% precision: immediately hand off to Navbar
+          handleImmediateFinish();
+        }
+      };
+
+      requestAnimationFrame(flightTick);
     } catch {
-      // Safe fallback
-    }
-
-    // After smooth rocket flight (1.2s), finish preloader
-    setTimeout(() => {
       handleImmediateFinish();
-    }, 1200);
+    }
   }, [handleImmediateFinish]);
 
   // Universal skip
@@ -217,7 +269,6 @@ export function Preloader({ onComplete }: PreloaderProps) {
           return 100;
         }
 
-        // Measured progression allowing ample time to appreciate the perimeter orbit
         const increment = prev < 20 ? 3 : prev < 60 ? 2 : prev < 85 ? 2 : 3;
         const next = Math.min(100, prev + increment);
 
@@ -523,69 +574,85 @@ export function Preloader({ onComplete }: PreloaderProps) {
         </motion.div>
       </div>
 
-      {/* DEDICATED VIEWPORT-ANCHORED ASCENDING ROCKET MONOGRAM WITH STREAMING GREEN COMET LIGHT */}
-      <AnimatePresence>
-        {isAscending && ascension && (
-          <motion.div
-            key="ascending-rocket"
-            initial={{
-              x: ascension.startX,
-              y: ascension.startY,
-              opacity: 1,
-            }}
-            animate={{
-              x: ascension.endX,
-              y: ascension.endY,
-              opacity: 1,
-            }}
-            transition={{
-              duration: 1.2,
-              ease: [0.22, 1, 0.36, 1], // Silky smooth deceleration into the Navbar slot
-            }}
-            className="fixed top-0 left-0 w-[36px] h-[36px] pointer-events-none z-[60] will-change-transform flex items-center justify-center"
-          >
-            {/* SEPARATE UN-MUTATED ROTATION WRAPPER (Preserves exact mathematical back-angle) */}
-            <div
-              style={{
-                transform: `rotate(${ascension.cssRotation}deg)`,
-                transformOrigin: "50% 50%",
-              }}
-              className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center"
-            >
-              {/* FLOWING GREEN LIGHT STREAM (Animated scale & opacity inside static rotation) */}
-              <motion.div
-                initial={{ scaleY: 0.1, opacity: 0 }}
-                animate={{
-                  scaleY: [0.1, 1, 1, 0.1],
-                  opacity: [0, 1, 1, 0],
-                }}
-                transition={{
-                  duration: 1.2,
-                  times: [0, 0.25, 0.82, 1],
-                  ease: "easeInOut",
-                }}
-                style={{ transformOrigin: "50% 0%" }}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 w-8 h-48 sm:h-64 pointer-events-none flex flex-col items-center"
-              >
-                {/* Intense white/lime laser core */}
-                <div className="w-2 h-full bg-gradient-to-b from-white via-lime to-transparent rounded-full shadow-[0_0_24px_#39FF14]" />
-                {/* Wide soft luminous plasma aura */}
-                <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-lime/95 via-lime/30 to-transparent blur-md rounded-full" />
-                {/* Floating energy particle sparks */}
-                <div className="absolute top-5 w-2.5 h-2.5 rounded-full bg-white blur-[1px] animate-ping" />
-                <div className="absolute top-16 w-2 h-2 rounded-full bg-lime blur-[1px] animate-pulse" />
-                <div className="absolute top-32 w-1.5 h-1.5 rounded-full bg-emerald-400 blur-[1px] opacity-75" />
-              </motion.div>
-            </div>
+      {/* FULL-SCREEN SCREEN-SPACE SVG LAYER: MATHEMATICALLY PINNED FLOWING COMET LIGHT BEAM */}
+      {isAscending && (
+        <svg
+          className="fixed inset-0 w-full h-full pointer-events-none z-[58] overflow-visible"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            {/* Laser Stream Glow Filter */}
+            <filter id="flightBeamGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur1" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur2" />
+              <feMerge>
+                <feMergeNode in="blur2" />
+                <feMergeNode in="blur1" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
 
-            {/* Glowing beacon aura around flying logo */}
-            <div className="absolute -inset-1 bg-lime/50 rounded-full blur-md animate-pulse shadow-[0_0_20px_#39FF14] pointer-events-none" />
+            {/* Ambient Wide Plasma Filter */}
+            <filter id="ambientPlasmaGlow" x="-100%" y="-100%" width="300%" height="300%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="16" />
+            </filter>
+          </defs>
 
-            {/* Exact NickLogo (size 36) matching Navbar dimensions with zero outer padding or border */}
-            <NickLogo size={36} className="relative z-10 shrink-0" />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {/* 1. Wide Ambient Plasma Aura */}
+          <line
+            ref={beamAuraRef}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="0"
+            stroke="#39FF14"
+            strokeWidth="28"
+            strokeOpacity="0.35"
+            strokeLinecap="round"
+            filter="url(#ambientPlasmaGlow)"
+          />
+
+          {/* 2. Intense Neon Lime Plasma Beam */}
+          <line
+            ref={beamPlasmaRef}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="0"
+            stroke="#39FF14"
+            strokeWidth="10"
+            strokeOpacity="0.85"
+            strokeLinecap="round"
+            filter="url(#flightBeamGlow)"
+          />
+
+          {/* 3. Razor-Sharp White Laser Core */}
+          <line
+            ref={beamCoreRef}
+            x1="0"
+            y1="0"
+            x2="0"
+            y2="0"
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </svg>
+      )}
+
+      {/* NATIVE 120FPS HARDWARE-ACCELERATED FLYING NICKLOGO (MATCHES EXACT NAVBAR 36PX BADGE) */}
+      {isAscending && (
+        <div
+          ref={flyingLogoRef}
+          className="fixed top-0 left-0 w-[36px] h-[36px] pointer-events-none z-[60] will-change-transform flex items-center justify-center"
+        >
+          {/* Luminous beacon aura around flying logo */}
+          <div className="absolute -inset-1 bg-lime/60 rounded-full blur-md animate-pulse shadow-[0_0_24px_#39FF14] pointer-events-none" />
+
+          {/* Exact NickLogo (size 36) matching Navbar dimensions with 1:1 pixel fidelity */}
+          <NickLogo size={36} className="relative z-10 shrink-0" />
+        </div>
+      )}
     </>
   );
 }
