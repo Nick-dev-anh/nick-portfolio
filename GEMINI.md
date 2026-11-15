@@ -137,3 +137,13 @@ hamid's website/
 - 60fps Native Performance: Hardware-accelerated CSS transforms (`translate3d`, `rotateX`, `rotateY`, `opacity`) without layout re-flows.
 - Mobile Touch Safety: Auto-disables mouse tilt on touch devices via `@media (hover: hover)`.
 - Accessibility: Strictly honors `prefers-reduced-motion: reduce`.
+
+---
+
+## 7. Multi Sub-Agent Operating Protocol
+All future features, reviews, and audits must leverage the specialized multi sub-agent team:
+1. **Lead Orchestrator (Main Agent):** High-level task planning, cross-agent coordination, final integration testing, version control, and dual-mirror backups.
+2. **`ui_ux_specialist`:** Audits and implements UI/UX micro-interactions, responsive styling, Canvas/Framer animations, and strict adherence to the OLED Obsidian & Titanium Silver design palette.
+3. **`systems_qa_auditor`:** Validates TypeScript compilation (zero `any`), Next.js 15 App Router architecture, ML/CV algorithmic math integrity, and runs production build verification.
+4. **`localization_content_strategist`:** Audits bilingual parity (EN/FA), Persian technical terminology, ZWNJ typographic correctness, and Nick's senior engineering tone.
+

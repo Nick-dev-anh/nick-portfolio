@@ -310,14 +310,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
         }
 
         if (p < 1) {
-          requestAnimationFrame(flightTick);
+          animFrameRef.current = requestAnimationFrame(flightTick);
         } else {
           // Arrived at Navbar: trigger instant docking hand-off
           handleImmediateFinish();
         }
       };
 
-      requestAnimationFrame(flightTick);
+      animFrameRef.current = requestAnimationFrame(flightTick);
     } catch {
       handleImmediateFinish();
     }
