@@ -2,13 +2,17 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { Mail, Check, ArrowRight, Github, Linkedin, ShieldCheck, Terminal } from "lucide-react";
 import { profileData } from "@/data/profile";
 import { useLanguage } from "@/context/LanguageContext";
 import { CardTilt } from "@/components/animation/CardTilt";
-import { Reveal } from "@/components/animation/Reveal";
 
-export function Hero() {
+export interface HeroProps {
+  isLoading?: boolean;
+}
+
+export function Hero({ isLoading = false }: HeroProps) {
   const [copied, setCopied] = useState(false);
   const [imgError, setImgError] = useState(false);
   const { t, isRTL } = useLanguage();
@@ -68,7 +72,15 @@ export function Hero() {
           
           {/* Bento Cell 1: Primary Profile & Bio (8 cols on desktop) */}
           <div className="lg:col-span-8">
-            <Reveal delay={0.05} direction="up" className="h-full">
+            <motion.div
+              initial={false}
+              animate={{
+                opacity: isLoading ? 0 : 1,
+                y: isLoading ? 24 : 0,
+              }}
+              transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="h-full"
+            >
               <CardTilt maxTilt={3.5} className="h-full">
                 <div className="h-full bg-[#c4cfda] dark:bg-obsidian-surface border border-slate-500/50 dark:border-obsidian-border rounded-2xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden group hover:border-slate-600 dark:hover:border-obsidian-highlight transition-all shadow-lg shadow-slate-600/15 dark:shadow-none">
                   {/* Subtle top lime glow line */}
@@ -151,58 +163,98 @@ export function Hero() {
                   </div>
                 </div>
               </CardTilt>
-            </Reveal>
+            </motion.div>
           </div>
 
           {/* Bento Cell 2: Avatar & Real-Time Status Radar (4 cols on desktop) */}
           <div className="lg:col-span-4">
-            <Reveal delay={0.15} direction="up" className="h-full">
-              <CardTilt maxTilt={4} className="h-full">
-                <div className="h-full bg-[#c4cfda] dark:bg-obsidian-surface border border-slate-500/50 dark:border-obsidian-border rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-slate-600 dark:hover:border-obsidian-highlight transition-all shadow-lg shadow-slate-600/15 dark:shadow-none">
-                  {/* Visual avatar with glowing ring */}
-                  <div className="relative mb-5">
-                    <div className="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border-2 border-lime/50 group-hover:border-lime transition-colors shadow-lime-md bg-slate-950 relative">
+            <CardTilt maxTilt={4} className="h-full">
+              <div className="h-full bg-[#c4cfda] dark:bg-obsidian-surface border border-slate-500/50 dark:border-obsidian-border rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-slate-600 dark:hover:border-obsidian-highlight transition-all shadow-lg shadow-slate-600/15 dark:shadow-none">
+                {/* Visual avatar with glowing ring */}
+                <div className="relative mb-5">
+                  <div
+                    id="hero-avatar-target"
+                    className="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-lime-md relative"
+                  >
+                    <div
+                      className={`w-full h-full transition-opacity duration-300 ${
+                        isLoading ? "opacity-0" : "opacity-100"
+                      }`}
+                    >
                       {!imgError ? (
                         <Image
-                          src="/assets/avatar_square.jpg"
+                          src="/assets/avatar_cyber.png"
                           alt="Nick - AI & Systems Engineer"
                           width={144}
                           height={144}
                           priority
                           onError={() => setImgError(true)}
-                          className="object-cover w-full h-full"
+                          className="object-contain p-2 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)] w-full h-full"
                         />
                       ) : (
                         <div className="w-full h-full bg-slate-950 flex flex-col items-center justify-center relative p-3">
                           <Terminal className="w-8 h-8 text-lime mb-1" />
-                          <span className="font-mono text-xs font-bold text-white tracking-widest">NICK.DEV</span>
+                          <span className="font-mono text-xs font-bold text-white tracking-widest">
+                            NICK.DEV
+                          </span>
                         </div>
                       )}
-                    </div>
 
-                    {/* Status indicator on avatar */}
-                    <div className="absolute -bottom-2 -right-2 rtl:-right-auto rtl:-left-2 px-2.5 py-1 rounded-full bg-slate-950 border border-lime shadow-lg flex items-center space-x-1.5 rtl:space-x-reverse text-[11px] font-mono text-lime select-none">
-                      <span className="w-2 h-2 rounded-full bg-lime animate-pulse"></span>
-                      <span>{t.nav.active}</span>
+                      {/* Cyber Corner HUD Tick Accents */}
+                      <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-lime/60 pointer-events-none" />
+                      <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-lime/60 pointer-events-none" />
+                      <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-lime/60 pointer-events-none" />
+                      <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-lime/60 pointer-events-none" />
                     </div>
                   </div>
 
+                  {/* Status indicator on avatar */}
+                  <motion.div
+                    initial={false}
+                    animate={{
+                      opacity: isLoading ? 0 : 1,
+                      scale: isLoading ? 0.7 : 1,
+                    }}
+                    transition={{ duration: 0.4, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                    className="absolute -bottom-2 -right-2 rtl:-right-auto rtl:-left-2 px-2.5 py-1 rounded-full bg-slate-950 border border-lime shadow-lg flex items-center space-x-1.5 rtl:space-x-reverse text-[11px] font-mono text-lime select-none"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-lime animate-pulse"></span>
+                    <span>{t.nav.active}</span>
+                  </motion.div>
+                </div>
+
+                <motion.div
+                  initial={false}
+                  animate={{
+                    opacity: isLoading ? 0 : 1,
+                    y: isLoading ? 12 : 0,
+                  }}
+                  transition={{ duration: 0.5, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                >
                   <h2 className="text-xl font-bold text-slate-950 dark:text-white mb-1">{t.hero.name}</h2>
                   <p className="text-xs font-mono text-slate-800 dark:text-slate-dim mb-3 font-semibold">CS Graduate • AI Systems</p>
+                </motion.div>
 
-                  {/* Availability Radar Card */}
-                  <div className="w-full mt-2 p-3.5 rounded-xl bg-slate-950 text-white border border-slate-800 text-left rtl:text-right shadow-sm">
-                    <div className="flex items-center space-x-2 rtl:space-x-reverse text-xs font-semibold text-lime mb-1">
-                      <ShieldCheck className="w-3.5 h-3.5 text-lime" />
-                      <span>{t.hero.statusTitle}</span>
-                    </div>
-                    <p className="text-xs text-slate-300 dark:text-slate-muted leading-relaxed">
-                      {t.hero.statusDesc}
-                    </p>
+                {/* Availability Radar Card */}
+                <motion.div
+                  initial={false}
+                  animate={{
+                    opacity: isLoading ? 0 : 1,
+                    y: isLoading ? 16 : 0,
+                  }}
+                  transition={{ duration: 0.5, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                  className="w-full mt-2 p-3.5 rounded-xl bg-slate-950 text-white border border-slate-800 text-left rtl:text-right shadow-sm"
+                >
+                  <div className="flex items-center space-x-2 rtl:space-x-reverse text-xs font-semibold text-lime mb-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-lime" />
+                    <span>{t.hero.statusTitle}</span>
                   </div>
-                </div>
-              </CardTilt>
-            </Reveal>
+                  <p className="text-xs text-slate-300 dark:text-slate-muted leading-relaxed">
+                    {t.hero.statusDesc}
+                  </p>
+                </motion.div>
+              </div>
+            </CardTilt>
           </div>
 
         </div>
