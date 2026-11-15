@@ -87,12 +87,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
     if (isFlying && !isFinished) {
       const timer = setTimeout(() => {
         handleFinish();
-      }, 850);
+      }, 1100);
       return () => clearTimeout(timer);
     }
   }, [isFlying, isFinished, handleFinish]);
 
-  // Numeric progress loop (~1.4s duration)
+  // Numeric progress loop (~2.8s total duration for clear orbit visibility)
   useEffect(() => {
     if (isFlying || isFinished) return;
 
@@ -100,12 +100,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(triggerFlight, 150);
+          setTimeout(triggerFlight, 300);
           return 100;
         }
 
-        // Variable speed step: snappy boot, steady telemetry, quick snap to 100
-        const increment = prev < 25 ? 3 : prev < 70 ? 2 : prev < 90 ? 3 : 5;
+        // Measured pacing: distinct boot phases allowing full perimeter orbit visibility
+        const increment = prev < 15 ? 2 : prev < 50 ? 1 : prev < 85 ? 1 : 2;
         const next = Math.min(100, prev + increment);
 
         // Update telemetry log stage based on progress
@@ -116,7 +116,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
         return next;
       });
-    }, 24);
+    }, 28);
 
     return () => clearInterval(interval);
   }, [isFlying, isFinished, triggerFlight]);
@@ -133,7 +133,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
 
     let animFrameId: number;
-    const loopDuration = 3200; // 3.2s per complete orbital circuit
+    const loopDuration = 2200; // 2.2s per complete orbital circuit (allows ~1.3 full visible circuits)
     const trailLength = 95; // Length of the glowing neon laser tail (px)
     const startTime = performance.now();
 
@@ -244,7 +244,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
               transition={
                 flightCoords
                   ? {
-                      duration: 0.7,
+                      duration: 0.85,
                       ease: [0.16, 1, 0.3, 1],
                     }
                   : { duration: 0.5, ease: "easeOut" }
