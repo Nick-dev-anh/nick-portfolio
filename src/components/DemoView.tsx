@@ -20,6 +20,9 @@ import { Project } from "@/types";
 import { NickLogo } from "@/components/NickLogo";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
+import { ClusterVisualizer3D } from "@/components/visualizers/ClusterVisualizer3D";
+import { RocCurveVisualizer } from "@/components/visualizers/RocCurveVisualizer";
+import { SemanticRadarVisualizer } from "@/components/visualizers/SemanticRadarVisualizer";
 
 interface DemoViewProps {
   project: Project;
@@ -820,13 +823,20 @@ export function DemoView({ project }: DemoViewProps) {
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-200 dark:border-obsidian-border/50 text-[11px] font-mono text-slate-600 dark:text-slate-muted flex items-center justify-between">
+                <div className="mt-4 pt-3 border-t border-slate-800 text-[11px] font-mono text-slate-400 flex items-center justify-between">
                   <span>{t.demoSim.fraud.ensemble}</span>
-                  <span className="text-emerald-600 dark:text-lime font-bold">{t.demoSim.fraud.rocAuc}</span>
+                  <span className="text-lime font-bold">{t.demoSim.fraud.rocAuc}</span>
                 </div>
               </div>
 
             </div>
+
+            {/* DYNAMIC MATHEMATICAL ROC-AUC VISUALIZER */}
+            <RocCurveVisualizer
+              threshold={threshold}
+              posteriorScore={fraudMetrics.score}
+              onThresholdChange={setThreshold}
+            />
 
           </div>
         )}
@@ -1130,7 +1140,7 @@ export function DemoView({ project }: DemoViewProps) {
 
               {/* 3D PCA Orthogonal Coordinates */}
               <div className="p-4 rounded-lg bg-slate-950 text-white border border-slate-800 shadow-sm">
-                <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block mb-2">
+                <span className="text-xs font-mono text-slate-400 uppercase tracking-wider block mb-2 font-bold">
                   {t.demoSim.clustering.pcaHeading}
                 </span>
                 <div className="flex flex-wrap gap-4 text-xs font-mono">
@@ -1145,6 +1155,18 @@ export function DemoView({ project }: DemoViewProps) {
                   </span>
                 </div>
               </div>
+
+              {/* DYNAMIC 3D CLUSTER POINT CLOUD & CENTROID ORBIT CANVAS */}
+              <ClusterVisualizer3D
+                currentPoint={{
+                  pc1: parseFloat(personaMetrics.pc1) || 0,
+                  pc2: parseFloat(personaMetrics.pc2) || 0,
+                  pc3: parseFloat(personaMetrics.pc3) || 0,
+                }}
+                clusterId={personaMetrics.personaId}
+                clusterColor={personaMetrics.color}
+                clusterName={personaMetrics.personaName}
+              />
 
               {/* Automated Business Strategy from config.py */}
               <div className="p-4 rounded-lg bg-slate-950 text-white border border-slate-800 shadow-sm text-xs">
@@ -1282,6 +1304,20 @@ export function DemoView({ project }: DemoViewProps) {
                 ))}
               </div>
             </div>
+
+            {/* DYNAMIC SEMANTIC COSINE SIMILARITY RADAR VISUALIZER */}
+            <SemanticRadarVisualizer
+              query={query}
+              strategy={strategy}
+              results={searchResults.map((r) => ({
+                id: r.id,
+                title: r.title,
+                speaker: r.speaker,
+                score: r.compositeScore,
+                matchPct: r.matchPct,
+                category: r.category,
+              }))}
+            />
 
             {/* Real-Time Ranked Results */}
             <div className="space-y-3">

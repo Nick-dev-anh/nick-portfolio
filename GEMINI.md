@@ -14,56 +14,54 @@
 ## 2. Tech Stack & Environment
 - **Runtime & Package Manager:** Node.js v24.x, npm v11.x
 - **Framework:** Next.js 15 (React 19, App Router)
-- **Styling:** Tailwind CSS (with `@tailwindcss/typography` or custom utility classes)
+- **Styling:** Tailwind CSS (Dark OLED Mode + Industrial Silver & Obsidian Slate Light Mode)
 - **Icons:** `lucide-react`
-- **Animations:** `framer-motion`
-- **Deployment:** Local development first, prepared for static/SSR export (Vercel / GitHub Pages).
+- **Animations & Visualizers:** High-performance HTML5 Canvas / WebGL 3D, responsive dynamic SVG math curves, Framer Motion
+- **Internationalization:** Context-based EN / FA bilingual engine with authentic Persian technical loanwords & standard typography (ZWNJ half-spaces, Persian punctuation)
+- **Version Control & Checkpointing:** Git tagged checkpoints (`v1.0-stable`, `backup-v1-stable`) + physical directory mirror (`../backup_v1_stable`)
 
 ---
 
-## 3. Visual Identity & Design System (70-20-10 Rule)
-- **70% Deep Obsidian & OLED Black Surfaces:**
-  - Background: `#05070A`
-  - Card & Container Surfaces: `#0B0F17` / `#0E1420`
-  - Subtle Borders: `rgba(255, 255, 255, 0.08)` or `#1E293B`
-- **20% Crisp White & Slate Typography:**
-  - Primary Text & Headings: `#FFFFFF` / `#F0F6FC`
-  - Secondary Text / Descriptions: `#94A3B8` / `#64748B`
-  - Structural separators and card accents.
-- **10% Electric Lime Green Accents:**
-  - Accent Color: `#39FF14` / `#16E064`
-  - Glowing status pills (`🟢 Available for Opportunities`), hover rings, active filters, and primary CTA buttons.
-  - Interactive highlights and metrics badges.
+## 3. Visual Identity & Design System
+### Dual-Theme Palette:
+1. **Dark Mode (OLED Obsidian & Lime):**
+   - Background: Deep Obsidian `#05070A`
+   - Surfaces: `#0B0F17` / `#0E1420`
+   - Borders: `#1E293B`
+   - Accent: Electric Neon Lime `#39FF14` / `#16E064`
+2. **Light Mode (Titanium Silver & Obsidian Slate):**
+   - Background: Cool Metallic Silver Slate `#A8B5C4` (Zero Glare, Matte Steel)
+   - Surfaces: Brushed Aluminum `#C4CFDA` with Graphite Borders `#64748B`
+   - Anchors & Cards: Deep Obsidian Black `#05070A` / `bg-slate-950` with crisp white typography and neon lime accents
+   - Purity Rule: Zero pure `bg-white` or washed-out backgrounds to maintain industrial tactical contrast.
 
 ---
 
 ## 4. Key Sections & Functional Deliverables
-1. **Header & Navigation Bar:**
-   - Brand logo (`Nick.dev`), navigation links (Projects, Skills, About, Contact), and quick social links.
+1. **Command Header (Navbar):**
+   - Brand monogram (`Nick.dev`), active radar pill, bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.
 2. **Hero Bento Grid:**
-   - Avatar (`avatar_square.jpg`) with subtle lime glow.
-   - Live availability radar pill (`🟢 Available for freelance contracts & full-time roles`).
-   - Impact metrics cards (e.g., *99.8% Anomaly ROC-AUC*, *Sub-50ms Latency*, *High-Throughput Scrapers*).
-   - Fast-action buttons: 1-click **"Copy Email"** with toast confirmation, **"Explore Projects"**, and **"View Resume"**.
-3. **Featured Projects Showcase (The Core 3 Ready Systems):**
-   - **FraudGuard AI:** Real-time transaction fraud scoring, Balanced Random Forest, handling extreme 0.17% fraud class imbalance, dynamic threshold slider.
-   - **Customer Persona & 3D Clustering:** Unsupervised customer segmentation using K-Means and PCA dimensionality reduction.
-   - **Semantic Content Recommender:** NLP semantic search & recommendation engine using TF-IDF, cosine similarity, and hybrid ranking.
-   - *Each project card includes:*
-     - Problem & Solution overview.
-     - Key metrics and technical tags.
-     - Interactive **"How It Works" Architecture Modal** (data pipeline breakdown from input to decision).
-     - Direct GitHub & live preview links.
-4. **Technical Arsenal & Skills Matrix:**
-   - Grouped into: *AI & Machine Learning*, *Backend & Architecture (.NET / Python)*, *Data & Automation (Playwright/Pydantic)*, and *Modern Web & Tools*.
-5. **About Me / CS Philosophy:**
-   - Concise narrative on computer science background, pragmatic engineering philosophy, and building dependable software.
-6. **Contact & Connect Section:**
-   - Interactive Contact Form (Name, Email, Message) with instant visual validation and success state.
-   - 1-Click Copy Email action.
-   - Direct links to GitHub and LinkedIn profiles.
-7. **Footer:**
-   - Clean copyright, tech stack disclosure, and back-to-top button.
+   - Avatar with status ping, headlines, bio narrative, 1-Click Copy Email toast, Explore CTA, social channels.
+3. **Interactive 3D & Dynamic Visualizers Showcase:**
+   - **FraudGuard AI Dynamic ROC Curve (`RocCurveVisualizer.tsx`):**
+     - Interactive decision threshold ($\tau$) slider connected to real-time animated ROC curve marker.
+     - Live calculations of False Positive Rate ($FPR$) vs True Positive Rate ($TPR$), live cost matrix indicators.
+   - **Customer Persona 3D Clustering Point Cloud (`ClusterVisualizer3D.tsx`):**
+     - Interactive 3D Canvas showing customer points in 3D PCA space ($PC_1, PC_2, PC_3$).
+     - Mouse drag orbit rotation (360°), touch support for mobile, zoom control.
+     - Live animated spatial repositioning towards cluster centroids as demographic/spending sliders change.
+   - **Semantic Recommender Vector Compass (`SemanticRadarVisualizer.tsx`):**
+     - Multi-dimensional cosine similarity radar mapping query vectors against TED talk embeddings with live waveform feedback.
+4. **Interactive Architecture Modals (`ArchModal.tsx`):**
+   - Deep-dive into data pipelines, algorithmic trade-offs, and GitHub source links.
+5. **Technical Arsenal & Skills Matrix:**
+   - Grouped into 4 core engineering domains with highlight badges.
+6. **About Me / CS Philosophy:**
+   - Clean, senior engineer first-person narrative.
+7. **Contact & Direct Channels:**
+   - 1-Click email copy, GitHub, LinkedIn, live response time indicators.
+8. **Obsidian Footer:**
+   - Grounded terminal design with copyright and back-to-top button.
 
 ---
 
@@ -74,22 +72,34 @@ hamid's website/
 │   └── assets/              # Avatar, banners, project screenshots/icons
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx       # Root layout, fonts, meta tags
+│   │   ├── demo/
+│   │   │   └── [id]/
+│   │   │       └── page.tsx # Interactive simulator & demo page
+│   │   ├── layout.tsx       # Root layout, fonts, metadata
 │   │   ├── page.tsx         # Main portfolio single-page application
-│   │   └── globals.css      # Tailwind directives, custom scrollbars, keyframes
+│   │   └── globals.css      # CSS variables, dual-theme scrollbars, keyframes
 │   ├── components/
-│   │   ├── Navbar.tsx       # Top navigation bar
+│   │   ├── Navbar.tsx       # Obsidian top navigation bar
 │   │   ├── Hero.tsx         # Bento hero grid with avatar & live status
-│   │   ├── ProjectCard.tsx  # Individual project card with architecture preview
-│   │   ├── ArchModal.tsx    # Interactive "How It Works" modal
-│   │   ├── SkillsMatrix.tsx # Categorized skill badges & icon grid
+│   │   ├── ProjectCard.tsx  # Project cards with metrics & demo links
+│   │   ├── DemoView.tsx     # Full simulator view with real-time controls
+│   │   ├── ArchModal.tsx    # Interactive architecture modal
+│   │   ├── visualizers/     # Dynamic 3D & Math Visualizers
+│   │   │   ├── ClusterVisualizer3D.tsx   # 3D interactive PCA point cloud
+│   │   │   ├── RocCurveVisualizer.tsx     # Dynamic ROC & threshold curve
+│   │   │   └── SemanticRadarVisualizer.tsx# Cosine similarity vector radar
+│   │   ├── SkillsMatrix.tsx # Categorized skill badges
 │   │   ├── AboutSection.tsx # Bio & engineering philosophy
-│   │   ├── ContactForm.tsx  # Interactive contact form & email copy
-│   │   └── Footer.tsx       # Footer bar
+│   │   ├── ContactForm.tsx  # Direct channels & 1-click email
+│   │   └── Footer.tsx       # Obsidian footer bar
+│   ├── context/
+│   │   ├── LanguageContext.tsx # Bilingual state (EN/FA)
+│   │   └── ThemeContext.tsx    # Dual-theme state (Dark/Light)
 │   ├── data/
-│   │   ├── projects.ts      # Project details, metrics, and architecture steps
-│   │   ├── skills.ts        # Technical skills and categories
-│   │   └── profile.ts       # Social links, contact info, bio
+│   │   ├── projects.ts      # Project definitions & pipelines
+│   │   ├── skills.ts        # Technical skill catalog
+│   │   ├── profile.ts       # Social links & profile constants
+│   │   └── translations.ts  # Full bilingual translation dictionary
 │   └── types/
 │       └── index.ts         # TypeScript interfaces
 ├── GEMINI.md                # Project guidelines & protocol
@@ -102,8 +112,6 @@ hamid's website/
 ---
 
 ## 6. Coding Conventions & Quality Standards
-- Strict TypeScript: No `any` types; all data structures must have explicit interfaces.
-- Component modularity: Each UI piece isolated in `components/`.
-- Accessibility (a11y): Maintain high contrast (>7:1 on dark mode), clear aria labels on interactive elements.
-- Clean animations: Smooth Framer Motion transitions with reduced motion fallbacks.
-- Mobile responsiveness: Tested across mobile (360px+), tablet, and desktop (1280px+).
+- Strict TypeScript: Zero `any` types; exhaustive interfaces for visualizer props and coordinates.
+- 60fps Native Performance: Visualizers built with lightweight HTML5 Canvas / SVG without heavy bundle baggage.
+- Theme & Language Agnostic: All visualizers dynamically adapt colors to Dark Mode (Obsidian/Lime) and Light Mode (Silver/Obsidian/Lime) and respect RTL/LTR text.
