@@ -35,17 +35,8 @@ export default function Home() {
 
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
         
-        {/* Top Navigation with smooth downward cascade */}
-        <motion.div
-          initial={false}
-          animate={{
-            opacity: isLoading ? 0 : 1,
-            y: isLoading ? -16 : 0,
-          }}
-          transition={{ duration: 0.6, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <Navbar />
-        </motion.div>
+        {/* Top Navigation Bar */}
+        <Navbar />
 
         <main className="flex-1">
           {/* Bento Hero Section with synchronized avatar dock & cascade */}

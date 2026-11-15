@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { NickLogo } from "@/components/NickLogo";
 import { Terminal } from "lucide-react";
 
@@ -17,7 +17,7 @@ const TELEMETRY_LOGS = [
   "[04/04] SYSTEM_READY",
 ];
 
-// Exact analytical perimeter mathematics for 152x152 card with rounded-2xl corners (R = 16px)
+// Exact analytical perimeter math for a 152x152 card with rounded-2xl corners (R = 16px)
 const R = 16;
 const W = 152;
 const H = 152;
@@ -26,7 +26,7 @@ const straightH = H - 2 * R; // 120px
 const cornerLen = 0.5 * Math.PI * R; // ~25.13px
 const TOTAL_PERIMETER_LEN = 2 * straightW + 2 * straightH + 4 * cornerLen; // ~580.53px
 
-// Pure mathematical coordinate lookup without touching DOM SVG methods (100% exception-proof)
+// Analytical perimeter point calculation without DOM SVG methods
 function getPerimeterPoint(dist: number): { x: number; y: number } {
   let d = ((dist % TOTAL_PERIMETER_LEN) + TOTAL_PERIMETER_LEN) % TOTAL_PERIMETER_LEN;
 
@@ -80,9 +80,18 @@ function getPerimeterPoint(dist: number): { x: number; y: number } {
   return { x: R + R * Math.cos(angle), y: R + R * Math.sin(angle) };
 }
 
-// Analytical SVG Path String for rounded 152x152 card
+// Analytical SVG Path
 const PERIMETER_PATH =
   "M 16 0 L 136 0 A 16 16 0 0 1 152 16 L 152 136 A 16 16 0 0 1 136 152 L 16 152 A 16 16 0 0 1 0 136 L 0 16 A 16 16 0 0 1 16 0 Z";
+
+interface AscensionState {
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  scale: number;
+  tailAngleDeg: number;
+}
 
 export function Preloader({ onComplete }: PreloaderProps) {
   const [progress, setProgress] = useState<number>(0);
@@ -90,20 +99,18 @@ export function Preloader({ onComplete }: PreloaderProps) {
   const [isAscending, setIsAscending] = useState<boolean>(false);
   const [isFinished, setIsFinished] = useState<boolean>(false);
   const [imgError, setImgError] = useState<boolean>(false);
-  const [ascensionCoords, setAscensionCoords] = useState<{
-    x: number;
-    y: number;
-    scale: number;
-  } | null>(null);
+  const [ascension, setAscension] = useState<AscensionState | null>(null);
 
   // Status refs
   const isFinishedRef = useRef<boolean>(false);
   const isAscendingRef = useRef<boolean>(false);
+  const currentDistanceRef = useRef<number>(0);
   const animFrameRef = useRef<number | null>(null);
 
   // DOM refs
+  const avatarCardRef = useRef<HTMLDivElement>(null);
   const trailRef = useRef<SVGPathElement>(null);
-  const logoRef = useRef<HTMLDivElement>(null);
+  const orbitingLogoRef = useRef<HTMLDivElement>(null);
 
   // Immediate finish handler
   const handleImmediateFinish = useCallback(() => {
@@ -118,52 +125,48 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
   }, [onComplete]);
 
-  // Initiate upward rocket ascension of NickLogo toward navbar target
+  // Launch rocket ascension of NickLogo toward top command navbar slot
   const triggerLogoAscension = useCallback(() => {
     if (isAscendingRef.current || isFinishedRef.current) return;
     isAscendingRef.current = true;
     setIsAscending(true);
 
-    try {
-      // Find top command navbar brand target
-      const targetEl = document.getElementById("navbar-logo-target");
-      const currentLogoEl = logoRef.current;
-
-      if (currentLogoEl) {
-        const currentRect = currentLogoEl.getBoundingClientRect();
-        
-        let targetX = 48;
-        let targetY = 32;
-        let targetScale = 1.35;
-
-        if (targetEl) {
-          const targetRect = targetEl.getBoundingClientRect();
-          if (targetRect.width > 0 && targetRect.height > 0) {
-            targetX = targetRect.left + targetRect.width / 2;
-            targetY = targetRect.top + targetRect.height / 2;
-            targetScale = targetRect.width / (currentRect.width || 28);
-          }
-        }
-
-        const currentCenterX = currentRect.left + currentRect.width / 2;
-        const currentCenterY = currentRect.top + currentRect.height / 2;
-
-        const deltaX = targetX - currentCenterX;
-        const deltaY = targetY - currentCenterY;
-
-        setAscensionCoords({
-          x: deltaX,
-          y: deltaY,
-          scale: Math.max(1, targetScale),
-        });
-      }
-    } catch {
-      // Safe fallback
-    }
-
     // Stop perimeter loop animation
     if (animFrameRef.current !== null) {
       cancelAnimationFrame(animFrameRef.current);
+    }
+
+    try {
+      // 1. Calculate exact starting screen coordinate from current perimeter position
+      const cardRect = avatarCardRef.current?.getBoundingClientRect();
+      const pt = getPerimeterPoint(currentDistanceRef.current);
+      const startX = cardRect ? cardRect.left + pt.x : window.innerWidth / 2;
+      const startY = cardRect ? cardRect.top + pt.y : window.innerHeight / 2;
+
+      // 2. Calculate exact target screen coordinate in Navbar brand slot
+      const targetEl = document.getElementById("navbar-logo-target");
+      const targetRect = targetEl?.getBoundingClientRect();
+      const endX = targetRect && targetRect.width > 0 ? targetRect.left + targetRect.width / 2 : 48;
+      const endY = targetRect && targetRect.height > 0 ? targetRect.top + targetRect.height / 2 : 32;
+      const targetScale = targetRect && targetRect.width > 0 ? targetRect.width / 28 : 1.3;
+
+      // 3. Flight vector angle & flowing light trail angle
+      const dx = endX - startX;
+      const dy = endY - startY;
+      const flightAngleDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+      // The comet tail points directly BEHIND the direction of flight
+      const tailAngleDeg = flightAngleDeg - 90;
+
+      setAscension({
+        startX,
+        startY,
+        endX,
+        endY,
+        scale: Math.max(1.1, targetScale),
+        tailAngleDeg,
+      });
+    } catch {
+      // Safe fallback
     }
 
     // After rocket flight completes (650ms), finish preloader
@@ -188,7 +191,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     [triggerLogoAscension, handleImmediateFinish]
   );
 
-  // Master Failsafe: Preloader is guaranteed to dismiss within 3.5s under all circumstances
+  // Hard Failsafe: Preloader is guaranteed to dismiss within 3.5s under all circumstances
   useEffect(() => {
     const failsafe = setTimeout(() => {
       if (!isFinishedRef.current) {
@@ -225,34 +228,27 @@ export function Preloader({ onComplete }: PreloaderProps) {
     return () => clearInterval(interval);
   }, [triggerLogoAscension]);
 
-  // Hardware-accelerated perimeter orbit loop (active until ascension takes off)
+  // Continuous perimeter orbit loop
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mediaQuery.matches) {
-      if (logoRef.current) {
-        logoRef.current.style.transform = "translate3d(16px, 0px, 0) translate(-50%, -50%)";
-      }
-      return;
-    }
-
-    const loopDuration = 2200; // 2.2s per complete orbital circuit
-    const trailLength = 95; // Length of the glowing neon laser tail (px)
+    const loopDuration = 2200; // 2.2s per circuit
+    const trailLength = 95; // px
     const startTime = performance.now();
 
     const tick = (now: number) => {
       if (isAscendingRef.current || isFinishedRef.current) return;
 
       try {
-        if (logoRef.current) {
+        if (orbitingLogoRef.current) {
           const elapsed = now - startTime;
           const progressRatio = (elapsed % loopDuration) / loopDuration;
           const currentDistance = progressRatio * TOTAL_PERIMETER_LEN;
+          currentDistanceRef.current = currentDistance;
 
-          // Analytical position of the orbiting Nick Logo
+          // Analytical coordinate update
           const pt = getPerimeterPoint(currentDistance);
-          logoRef.current.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0) translate(-50%, -50%)`;
+          orbitingLogoRef.current.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0) translate(-50%, -50%)`;
 
-          // Synchronize the glowing laser trail behind the logo
+          // Synchronize laser tail
           if (trailRef.current) {
             const gapLength = TOTAL_PERIMETER_LEN - trailLength;
             trailRef.current.style.strokeDasharray = `${trailLength} ${gapLength}`;
@@ -291,270 +287,287 @@ export function Preloader({ onComplete }: PreloaderProps) {
   }
 
   return (
-    <div
-      onClick={handleSkip}
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-between text-white p-6 sm:p-10 select-none overflow-hidden ${
-        isAscending ? "pointer-events-none cursor-default" : "cursor-pointer"
-      }`}
-      title="Click anywhere to skip"
-    >
-      {/* Black preloader backdrop that dissolves smoothly during flight */}
-      <motion.div
-        initial={{ opacity: 1 }}
-        animate={{ opacity: isAscending ? 0 : 1 }}
-        transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute inset-0 bg-[#05070A] pointer-events-none"
-      />
-
-      {/* Subtle Ambient Background Mesh & Glow */}
-      <motion.div
-        initial={{ opacity: 1 }}
-        animate={{ opacity: isAscending ? 0 : 1 }}
-        transition={{ duration: 0.4 }}
-        className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(57,255,20,0.08),transparent_65%)] pointer-events-none"
-      />
-
-      {/* Top Header Bar */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? -20 : 0 }}
-        transition={{ duration: 0.2 }}
-        className="w-full flex items-center justify-between text-xs font-mono text-slate-400 z-10"
+    <>
+      {/* Main Preloader Stage Container */}
+      <div
+        onClick={handleSkip}
+        className={`fixed inset-0 z-50 flex flex-col items-center justify-between text-white p-6 sm:p-10 select-none overflow-hidden ${
+          isAscending ? "pointer-events-none cursor-default" : "cursor-pointer"
+        }`}
+        title="Click anywhere to skip"
       >
-        <div className="flex items-center space-x-2 rtl:space-x-reverse">
-          <span className="w-2 h-2 rounded-full bg-lime animate-pulse shadow-[0_0_8px_#39FF14]" />
-          <span className="text-white font-bold tracking-wider">NICK_SYSTEM_BOOT</span>
-        </div>
-
-        {/* Clickable Instant Skip Pill */}
-        <button
-          type="button"
-          onClick={handleImmediateFinish}
-          className="pointer-events-auto flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-[11px] font-mono transition-all shadow-sm"
-        >
-          <span>SKIP</span>
-          <kbd className="px-1 py-0.2 rounded bg-slate-950 text-[9px] text-lime font-bold">ESC</kbd>
-        </button>
-      </motion.div>
-
-      {/* Center Stage: Cyber Avatar Card & Orbiting Logo */}
-      <div className="flex flex-col items-center justify-center space-y-6 z-10 text-center max-w-sm w-full">
-        {/* Centerpiece Container (152px x 152px) */}
-        <div className="relative w-[152px] h-[152px] z-30">
-          {/* Ambient radial blur behind avatar card */}
-          <div
-            className={`absolute -inset-6 bg-lime/15 rounded-full blur-2xl pointer-events-none transition-opacity duration-300 ${
-              isAscending ? "opacity-0" : "opacity-100"
-            }`}
-          />
-
-          {/* Obsidian Cyber Avatar Card (Fades gently in place upon launch) */}
-          <motion.div
-            animate={{
-              opacity: isAscending ? 0 : 1,
-              scale: isAscending ? 0.92 : 1,
-            }}
-            transition={{ duration: 0.35, ease: "easeOut" }}
-            className="relative w-full h-full rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-md"
-          >
-            {!imgError ? (
-              <Image
-                src="/assets/avatar_cyber.png"
-                alt="Nick Cyber Avatar"
-                fill
-                sizes="152px"
-                priority
-                onError={() => setImgError(true)}
-                className="object-contain p-2 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
-              />
-            ) : (
-              <div className="w-full h-full bg-slate-950 flex flex-col items-center justify-center relative p-3">
-                <Terminal className="w-8 h-8 text-lime mb-1" />
-                <span className="font-mono text-xs font-bold text-white tracking-widest">NICK.DEV</span>
-              </div>
-            )}
-
-            {/* Cyber Corner HUD Tick Accents */}
-            <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-lime/60 pointer-events-none" />
-            <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-lime/60 pointer-events-none" />
-            <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-lime/60 pointer-events-none" />
-            <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-lime/60 pointer-events-none" />
-
-            {/* Subtle vignette gradient */}
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-950/60 pointer-events-none" />
-
-            {/* Live Active Status Pill */}
-            <div className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-lime/40 flex items-center space-x-1.5 text-[9px] font-mono text-lime select-none shadow-sm backdrop-blur-sm pointer-events-none">
-              <span className="w-1.5 h-1.5 rounded-full bg-lime animate-ping" />
-              <span className="font-bold tracking-wider">ONLINE</span>
-            </div>
-          </motion.div>
-
-          {/* Static perimeter track & laser trail SVG (Fades out when launch begins) */}
-          <motion.div
-            animate={{ opacity: isAscending ? 0 : 1 }}
-            transition={{ duration: 0.15 }}
-            className="absolute inset-0 pointer-events-none"
-          >
-            <svg
-              className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-10"
-              viewBox="0 0 152 152"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <linearGradient id="orbitLaserGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#39FF14" stopOpacity="0" />
-                  <stop offset="65%" stopColor="#39FF14" stopOpacity="0.8" />
-                  <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
-                </linearGradient>
-
-                <filter id="laserGlow" x="-50%" y="-50%" width="200%" height="200%">
-                  <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur1" />
-                  <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur2" />
-                  <feMerge>
-                    <feMergeNode in="blur2" />
-                    <feMergeNode in="blur1" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
-
-              <path
-                d={PERIMETER_PATH}
-                fill="none"
-                stroke="#1E293B"
-                strokeWidth="1.5"
-                strokeOpacity="0.75"
-              />
-
-              <path
-                ref={trailRef}
-                d={PERIMETER_PATH}
-                fill="none"
-                stroke="url(#orbitLaserGrad)"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                filter="url(#laserGlow)"
-              />
-            </svg>
-          </motion.div>
-
-          {/* Rocket Ascending NickLogo & Flowing Green Energy Light Stream */}
-          <motion.div
-            ref={logoRef}
-            initial={false}
-            animate={
-              ascensionCoords
-                ? {
-                    x: ascensionCoords.x,
-                    y: ascensionCoords.y,
-                    scale: ascensionCoords.scale,
-                  }
-                : undefined
-            }
-            transition={
-              ascensionCoords
-                ? {
-                    duration: 0.65,
-                    ease: [0.16, 1, 0.3, 1],
-                  }
-                : undefined
-            }
-            className="absolute top-0 left-0 w-7 h-7 pointer-events-none z-40 flex items-center justify-center will-change-transform"
-            style={{
-              transform: "translate3d(16px, 0px, 0) translate(-50%, -50%)",
-            }}
-          >
-            {/* FLOWING GREEN LIGHT STREAM (Comet tail streaming behind flying logo) */}
-            {isAscending && (
-              <motion.div
-                initial={{ opacity: 0, scaleY: 0 }}
-                animate={{ opacity: 1, scaleY: 1 }}
-                transition={{ duration: 0.2 }}
-                className="absolute top-1/2 left-1/2 -translate-x-1/2 w-4 h-32 sm:h-44 pointer-events-none z-10 origin-top flex flex-col items-center"
-              >
-                {/* Core laser beam */}
-                <div className="w-1.5 h-full bg-gradient-to-b from-white via-lime to-transparent rounded-full shadow-[0_0_16px_#39FF14]" />
-                {/* Luminous plasma aura */}
-                <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-lime/90 via-lime/40 to-transparent blur-md rounded-full" />
-                {/* Sparkling energy dust */}
-                <div className="absolute top-4 w-2 h-2 rounded-full bg-white blur-[1px] animate-ping" />
-                <div className="absolute top-12 w-1.5 h-1.5 rounded-full bg-lime blur-[1px] animate-pulse" />
-              </motion.div>
-            )}
-
-            {/* Glowing beacon aura around logo */}
-            <div className="absolute -inset-2 bg-lime/60 rounded-full blur-md animate-pulse shadow-[0_0_20px_#39FF14]" />
-            
-            {/* NickLogo Badge */}
-            <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_14px_rgba(57,255,20,0.9)]">
-              <NickLogo size={26} />
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Surrounding Telemetry, Title, & Progress Bar */}
+        {/* Black backdrop that dissolves smoothly during rocket flight */}
         <motion.div
-          animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? 20 : 0 }}
-          transition={{ duration: 0.25 }}
-          className="w-full space-y-6"
+          initial={{ opacity: 1 }}
+          animate={{ opacity: isAscending ? 0 : 1 }}
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="absolute inset-0 bg-[#05070A] pointer-events-none"
+        />
+
+        {/* Subtle Ambient Background Mesh & Glow */}
+        <motion.div
+          initial={{ opacity: 1 }}
+          animate={{ opacity: isAscending ? 0 : 1 }}
+          transition={{ duration: 0.4 }}
+          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(57,255,20,0.08),transparent_65%)] pointer-events-none"
+        />
+
+        {/* Top Header Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? -20 : 0 }}
+          transition={{ duration: 0.2 }}
+          className="w-full flex items-center justify-between text-xs font-mono text-slate-400 z-10"
         >
-          {/* Brand Title with Terminal Cursor */}
-          <div className="space-y-1">
-            <h1 className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Nick<span className="text-lime">.dev</span>
-              <span className="inline-block w-2.5 h-5 bg-lime ml-1.5 animate-pulse align-middle" />
-            </h1>
-            <p className="text-xs font-mono text-slate-400">
-              AI • Computer Vision • Intelligent Systems
-            </p>
+          <div className="flex items-center space-x-2 rtl:space-x-reverse">
+            <span className="w-2 h-2 rounded-full bg-lime animate-pulse shadow-[0_0_8px_#39FF14]" />
+            <span className="text-white font-bold tracking-wider">NICK_SYSTEM_BOOT</span>
           </div>
 
-          {/* Precision Laser Progress Bar & Percentage */}
-          <div className="w-full space-y-2 pt-2">
-            <div className="flex items-center justify-between font-mono text-xs text-slate-400">
-              <span className="text-[11px] text-slate-400 flex items-center space-x-1.5 rtl:space-x-reverse">
-                <Terminal className="w-3.5 h-3.5 text-lime" />
-                <span className="tracking-wider">INITIALIZING</span>
-              </span>
-              <span className="font-bold text-lime text-sm tabular-nums">
-                {progress.toString().padStart(2, "0")}%
-              </span>
-            </div>
+          {/* Clickable Instant Skip Pill */}
+          <button
+            type="button"
+            onClick={handleImmediateFinish}
+            className="pointer-events-auto flex items-center space-x-1.5 px-3 py-1 rounded-full bg-slate-900/90 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-800 text-[11px] font-mono transition-all shadow-sm"
+          >
+            <span>SKIP</span>
+            <kbd className="px-1 py-0.2 rounded bg-slate-950 text-[9px] text-lime font-bold">ESC</kbd>
+          </button>
+        </motion.div>
 
-            {/* Progress Track */}
-            <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-[1px] relative shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
-              <motion.div
-                className="h-full bg-gradient-to-r from-lime-vibrant via-lime to-emerald-400 rounded-full shadow-lime-sm relative"
-                style={{ width: `${progress}%` }}
+        {/* Center Stage: Cyber Avatar Card & Orbiting Logo */}
+        <div className="flex flex-col items-center justify-center space-y-6 z-10 text-center max-w-sm w-full">
+          {/* Centerpiece Container (152px x 152px) */}
+          <div ref={avatarCardRef} className="relative w-[152px] h-[152px] z-30">
+            {/* Ambient radial blur behind avatar card */}
+            <div
+              className={`absolute -inset-6 bg-lime/15 rounded-full blur-2xl pointer-events-none transition-opacity duration-300 ${
+                isAscending ? "opacity-0" : "opacity-100"
+              }`}
+            />
+
+            {/* Obsidian Cyber Avatar Card */}
+            <motion.div
+              animate={{
+                opacity: isAscending ? 0 : 1,
+                scale: isAscending ? 0.92 : 1,
+              }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+              className="relative w-full h-full rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-md"
+            >
+              {!imgError ? (
+                <Image
+                  src="/assets/avatar_cyber.png"
+                  alt="Nick Cyber Avatar"
+                  fill
+                  sizes="152px"
+                  priority
+                  onError={() => setImgError(true)}
+                  className="object-contain p-2 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
+                />
+              ) : (
+                <div className="w-full h-full bg-slate-950 flex flex-col items-center justify-center relative p-3">
+                  <Terminal className="w-8 h-8 text-lime mb-1" />
+                  <span className="font-mono text-xs font-bold text-white tracking-widest">NICK.DEV</span>
+                </div>
+              )}
+
+              {/* Cyber Corner HUD Tick Accents */}
+              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-lime/60 pointer-events-none" />
+              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-lime/60 pointer-events-none" />
+              <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-lime/60 pointer-events-none" />
+              <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-lime/60 pointer-events-none" />
+
+              {/* Subtle vignette gradient */}
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-950/60 pointer-events-none" />
+
+              {/* Live Active Status Pill */}
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-lime/40 flex items-center space-x-1.5 text-[9px] font-mono text-lime select-none shadow-sm backdrop-blur-sm pointer-events-none">
+                <span className="w-1.5 h-1.5 rounded-full bg-lime animate-ping" />
+                <span className="font-bold tracking-wider">ONLINE</span>
+              </div>
+            </motion.div>
+
+            {/* Static perimeter track & laser trail SVG (Fades out when launch begins) */}
+            <motion.div
+              animate={{ opacity: isAscending ? 0 : 1 }}
+              transition={{ duration: 0.15 }}
+              className="absolute inset-0 pointer-events-none"
+            >
+              <svg
+                className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-10"
+                viewBox="0 0 152 152"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
               >
-                <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full blur-[1px] shadow-[0_0_8px_#39FF14]" />
-              </motion.div>
-            </div>
+                <defs>
+                  <linearGradient id="orbitLaserGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="#39FF14" stopOpacity="0" />
+                    <stop offset="65%" stopColor="#39FF14" stopOpacity="0.8" />
+                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
+                  </linearGradient>
 
-            {/* High-Tech Terminal Status Text */}
-            <div className="h-5 flex items-center justify-center font-mono text-[11px] text-slate-400 truncate">
-              <span className="text-lime mr-1.5 font-bold">&gt;</span>
-              <span className="tracking-wide text-slate-300">{TELEMETRY_LOGS[logIndex]}</span>
+                  <filter id="laserGlow" x="-50%" y="-50%" width="200%" height="200%">
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur1" />
+                    <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur2" />
+                    <feMerge>
+                      <feMergeNode in="blur2" />
+                      <feMergeNode in="blur1" />
+                      <feMergeNode in="SourceGraphic" />
+                    </feMerge>
+                  </filter>
+                </defs>
+
+                <path
+                  d={PERIMETER_PATH}
+                  fill="none"
+                  stroke="#1E293B"
+                  strokeWidth="1.5"
+                  strokeOpacity="0.75"
+                />
+
+                <path
+                  ref={trailRef}
+                  d={PERIMETER_PATH}
+                  fill="none"
+                  stroke="url(#orbitLaserGrad)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  filter="url(#laserGlow)"
+                />
+              </svg>
+            </motion.div>
+
+            {/* Orbiting NickLogo Badge (Active during preload loop) */}
+            <div
+              ref={orbitingLogoRef}
+              className={`absolute top-0 left-0 w-7 h-7 pointer-events-none z-20 flex items-center justify-center will-change-transform ${
+                isAscending ? "opacity-0" : "opacity-100"
+              }`}
+              style={{
+                transform: "translate3d(16px, 0px, 0) translate(-50%, -50%)",
+              }}
+            >
+              <div className="absolute -inset-1 bg-lime/50 rounded-full blur-md animate-pulse" />
+              <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_12px_rgba(57,255,20,0.85)]">
+                <NickLogo size={24} />
+              </div>
             </div>
           </div>
+
+          {/* Surrounding Telemetry, Title, & Progress Bar */}
+          <motion.div
+            animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? 20 : 0 }}
+            transition={{ duration: 0.25 }}
+            className="w-full space-y-6"
+          >
+            {/* Brand Title with Terminal Cursor */}
+            <div className="space-y-1">
+              <h1 className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                Nick<span className="text-lime">.dev</span>
+                <span className="inline-block w-2.5 h-5 bg-lime ml-1.5 animate-pulse align-middle" />
+              </h1>
+              <p className="text-xs font-mono text-slate-400">
+                AI • Computer Vision • Intelligent Systems
+              </p>
+            </div>
+
+            {/* Precision Laser Progress Bar & Percentage */}
+            <div className="w-full space-y-2 pt-2">
+              <div className="flex items-center justify-between font-mono text-xs text-slate-400">
+                <span className="text-[11px] text-slate-400 flex items-center space-x-1.5 rtl:space-x-reverse">
+                  <Terminal className="w-3.5 h-3.5 text-lime" />
+                  <span className="tracking-wider">INITIALIZING</span>
+                </span>
+                <span className="font-bold text-lime text-sm tabular-nums">
+                  {progress.toString().padStart(2, "0")}%
+                </span>
+              </div>
+
+              {/* Progress Track */}
+              <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-[1px] relative shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+                <motion.div
+                  className="h-full bg-gradient-to-r from-lime-vibrant via-lime to-emerald-400 rounded-full shadow-lime-sm relative"
+                  style={{ width: `${progress}%` }}
+                >
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full blur-[1px] shadow-[0_0_8px_#39FF14]" />
+                </motion.div>
+              </div>
+
+              {/* High-Tech Terminal Status Text */}
+              <div className="h-5 flex items-center justify-center font-mono text-[11px] text-slate-400 truncate">
+                <span className="text-lime mr-1.5 font-bold">&gt;</span>
+                <span className="tracking-wide text-slate-300">{TELEMETRY_LOGS[logIndex]}</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Bottom Skip Indicator */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? 15 : 0 }}
+          transition={{ duration: 0.2 }}
+          className="text-[11px] font-mono text-slate-400 flex items-center space-x-2 rtl:space-x-reverse z-10"
+        >
+          <span>Click anywhere or press</span>
+          <kbd className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300 font-bold">
+            ESC
+          </kbd>
+          <span>to enter</span>
         </motion.div>
       </div>
 
-      {/* Bottom Skip Indicator */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? 15 : 0 }}
-        transition={{ duration: 0.2 }}
-        className="text-[11px] font-mono text-slate-400 flex items-center space-x-2 rtl:space-x-reverse z-10"
-      >
-        <span>Click anywhere or press</span>
-        <kbd className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300 font-bold">
-          ESC
-        </kbd>
-        <span>to enter</span>
-      </motion.div>
-    </div>
+      {/* DEDICATED VIEWPORT-ANCHORED ASCENDING ROCKET MONOGRAM WITH FLOWING GREEN LIGHT */}
+      <AnimatePresence>
+        {isAscending && ascension && (
+          <motion.div
+            key="ascending-rocket"
+            initial={{
+              x: ascension.startX,
+              y: ascension.startY,
+              scale: 1,
+              opacity: 1,
+            }}
+            animate={{
+              x: ascension.endX,
+              y: ascension.endY,
+              scale: ascension.scale,
+              opacity: 1,
+            }}
+            transition={{
+              duration: 0.65,
+              ease: [0.16, 1, 0.3, 1],
+            }}
+            className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[60] will-change-transform flex items-center justify-center"
+          >
+            {/* FLOWING GREEN LIGHT STREAM (Angled directly behind the flight path) */}
+            <div
+              style={{
+                transform: `rotate(${ascension.tailAngleDeg}deg)`,
+              }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 origin-top w-4 h-36 sm:h-52 pointer-events-none z-0 flex flex-col items-center"
+            >
+              {/* Luminous laser beam core */}
+              <div className="w-1.5 h-full bg-gradient-to-b from-white via-lime to-transparent rounded-full shadow-[0_0_20px_#39FF14]" />
+              {/* Diffuse flowing green plasma aura */}
+              <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-lime via-lime/40 to-transparent blur-md rounded-full" />
+              {/* Floating energy particle sparks */}
+              <div className="absolute top-4 w-2.5 h-2.5 rounded-full bg-white blur-[1px] animate-ping" />
+              <div className="absolute top-14 w-2 h-2 rounded-full bg-lime blur-[1px] animate-pulse" />
+              <div className="absolute top-28 w-1.5 h-1.5 rounded-full bg-emerald-400 blur-[1px] opacity-75" />
+            </div>
+
+            {/* Glowing beacon aura around flying logo */}
+            <div className="absolute -inset-2 bg-lime/70 rounded-full blur-md animate-pulse shadow-[0_0_24px_#39FF14]" />
+
+            {/* Monogram Badge */}
+            <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_16px_rgba(57,255,20,0.95)] z-10">
+              <NickLogo size={28} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
