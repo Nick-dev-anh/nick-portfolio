@@ -107,7 +107,7 @@ const DEBRIS_CONFIG = [
 ];
 
 export function Preloader({ onComplete }: PreloaderProps) {
-  const [progress, setProgress] = useState<number>(0);
+  const [progress, setProgress] = useState<number>(4);
   const [logIndex, setLogIndex] = useState<number>(0);
   const [isAscending, setIsAscending] = useState<boolean>(false);
   const [isFinished, setIsFinished] = useState<boolean>(false);
@@ -349,19 +349,22 @@ export function Preloader({ onComplete }: PreloaderProps) {
     return () => clearTimeout(failsafe);
   }, [handleImmediateFinish]);
 
-  // Smooth & measured numeric progress counter (~2.6s duration)
+  // Instant kickoff & smooth numeric progress counter (~1.8s duration)
   useEffect(() => {
     if (isAscendingRef.current || isFinishedRef.current) return;
+
+    // Immediate first tick on mount to eliminate any 1st-frame hesitation
+    setProgress((p) => Math.max(p, 8));
 
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(triggerLogoAscension, 200);
+          setTimeout(triggerLogoAscension, 160);
           return 100;
         }
 
-        const increment = prev < 20 ? 3 : prev < 60 ? 2 : prev < 85 ? 2 : 3;
+        const increment = prev < 25 ? 4 : prev < 65 ? 3 : prev < 88 ? 2 : 3;
         const next = Math.min(100, prev + increment);
 
         if (next < 25) setLogIndex(0);
@@ -371,7 +374,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
         return next;
       });
-    }, 32);
+    }, 28);
 
     return () => clearInterval(interval);
   }, [triggerLogoAscension]);
@@ -444,6 +447,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
         }`}
         title="Click anywhere to skip"
       >
+        {/* Instant CSS Cyber Matrix Grid Layer (Compositor t = 0ms) */}
+        <div className="absolute inset-0 cyber-grid-pattern pointer-events-none" style={{ zIndex: 0 }} />
+
         {/* Interactive Neural Tensor Graph Background in Preloader */}
         <NeuralBackground
           forceDark
@@ -460,9 +466,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
           style={{ zIndex: 2 }}
         />
 
-        {/* Top Header Bar */}
+        {/* Top Header Bar (initial=false ensures immediate SSR visibility) */}
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
+          initial={false}
           animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? -20 : 0 }}
           transition={{ duration: 0.2 }}
           className="w-full flex items-center justify-between text-xs font-mono text-slate-400 z-10"
@@ -494,9 +500,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
         >
           {/* Centerpiece Container (152px x 152px) */}
           <div ref={avatarCardRef} className="relative w-[152px] h-[152px] z-30">
-            {/* Ambient radial blur behind avatar card */}
+            {/* Ambient radial blur behind avatar card (Compositor breathing at t = 0ms) */}
             <div
-              className={`absolute -inset-6 bg-lime/15 rounded-full blur-2xl pointer-events-none transition-opacity duration-500 ${
+              className={`absolute -inset-6 bg-lime/15 rounded-full blur-2xl pointer-events-none transition-opacity duration-500 animate-ambient-breathe ${
                 isAscending ? "opacity-0" : "opacity-100"
               }`}
             />
@@ -527,8 +533,16 @@ export function Preloader({ onComplete }: PreloaderProps) {
                 </div>
               )}
 
+              {/* Instant Compositor Laser Scanner (Sweeps immediately at t = 0ms) */}
+              <div className="absolute inset-0 overflow-hidden pointer-events-none z-20">
+                <div className="w-full animate-cyber-scan">
+                  <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#39FF14] to-transparent shadow-[0_0_8px_#39FF14]" />
+                  <div className="w-full h-8 bg-gradient-to-b from-lime/15 to-transparent" />
+                </div>
+              </div>
+
               {/* Cyber Corner HUD Tick Accents */}
-              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-lime/60 pointer-events-none" />
+              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-lime/60 pointer-events-none" />
               <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-lime/60 pointer-events-none" />
               <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-lime/60 pointer-events-none" />
               <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-lime/60 pointer-events-none" />
@@ -543,7 +557,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
               </div>
             </motion.div>
 
-            {/* Static perimeter track & laser trail SVG (Fades out when launch begins) */}
+            {/* Static perimeter track & laser trail SVG (Pre-warmed in SSR markup) */}
             <motion.div
               animate={{ opacity: isAscending ? 0 : 1 }}
               transition={{ duration: 0.2 }}
@@ -588,6 +602,8 @@ export function Preloader({ onComplete }: PreloaderProps) {
                   stroke="url(#orbitLaserGrad)"
                   strokeWidth="2.5"
                   strokeLinecap="round"
+                  strokeDasharray="95 485.53"
+                  strokeDashoffset="95"
                   filter="url(#laserGlow)"
                 />
               </svg>
@@ -641,6 +657,8 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
               {/* Progress Track */}
               <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800 p-[1px] relative shadow-[inset_0_1px_3px_rgba(0,0,0,0.6)]">
+                {/* Instant Compositor Laser Shimmer Beam (Running at t = 0ms) */}
+                <div className="absolute inset-0 w-1/3 bg-gradient-to-r from-transparent via-lime/30 to-transparent animate-laser-shimmer pointer-events-none" />
                 <motion.div
                   className="h-full bg-gradient-to-r from-lime-vibrant via-lime to-emerald-400 rounded-full shadow-lime-sm relative"
                   style={{ width: `${progress}%` }}
@@ -658,9 +676,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
           </motion.div>
         </motion.div>
 
-        {/* Bottom Skip Indicator */}
+        {/* Bottom Skip Indicator (initial=false ensures immediate SSR visibility) */}
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? 15 : 0 }}
           transition={{ duration: 0.2 }}
           className="text-[11px] font-mono text-slate-400 flex items-center space-x-2 rtl:space-x-reverse z-10"

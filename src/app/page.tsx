@@ -35,8 +35,8 @@ export default function Home() {
       {showPreloader && <Preloader onComplete={handlePreloaderComplete} />}
 
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
-        {/* Interactive Neural Tensor Graph Background */}
-        <NeuralBackground />
+        {/* Interactive Neural Tensor Graph Background (Mounts smoothly once preloader finishes to avoid duplicate RAF loops) */}
+        {!showPreloader && <NeuralBackground />}
 
         {/* Top Navigation Bar */}
         <Navbar isLoading={isLoading} />
