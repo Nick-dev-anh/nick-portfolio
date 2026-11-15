@@ -454,7 +454,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         {/* Interactive Neural Tensor Graph Background in Preloader */}
         <NeuralBackground
           forceDark
-          className="absolute inset-0 pointer-events-none z-[1] will-change-transform"
+          className="absolute inset-0 w-full h-full pointer-events-none z-[1] will-change-transform"
         />
 
         {/* Subtle Ambient Background Mesh & Glow */}

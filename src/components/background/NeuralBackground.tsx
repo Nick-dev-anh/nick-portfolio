@@ -23,7 +23,7 @@ const globalParticles: Particle[] = [];
 let lastUpdateTimestamp = 0;
 
 export function NeuralBackground({
-  className = "fixed inset-0 pointer-events-none z-0 will-change-transform",
+  className = "fixed inset-0 w-full h-full pointer-events-none z-0 will-change-transform",
   forceDark = false,
 }: NeuralBackgroundProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -47,26 +47,27 @@ export function NeuralBackground({
     // Mouse tracking state
     let mouseX: number | null = null;
     let mouseY: number | null = null;
-    const MOUSE_RADIUS = 160;
-    const CONNECTION_DIST = 125;
+    const MOUSE_RADIUS = 180;
+    const CONNECTION_DIST = 145;
 
-    // Responsive particle count: ~35 on mobile, up to ~70 on desktop
+    // Responsive particle count: ~45 on mobile, up to ~85 on desktop
     const targetParticleCount = Math.min(
-      70,
-      Math.max(30, Math.floor((width * height) / 24000))
+      90,
+      Math.max(45, Math.floor((width * height) / 18000))
     );
 
     // Initialize or supplement global particles
-    if (globalParticles.length === 0) {
-      for (let i = 0; i < targetParticleCount; i++) {
+    if (globalParticles.length < targetParticleCount) {
+      const needed = targetParticleCount - globalParticles.length;
+      for (let i = 0; i < needed; i++) {
         globalParticles.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          vx: prefersReducedMotion ? 0 : (Math.random() - 0.5) * 0.45,
-          vy: prefersReducedMotion ? 0 : (Math.random() - 0.5) * 0.45,
-          radius: Math.random() * 1.5 + 1.2,
-          baseAlpha: Math.random() * 0.45 + 0.35,
-          isAccent: Math.random() > 0.75, // 25% accent nodes
+          vx: prefersReducedMotion ? 0 : (Math.random() - 0.5) * 0.5,
+          vy: prefersReducedMotion ? 0 : (Math.random() - 0.5) * 0.5,
+          radius: Math.random() * 1.8 + 1.4, // 1.4px - 3.2px radius
+          baseAlpha: Math.random() * 0.4 + 0.6, // 0.6 - 1.0 alpha (crisp & visible)
+          isAccent: Math.random() > 0.7, // 30% accent white-hot nodes
         });
       }
     }
@@ -99,6 +100,7 @@ export function NeuralBackground({
         return {
           nodePrimary: "rgba(57, 255, 20, ",
           nodeAccent: "rgba(255, 255, 255, ",
+          nodeShadow: "#39FF14",
           lineBase: "57, 255, 20",
           mouseLine: "57, 255, 20",
         };
@@ -106,6 +108,7 @@ export function NeuralBackground({
       return {
         nodePrimary: "rgba(51, 65, 85, ", // Slate-700
         nodeAccent: "rgba(15, 23, 42, ",  // Slate-900
+        nodeShadow: "#334155",
         lineBase: "71, 85, 105",          // Slate-600
         mouseLine: "15, 23, 42",          // Slate-900
       };
@@ -161,7 +164,7 @@ export function NeuralBackground({
             const dist = Math.hypot(dx, dy);
 
             if (dist < MOUSE_RADIUS && dist > 5) {
-              const pull = (1 - dist / MOUSE_RADIUS) * 0.25;
+              const pull = (1 - dist / MOUSE_RADIUS) * 0.35;
               p.x += (dx / dist) * pull * dt;
               p.y += (dy / dist) * pull * dt;
             }
@@ -169,19 +172,11 @@ export function NeuralBackground({
         }
       }
 
-      // Draw particles & synaptic network
+      // 1. Draw node-to-node synaptic lines (batch drawn without shadow for peak 60fps)
+      ctx.shadowBlur = 0;
       for (let i = 0; i < globalParticles.length; i++) {
         const p = globalParticles[i];
 
-        // Draw particle node
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = p.isAccent
-          ? `${palette.nodeAccent}${p.baseAlpha})`
-          : `${palette.nodePrimary}${p.baseAlpha * 0.8})`;
-        ctx.fill();
-
-        // Node-to-node synaptic lines
         for (let j = i + 1; j < globalParticles.length; j++) {
           const p2 = globalParticles[j];
           const dx = p.x - p2.x;
@@ -189,12 +184,12 @@ export function NeuralBackground({
           const dist = Math.hypot(dx, dy);
 
           if (dist < CONNECTION_DIST) {
-            const lineAlpha = (1 - dist / CONNECTION_DIST) * (effectiveIsDark ? 0.16 : 0.12);
+            const lineAlpha = (1 - dist / CONNECTION_DIST) * (effectiveIsDark ? 0.32 : 0.22);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
             ctx.strokeStyle = `rgba(${palette.lineBase}, ${lineAlpha})`;
-            ctx.lineWidth = 0.9;
+            ctx.lineWidth = 1.0;
             ctx.stroke();
           }
         }
@@ -206,15 +201,35 @@ export function NeuralBackground({
           const mDist = Math.hypot(mdx, mdy);
 
           if (mDist < MOUSE_RADIUS) {
-            const mouseAlpha = (1 - mDist / MOUSE_RADIUS) * (effectiveIsDark ? 0.42 : 0.28);
+            const mouseAlpha = (1 - mDist / MOUSE_RADIUS) * (effectiveIsDark ? 0.65 : 0.45);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(mouseX, mouseY);
             ctx.strokeStyle = `rgba(${palette.mouseLine}, ${mouseAlpha})`;
-            ctx.lineWidth = 1.2;
+            ctx.lineWidth = 1.4;
             ctx.stroke();
           }
         }
+      }
+
+      // 2. Draw particle nodes with luminous neon glow
+      for (let i = 0; i < globalParticles.length; i++) {
+        const p = globalParticles[i];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+
+        if (effectiveIsDark) {
+          ctx.shadowColor = palette.nodeShadow;
+          ctx.shadowBlur = p.isAccent ? 10 : 5;
+        }
+
+        ctx.fillStyle = p.isAccent
+          ? `${palette.nodeAccent}${p.baseAlpha})`
+          : `${palette.nodePrimary}${p.baseAlpha})`;
+        ctx.fill();
+        ctx.restore();
       }
 
       animId = requestAnimationFrame(render);
@@ -235,7 +250,7 @@ export function NeuralBackground({
     <canvas
       ref={canvasRef}
       className={className}
-      style={{ opacity: effectiveIsDark ? 0.85 : 0.65 }}
+      style={{ opacity: effectiveIsDark ? 0.95 : 0.75 }}
       aria-hidden="true"
     />
   );
