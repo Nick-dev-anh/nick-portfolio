@@ -56,9 +56,13 @@
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), active radar pill, bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.
    - Supports 3 transition states: `isPreloading`, `isDocking` (with pulsing magnetic reticle at `z-[59]`), and `isDocked` (with kinetic shockwave impact).
-3. **Dynamic Bento Hero Section:**
-   - 3D magnetic tilt bio card with mouse-tracking sheen.
-   - Avatar with status ping, headlines, bio narrative, 1-Click Copy Email toast, Explore CTA, social channels.
+3. **Open Spatial Hero Section (`Hero.tsx`):**
+   - Borderless, unboxed plain screen layout maximizing visibility of the full-viewport HTML5 interactive neural canvas.
+   - Zero opaque cards blocking pointer events or neural synapses: mouse movement dynamically ignites laser synapses across the entire viewport.
+   - Asymmetric Command Composition:
+     - Left column: Tactical discipline badge (`@Nick-dev-anh`), bold headline (`Hi, I'm Nick.`), engineering domains, narrative bio, and glassmorphic quick-action bar (`[Explore Featured Systems →]`, 1-Click Copy Email with instant toast, GitHub, LinkedIn).
+     - Right column: Floating cyber avatar medallion with tactical HUD corner ticks, ambient breathing neon aura, and live pulsing `ONLINE` status pill.
+   - Smooth entrance cascade synchronized with the meteorite docking impact.
 4. **Featured Projects Showcase:**
    - Staggered scroll-driven entrance reveals.
    - 3D perspective card tilt on hover.
