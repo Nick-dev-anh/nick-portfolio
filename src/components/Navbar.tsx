@@ -10,9 +10,11 @@ import { useTheme } from "@/context/ThemeContext";
 
 export interface NavbarProps {
   isLoading?: boolean;
+  isDocking?: boolean;
+  isDocked?: boolean;
 }
 
-export function Navbar({ isLoading = false }: NavbarProps) {
+export function Navbar({ isLoading = false, isDocking = false, isDocked = false }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { language, toggleLanguage, t, isRTL } = useLanguage();
   const { theme, toggleTheme, isDark } = useTheme();
@@ -36,7 +38,15 @@ export function Navbar({ isLoading = false }: NavbarProps) {
   ];
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-950/95 backdrop-blur-md transition-colors duration-300 shadow-md">
+    <header
+      className={`sticky top-0 w-full border-b border-slate-800 bg-slate-950/95 backdrop-blur-md transition-all duration-300 shadow-md ${
+        isDocking
+          ? "z-[59] opacity-100 translate-y-0 pointer-events-none"
+          : isLoading && !isDocked
+          ? "z-40 opacity-0 -translate-y-4 pointer-events-none"
+          : "z-40 opacity-100 translate-y-0 pointer-events-auto"
+      }`}
+    >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         
         {/* Brand Logo with Custom Nick Monogram */}
@@ -48,9 +58,29 @@ export function Navbar({ isLoading = false }: NavbarProps) {
             id="navbar-logo-target"
             className="w-[36px] h-[36px] shrink-0 relative flex items-center justify-center"
           >
+            {/* 1. Magnetic Docking Target Reticle: Active while meteorite is in flight */}
+            {isDocking && (
+              <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+                {/* Tactical Radar Beacon */}
+                <span className="w-8 h-8 rounded-full border border-lime animate-ping opacity-60" />
+                <span className="w-7 h-7 rounded-full border border-lime/50 animate-pulse bg-lime/10" />
+                {/* Tactical HUD Corner Ticks */}
+                <div className="absolute -top-0.5 -left-0.5 w-1.5 h-1.5 border-t-2 border-l-2 border-lime shadow-[0_0_6px_#39FF14]" />
+                <div className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 border-t-2 border-r-2 border-lime shadow-[0_0_6px_#39FF14]" />
+                <div className="absolute -bottom-0.5 -left-0.5 w-1.5 h-1.5 border-b-2 border-l-2 border-lime shadow-[0_0_6px_#39FF14]" />
+                <div className="absolute -bottom-0.5 -right-0.5 w-1.5 h-1.5 border-b-2 border-r-2 border-lime shadow-[0_0_6px_#39FF14]" />
+              </div>
+            )}
+
+            {/* 2. Kinetic Impact Shockwave: Explodes when meteorite arrives & docks */}
+            {isDocked && (
+              <div className="absolute inset-0 rounded-full border-2 border-lime animate-ping pointer-events-none opacity-80 duration-500" />
+            )}
+
+            {/* 3. Static Nick Monogram Logo: Revealed when docked or preloader complete */}
             <div
               className={`w-full h-full flex items-center justify-center transition-opacity duration-200 ${
-                isLoading ? "opacity-0" : "opacity-100"
+                isLoading && !isDocked ? "opacity-0" : "opacity-100"
               }`}
             >
               <NickLogo size={36} />

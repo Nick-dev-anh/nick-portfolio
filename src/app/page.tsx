@@ -20,30 +20,45 @@ import { NeuralBackground } from "@/components/background/NeuralBackground";
 
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [showPreloader, setShowPreloader] = useState<boolean>(true);
+  const [isAscending, setIsAscending] = useState<boolean>(false);
+  const [isDocked, setIsDocked] = useState<boolean>(false);
   const { t } = useLanguage();
 
+  const handleAscendStart = React.useCallback(() => {
+    setIsAscending(true);
+  }, []);
+
   const handlePreloaderComplete = React.useCallback(() => {
-    setIsLoading(false);
+    setIsDocked(true);
+    setIsAscending(false);
     setShowPreloader(false);
   }, []);
 
   return (
     <>
       {/* Animated Opening High-Tech Preloader with Flight Transition */}
-      {showPreloader && <Preloader onComplete={handlePreloaderComplete} />}
+      {showPreloader && (
+        <Preloader
+          onAscend={handleAscendStart}
+          onComplete={handlePreloaderComplete}
+        />
+      )}
 
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
         {/* Interactive Neural Tensor Graph Background (Mounts smoothly once preloader finishes to avoid duplicate RAF loops) */}
         {!showPreloader && <NeuralBackground />}
 
-        {/* Top Navigation Bar */}
-        <Navbar isLoading={isLoading} />
+        {/* Top Navigation Bar (Revealed at t = 0ms of ascension with tactical docking reticle at z-[59]) */}
+        <Navbar
+          isLoading={!isDocked}
+          isDocking={isAscending && !isDocked}
+          isDocked={isDocked}
+        />
 
         <main className="flex-1">
           {/* Bento Hero Section with synchronized avatar dock & cascade */}
-          <Hero isLoading={isLoading} />
+          <Hero isLoading={!isDocked} />
 
           {/* Featured Projects Section */}
           <section id="projects" className="py-16 md:py-24 border-t border-slate-500/40 dark:border-obsidian-border/70 relative">

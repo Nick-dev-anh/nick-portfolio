@@ -46,9 +46,15 @@
    - Nick's miniature monogram logo (`NickLogo`) orbits dynamically along the rectangular perimeter of the avatar container with a glowing neon trail.
    - Precision numeric counter (0% -> 100%), laser progress bar, and cycling system telemetry lines.
    - Snappy ~1.8s duration with instant skip on click or `Esc` key press.
-   - Meteorite Ascension System: Upon load completion, the Nick monogram converts into an incandescent celestial meteorite head that launches toward the top command Navbar. It features a tapered teardrop plasma flame cone (38px -> 2px), glowing aerodynamic bow shock wave, trailing stardust ember wake (flaking particles), and kinetic impact ripple upon docking in the Navbar slot.
+   - **Pre-Ascension Navbar Reveal & Meteorite Ascension System:**
+     - Upon reaching 100% progress (or on skip), `onAscend?: () => void` callback fires at $t = 0\text{ms}$ of ascension.
+     - The command Navbar (`Navbar.tsx`) slides down and fades in at `z-[59]` (`y: -16px -> 0px`, `opacity: 0 -> 1`), revealing itself before the meteorite arrives so the incoming projectile has a visible destination.
+     - The `#navbar-logo-target` slot displays an active **pulsing magnetic docking reticle** (neon radar circle + tactical HUD corner ticks) framing the $36\times36\text{px}$ slot.
+     - The Nick monogram converts into an incandescent celestial meteorite head that launches from the card perimeter toward the top command Navbar. It features a tapered teardrop plasma flame cone (38px -> 2px), glowing aerodynamic bow shock wave, and trailing stardust ember wake (flaking particles).
+     - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo`, the Preloader unmounts, a kinetic **neon shockwave ripple** bursts outward across the Navbar, and the Hero section cascades into place.
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), active radar pill, bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.
+   - Supports 3 transition states: `isPreloading`, `isDocking` (with pulsing magnetic reticle at `z-[59]`), and `isDocked` (with kinetic shockwave impact).
 3. **Dynamic Bento Hero Section:**
    - 3D magnetic tilt bio card with mouse-tracking sheen.
    - Avatar with status ping, headlines, bio narrative, 1-Click Copy Email toast, Explore CTA, social channels.

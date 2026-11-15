@@ -7,8 +7,9 @@ import { NickLogo } from "@/components/NickLogo";
 import { Terminal } from "lucide-react";
 import { NeuralBackground } from "@/components/background/NeuralBackground";
 
-interface PreloaderProps {
+export interface PreloaderProps {
   onComplete?: () => void;
+  onAscend?: () => void;
 }
 
 const TELEMETRY_LOGS = [
@@ -108,7 +109,7 @@ const DEBRIS_CONFIG = [
 
 export type PreloaderPhase = "bg_initial" | "active_boot" | "ascending" | "finished";
 
-export function Preloader({ onComplete }: PreloaderProps) {
+export function Preloader({ onComplete, onAscend }: PreloaderProps) {
   const [phase, setPhase] = useState<PreloaderPhase>("bg_initial");
   const [progress, setProgress] = useState<number>(0);
   const [logIndex, setLogIndex] = useState<number>(0);
@@ -231,7 +232,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
     // 3. Switch phase to ascending (triggers declarative flight useEffect & mounts SVG layers)
     updatePhase("ascending");
-  }, [updatePhase]);
+
+    // 4. Notify parent immediately so Navbar reveals itself at t = 0ms of flight
+    if (onAscend) {
+      onAscend();
+    }
+  }, [updatePhase, onAscend]);
 
   // Screen-Space Native Meteorite Flight Loop (1.15s duration) - runs declaratively when phase === "ascending"
   useEffect(() => {
@@ -578,7 +584,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
             opacity: isBgOnly ? 0 : isAscending ? 0 : 1,
             y: isBgOnly ? -12 : isAscending ? -20 : 0,
           }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          transition={{ duration: isAscending ? 0.2 : 0.35, ease: [0.16, 1, 0.3, 1] }}
           className="w-full flex items-center justify-between text-xs font-mono text-slate-400 z-10"
         >
           <div className="flex items-center space-x-2 rtl:space-x-reverse">
