@@ -41,12 +41,12 @@
 ---
 
 ## 4. Key Sections & Functional Deliverables
-1. **Opening Animated Preloader & Monogram Ascension (`Preloader.tsx`):**
+1. **Opening Animated Preloader & Meteorite Ascension (`Preloader.tsx`):**
    - High-tech initial loading screen showing Nick's cyber avatar in an obsidian card.
    - Nick's miniature monogram logo (`NickLogo`) orbits dynamically along the rectangular perimeter of the avatar container with a glowing neon trail.
    - Precision numeric counter (0% -> 100%), laser progress bar, and cycling system telemetry lines.
    - Snappy ~1.8s duration with instant skip on click or `Esc` key press.
-   - Ascension Flight Transition: Upon load completion, the Nick monogram detaches from the orbit and accelerates upward into the top command Navbar with a glowing, streaming green comet tail. Upon docking with a subtle neon ripple, the Navbar and full page cascade smoothly into view.
+   - Meteorite Ascension System: Upon load completion, the Nick monogram converts into an incandescent celestial meteorite head that launches toward the top command Navbar. It features a tapered teardrop plasma flame cone (38px -> 2px), glowing aerodynamic bow shock wave, trailing stardust ember wake (flaking particles), and kinetic impact ripple upon docking in the Navbar slot.
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), active radar pill, bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.
 3. **Dynamic Bento Hero Section:**

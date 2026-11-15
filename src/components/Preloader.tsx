@@ -18,71 +18,92 @@ const TELEMETRY_LOGS = [
 ];
 
 // Exact analytical perimeter math for a 152x152 card with rounded-2xl corners (R = 16px)
-const R = 16;
-const W = 152;
-const H = 152;
-const straightW = W - 2 * R; // 120px
-const straightH = H - 2 * R; // 120px
-const cornerLen = 0.5 * Math.PI * R; // ~25.13px
+const R_CARD = 16;
+const W_CARD = 152;
+const H_CARD = 152;
+const straightW = W_CARD - 2 * R_CARD; // 120px
+const straightH = H_CARD - 2 * R_CARD; // 120px
+const cornerLen = 0.5 * Math.PI * R_CARD; // ~25.13px
 const TOTAL_PERIMETER_LEN = 2 * straightW + 2 * straightH + 4 * cornerLen; // ~580.53px
 
-// Analytical perimeter coordinate lookup
+// Analytical perimeter point calculation without DOM SVG methods
 function getPerimeterPoint(dist: number): { x: number; y: number } {
   let d = ((dist % TOTAL_PERIMETER_LEN) + TOTAL_PERIMETER_LEN) % TOTAL_PERIMETER_LEN;
 
   // 1. Top straight: (R, 0) -> (W - R, 0)
   if (d < straightW) {
-    return { x: R + d, y: 0 };
+    return { x: R_CARD + d, y: 0 };
   }
   d -= straightW;
 
   // 2. Top-right rounded corner: (W - R, R)
   if (d < cornerLen) {
     const angle = -Math.PI / 2 + (d / cornerLen) * (Math.PI / 2);
-    return { x: W - R + R * Math.cos(angle), y: R + R * Math.sin(angle) };
+    return { x: W_CARD - R_CARD + R_CARD * Math.cos(angle), y: R_CARD + R_CARD * Math.sin(angle) };
   }
   d -= cornerLen;
 
   // 3. Right straight: (W, R) -> (W, H - R)
   if (d < straightH) {
-    return { x: W, y: R + d };
+    return { x: W_CARD, y: R_CARD + d };
   }
   d -= straightH;
 
   // 4. Bottom-right rounded corner: (W - R, H - R)
   if (d < cornerLen) {
     const angle = (d / cornerLen) * (Math.PI / 2);
-    return { x: W - R + R * Math.cos(angle), y: H - R + R * Math.sin(angle) };
+    return {
+      x: W_CARD - R_CARD + R_CARD * Math.cos(angle),
+      y: H_CARD - R_CARD + R_CARD * Math.sin(angle),
+    };
   }
   d -= cornerLen;
 
   // 5. Bottom straight: (W - R, H) -> (R, H)
   if (d < straightW) {
-    return { x: W - R - d, y: H };
+    return { x: W_CARD - R_CARD - d, y: H_CARD };
   }
   d -= straightW;
 
   // 6. Bottom-left rounded corner: (R, H - R)
   if (d < cornerLen) {
     const angle = Math.PI / 2 + (d / cornerLen) * (Math.PI / 2);
-    return { x: R + R * Math.cos(angle), y: H - R + R * Math.sin(angle) };
+    return { x: R_CARD + R_CARD * Math.cos(angle), y: H_CARD - R_CARD + R_CARD * Math.sin(angle) };
   }
   d -= cornerLen;
 
   // 7. Left straight: (0, H - R) -> (0, R)
   if (d < straightH) {
-    return { x: 0, y: H - R - d };
+    return { x: 0, y: H_CARD - R_CARD - d };
   }
   d -= straightH;
 
   // 8. Top-left rounded corner: (R, R)
   const angle = Math.PI + (d / cornerLen) * (Math.PI / 2);
-  return { x: R + R * Math.cos(angle), y: R + R * Math.sin(angle) };
+  return { x: R_CARD + R_CARD * Math.cos(angle), y: R_CARD + R_CARD * Math.sin(angle) };
 }
 
-// Analytical SVG Path
+// Analytical SVG Path String for card border
 const PERIMETER_PATH =
   "M 16 0 L 136 0 A 16 16 0 0 1 152 16 L 152 136 A 16 16 0 0 1 136 152 L 16 152 A 16 16 0 0 1 0 136 L 0 16 A 16 16 0 0 1 16 0 Z";
+
+// Seeded static parameters for 14 stardust debris wake particles
+const DEBRIS_CONFIG = [
+  { ratio: 0.12, jitter: 6, size: 3.5, color: "#FFFFFF" },
+  { ratio: 0.20, jitter: -8, size: 2.8, color: "#FFFFFF" },
+  { ratio: 0.28, jitter: 11, size: 3.2, color: "#39FF14" },
+  { ratio: 0.35, jitter: -13, size: 2.5, color: "#39FF14" },
+  { ratio: 0.42, jitter: 9, size: 2.9, color: "#39FF14" },
+  { ratio: 0.48, jitter: -15, size: 2.2, color: "#16E064" },
+  { ratio: 0.55, jitter: 14, size: 2.7, color: "#39FF14" },
+  { ratio: 0.62, jitter: -10, size: 2.0, color: "#10B981" },
+  { ratio: 0.68, jitter: 16, size: 2.4, color: "#10B981" },
+  { ratio: 0.74, jitter: -12, size: 1.8, color: "#39FF14" },
+  { ratio: 0.81, jitter: 11, size: 2.1, color: "#10B981" },
+  { ratio: 0.87, jitter: -8, size: 1.6, color: "#059669" },
+  { ratio: 0.93, jitter: 6, size: 1.5, color: "#10B981" },
+  { ratio: 0.98, jitter: -4, size: 1.2, color: "#059669" },
+];
 
 export function Preloader({ onComplete }: PreloaderProps) {
   const [progress, setProgress] = useState<number>(0);
@@ -102,13 +123,16 @@ export function Preloader({ onComplete }: PreloaderProps) {
   const trailRef = useRef<SVGPathElement>(null);
   const orbitingLogoRef = useRef<HTMLDivElement>(null);
 
-  // Flight Rocket & Trail DOM refs (Direct screen-space hardware acceleration)
+  // Meteorite Engine DOM refs (Direct screen-space hardware acceleration)
   const flyingLogoRef = useRef<HTMLDivElement>(null);
-  const beamCoreRef = useRef<SVGLineElement>(null);
-  const beamPlasmaRef = useRef<SVGLineElement>(null);
-  const beamAuraRef = useRef<SVGLineElement>(null);
-  const beamGradHeadRef = useRef<SVGStopElement>(null);
-  const beamGradTailRef = useRef<SVGStopElement>(null);
+  const plasmaConeRef = useRef<SVGPathElement>(null);
+  const plasmaAuraRef = useRef<SVGPathElement>(null);
+  const innerCoreConeRef = useRef<SVGPathElement>(null);
+  const shockCircleRef = useRef<SVGCircleElement>(null);
+  const shockRingRef = useRef<SVGCircleElement>(null);
+  const meteorGradRef = useRef<SVGLinearGradientElement>(null);
+  const coreGradRef = useRef<SVGLinearGradientElement>(null);
+  const debrisCirclesRef = useRef<(SVGCircleElement | null)[]>([]);
 
   // Immediate finish handler
   const handleImmediateFinish = useCallback(() => {
@@ -123,7 +147,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
   }, [onComplete]);
 
-  // Launch rocket ascension of NickLogo toward top command navbar slot
+  // Launch Celestial Meteorite Ascension
   const triggerLogoAscension = useCallback(() => {
     if (isAscendingRef.current || isFinishedRef.current) return;
     isAscendingRef.current = true;
@@ -135,7 +159,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
 
     try {
-      // 1. Navbar target measurement
+      // 1. Navbar target element
       const targetEl = document.getElementById("navbar-logo-target");
       const targetRect = targetEl?.getBoundingClientRect();
 
@@ -151,17 +175,20 @@ export function Preloader({ onComplete }: PreloaderProps) {
       const startX = startCenterX - 18;
       const startY = startCenterY - 18;
 
-      // Trajectory vector
+      // Flight trajectory unit vectors
       const dx = endX - startX;
       const dy = endY - startY;
       const totalDistance = Math.hypot(dx, dy) || 1;
       const ux = dx / totalDistance;
       const uy = dy / totalDistance;
+      // Perpendicular normal vector (rotated 90 deg clockwise)
+      const nx = -uy;
+      const ny = ux;
 
-      // 3. Screen-Space 120fps Native Flight Loop (1.25s duration)
-      const duration = 1250; // 1.25s smooth majestic glide
+      // 3. Screen-Space Native Meteorite Flight Loop (1.25s duration)
+      const duration = 1250;
       const startTime = performance.now();
-      const maxTrailLength = Math.min(180, totalDistance * 0.45);
+      const maxTrailLength = Math.min(220, totalDistance * 0.55);
 
       const flightTick = (now: number) => {
         if (isFinishedRef.current) return;
@@ -169,58 +196,122 @@ export function Preloader({ onComplete }: PreloaderProps) {
         const elapsed = now - startTime;
         const p = Math.min(1, elapsed / duration);
 
-        // Cubic-bezier ease-out curve (silky smooth glide into slot)
+        // Cubic-bezier ease-out curve (majestic acceleration with silky-smooth dock)
         const ease = 1 - Math.pow(1 - p, 3);
 
-        // Current logo top-left coordinate
+        // Current logo position (top-left)
         const curX = startX + dx * ease;
         const curY = startY + dy * ease;
 
-        // Logo center coordinate
+        // Meteorite head center
         const headX = curX + 18;
         const headY = curY + 18;
 
-        // Dynamic flowing trail length: expands on takeoff, streams during flight, absorbs on docking
+        // Dynamic tail length: expands on takeoff, streams steadily, absorbs into logo at dock
         const trailLength =
-          p < 0.2
-            ? maxTrailLength * (p / 0.2)
+          p < 0.18
+            ? maxTrailLength * (p / 0.18)
             : p > 0.8
             ? maxTrailLength * ((1 - p) / 0.2)
             : maxTrailLength;
 
-        // Tail coordinate strictly locked directly behind the logo's center
+        // Tail tip position (pointed directly backwards along trajectory)
         const tailX = headX - trailLength * ux;
         const tailY = headY - trailLength * uy;
 
-        // Update flying logo position with sub-pixel zero-offset precision
-        if (flyingLogoRef.current) {
-          flyingLogoRef.current.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
+        // --- GEOMETRIC TEARDROP FLAME CONE FORMULATION ---
+        const R_HEAD = 22; // Width of the fiery shoulders at the logo head
+        const S1 = { x: headX + R_HEAD * nx, y: headY + R_HEAD * ny };
+        const S2 = { x: headX - R_HEAD * nx, y: headY - R_HEAD * ny };
+        // Organic aerodynamic waist pinch
+        const mid1 = {
+          x: headX - trailLength * 0.42 * ux + R_HEAD * 0.38 * nx,
+          y: headY - trailLength * 0.42 * uy + R_HEAD * 0.38 * ny,
+        };
+        const mid2 = {
+          x: headX - trailLength * 0.42 * ux - R_HEAD * 0.38 * nx,
+          y: headY - trailLength * 0.42 * uy - R_HEAD * 0.38 * ny,
+        };
+
+        const outerConePath = `M ${S1.x.toFixed(1)} ${S1.y.toFixed(1)} Q ${mid1.x.toFixed(1)} ${mid1.y.toFixed(1)} ${tailX.toFixed(1)} ${tailY.toFixed(1)} Q ${mid2.x.toFixed(1)} ${mid2.y.toFixed(1)} ${S2.x.toFixed(1)} ${S2.y.toFixed(1)} A ${R_HEAD} ${R_HEAD} 0 0 0 ${S1.x.toFixed(1)} ${S1.y.toFixed(1)} Z`;
+
+        // Inner white-hot core cone (narrower & brighter)
+        const R_INNER = 12;
+        const innerTailL = trailLength * 0.65;
+        const innerTailX = headX - innerTailL * ux;
+        const innerTailY = headY - innerTailL * uy;
+        const iS1 = { x: headX + R_INNER * nx, y: headY + R_INNER * ny };
+        const iS2 = { x: headX - R_INNER * nx, y: headY - R_INNER * ny };
+        const iMid1 = {
+          x: headX - innerTailL * 0.4 * ux + R_INNER * 0.35 * nx,
+          y: headY - innerTailL * 0.4 * uy + R_INNER * 0.35 * ny,
+        };
+        const iMid2 = {
+          x: headX - innerTailL * 0.4 * ux - R_INNER * 0.35 * nx,
+          y: headY - innerTailL * 0.4 * uy - R_INNER * 0.35 * ny,
+        };
+        const innerConePath = `M ${iS1.x.toFixed(1)} ${iS1.y.toFixed(1)} Q ${iMid1.x.toFixed(1)} ${iMid1.y.toFixed(1)} ${innerTailX.toFixed(1)} ${innerTailY.toFixed(1)} Q ${iMid2.x.toFixed(1)} ${iMid2.y.toFixed(1)} ${iS2.x.toFixed(1)} ${iS2.y.toFixed(1)} A ${R_INNER} ${R_INNER} 0 0 0 ${iS1.x.toFixed(1)} ${iS1.y.toFixed(1)} Z`;
+
+        // Update SVG Gradients along the flight vector (head to tail)
+        if (meteorGradRef.current) {
+          meteorGradRef.current.setAttribute("x1", headX.toFixed(1));
+          meteorGradRef.current.setAttribute("y1", headY.toFixed(1));
+          meteorGradRef.current.setAttribute("x2", tailX.toFixed(1));
+          meteorGradRef.current.setAttribute("y2", tailY.toFixed(1));
+        }
+        if (coreGradRef.current) {
+          coreGradRef.current.setAttribute("x1", headX.toFixed(1));
+          coreGradRef.current.setAttribute("y1", headY.toFixed(1));
+          coreGradRef.current.setAttribute("x2", innerTailX.toFixed(1));
+          coreGradRef.current.setAttribute("y2", innerTailY.toFixed(1));
         }
 
-        // Update exact SVG laser beam coordinates (pinned to headX, headY)
-        if (beamCoreRef.current) {
-          beamCoreRef.current.setAttribute("x1", headX.toFixed(1));
-          beamCoreRef.current.setAttribute("y1", headY.toFixed(1));
-          beamCoreRef.current.setAttribute("x2", tailX.toFixed(1));
-          beamCoreRef.current.setAttribute("y2", tailY.toFixed(1));
+        // Apply teardrop paths
+        if (plasmaConeRef.current) {
+          plasmaConeRef.current.setAttribute("d", outerConePath);
         }
-        if (beamPlasmaRef.current) {
-          beamPlasmaRef.current.setAttribute("x1", headX.toFixed(1));
-          beamPlasmaRef.current.setAttribute("y1", headY.toFixed(1));
-          beamPlasmaRef.current.setAttribute("x2", tailX.toFixed(1));
-          beamPlasmaRef.current.setAttribute("y2", tailY.toFixed(1));
+        if (plasmaAuraRef.current) {
+          plasmaAuraRef.current.setAttribute("d", outerConePath);
         }
-        if (beamAuraRef.current) {
-          beamAuraRef.current.setAttribute("x1", headX.toFixed(1));
-          beamAuraRef.current.setAttribute("y1", headY.toFixed(1));
-          beamAuraRef.current.setAttribute("x2", tailX.toFixed(1));
-          beamAuraRef.current.setAttribute("y2", tailY.toFixed(1));
+        if (innerCoreConeRef.current) {
+          innerCoreConeRef.current.setAttribute("d", innerConePath);
+        }
+
+        // Bow Shock Wave at head
+        if (shockCircleRef.current) {
+          shockCircleRef.current.setAttribute("cx", headX.toFixed(1));
+          shockCircleRef.current.setAttribute("cy", headY.toFixed(1));
+        }
+        if (shockRingRef.current) {
+          shockRingRef.current.setAttribute("cx", (headX + 4 * ux).toFixed(1));
+          shockRingRef.current.setAttribute("cy", (headY + 4 * uy).toFixed(1));
+        }
+
+        // Scatter 14 stardust debris wake particles
+        DEBRIS_CONFIG.forEach((d, i) => {
+          const el = debrisCirclesRef.current[i];
+          if (el) {
+            const partDist = trailLength * d.ratio;
+            const spread = d.jitter * (1 - Math.pow(d.ratio, 1.5));
+            const px = headX - partDist * ux + spread * nx;
+            const py = headY - partDist * uy + spread * ny;
+            el.setAttribute("cx", px.toFixed(1));
+            el.setAttribute("cy", py.toFixed(1));
+            // Spark flickers and fades as it drifts back
+            const particleAlpha = Math.max(0, 1 - d.ratio * 1.05) * (trailLength / maxTrailLength);
+            el.setAttribute("opacity", particleAlpha.toFixed(2));
+          }
+        });
+
+        // Update NickLogo position (exact 36px bounding box)
+        if (flyingLogoRef.current) {
+          flyingLogoRef.current.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
         }
 
         if (p < 1) {
           requestAnimationFrame(flightTick);
         } else {
-          // Flight arrived with 100% precision: immediately hand off to Navbar
+          // Arrived at Navbar: trigger instant docking hand-off
           handleImmediateFinish();
         }
       };
@@ -574,83 +665,141 @@ export function Preloader({ onComplete }: PreloaderProps) {
         </motion.div>
       </div>
 
-      {/* FULL-SCREEN SCREEN-SPACE SVG LAYER: MATHEMATICALLY PINNED FLOWING COMET LIGHT BEAM */}
+      {/* FULL-SCREEN SCREEN-SPACE METEORITE PLASMA SYSTEM */}
       {isAscending && (
         <svg
           className="fixed inset-0 w-full h-full pointer-events-none z-[58] overflow-visible"
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
-            {/* Laser Stream Glow Filter */}
-            <filter id="flightBeamGlow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur1" />
-              <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="blur2" />
+            {/* Plasma Cone Gradient: Head (White/Lime) -> Tail (Emerald/Transparent) */}
+            <linearGradient
+              ref={meteorGradRef}
+              id="meteorPlasmaGrad"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
+              <stop offset="18%" stopColor="#39FF14" stopOpacity="0.85" />
+              <stop offset="55%" stopColor="#10B981" stopOpacity="0.55" />
+              <stop offset="85%" stopColor="#059669" stopOpacity="0.25" />
+              <stop offset="100%" stopColor="#05070A" stopOpacity="0" />
+            </linearGradient>
+
+            {/* Inner White-Hot Core Gradient */}
+            <linearGradient
+              ref={coreGradRef}
+              id="innerCoreGrad"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+              <stop offset="40%" stopColor="#E0FFE0" stopOpacity="0.9" />
+              <stop offset="80%" stopColor="#39FF14" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#39FF14" stopOpacity="0" />
+            </linearGradient>
+
+            {/* Radial Bow Shock Front Gradient */}
+            <radialGradient id="shockwaveGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.9" />
+              <stop offset="45%" stopColor="#39FF14" stopOpacity="0.75" />
+              <stop offset="80%" stopColor="#10B981" stopOpacity="0.3" />
+              <stop offset="100%" stopColor="#05070A" stopOpacity="0" />
+            </radialGradient>
+
+            {/* Gaussian Glow Filters */}
+            <filter id="meteorAuraGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="16" />
+            </filter>
+            <filter id="meteorPlasmaGlow" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b1" />
+              <feGaussianBlur in="SourceGraphic" stdDeviation="12" result="b2" />
               <feMerge>
-                <feMergeNode in="blur2" />
-                <feMergeNode in="blur1" />
+                <feMergeNode in="b2" />
+                <feMergeNode in="b1" />
                 <feMergeNode in="SourceGraphic" />
               </feMerge>
             </filter>
-
-            {/* Ambient Wide Plasma Filter */}
-            <filter id="ambientPlasmaGlow" x="-100%" y="-100%" width="300%" height="300%">
-              <feGaussianBlur in="SourceGraphic" stdDeviation="16" />
+            <filter id="sparkGlow" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="2" />
             </filter>
           </defs>
 
-          {/* 1. Wide Ambient Plasma Aura */}
-          <line
-            ref={beamAuraRef}
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="0"
-            stroke="#39FF14"
-            strokeWidth="28"
-            strokeOpacity="0.35"
-            strokeLinecap="round"
-            filter="url(#ambientPlasmaGlow)"
+          {/* 1. Wide Ionization Aura (Outer atmospheric burning mantle) */}
+          <path
+            ref={plasmaAuraRef}
+            d=""
+            fill="url(#meteorPlasmaGrad)"
+            opacity="0.45"
+            filter="url(#meteorAuraGlow)"
           />
 
-          {/* 2. Intense Neon Lime Plasma Beam */}
-          <line
-            ref={beamPlasmaRef}
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="0"
-            stroke="#39FF14"
-            strokeWidth="10"
-            strokeOpacity="0.85"
-            strokeLinecap="round"
-            filter="url(#flightBeamGlow)"
+          {/* 2. Main Teardrop Plasma Cone (Fireball Body) */}
+          <path
+            ref={plasmaConeRef}
+            d=""
+            fill="url(#meteorPlasmaGrad)"
+            filter="url(#meteorPlasmaGlow)"
           />
 
-          {/* 3. Razor-Sharp White Laser Core */}
-          <line
-            ref={beamCoreRef}
-            x1="0"
-            y1="0"
-            x2="0"
-            y2="0"
+          {/* 3. Intense White-Hot Inner Core */}
+          <path
+            ref={innerCoreConeRef}
+            d=""
+            fill="url(#innerCoreGrad)"
+          />
+
+          {/* 4. Incandescent Bow Shock Wave Aura at Head */}
+          <circle
+            ref={shockCircleRef}
+            cx="0"
+            cy="0"
+            r="26"
+            fill="url(#shockwaveGrad)"
+            filter="url(#meteorPlasmaGlow)"
+          />
+
+          {/* 5. Aerodynamic Front Compression Ring */}
+          <circle
+            ref={shockRingRef}
+            cx="0"
+            cy="0"
+            r="22"
+            fill="none"
             stroke="#FFFFFF"
-            strokeWidth="3"
-            strokeLinecap="round"
+            strokeWidth="1.5"
+            strokeOpacity="0.6"
           />
+
+          {/* 6. Stardust Debris Wake: 14 Glowing Embers Flaking Off */}
+          <g filter="url(#sparkGlow)">
+            {DEBRIS_CONFIG.map((d, i) => (
+              <circle
+                key={i}
+                ref={(el) => {
+                  debrisCirclesRef.current[i] = el;
+                }}
+                cx="0"
+                cy="0"
+                r={d.size}
+                fill={d.color}
+                opacity="0"
+              />
+            ))}
+          </g>
         </svg>
       )}
 
-      {/* NATIVE 120FPS HARDWARE-ACCELERATED FLYING NICKLOGO (MATCHES EXACT NAVBAR 36PX BADGE) */}
+      {/* INCANDESCENT CELESTIAL METEORITE HEAD (NICKLOGO SIZE 36 WITH 1:1 PIXEL DOCKING) */}
       {isAscending && (
         <div
           ref={flyingLogoRef}
           className="fixed top-0 left-0 w-[36px] h-[36px] pointer-events-none z-[60] will-change-transform flex items-center justify-center"
         >
-          {/* Luminous beacon aura around flying logo */}
-          <div className="absolute -inset-1 bg-lime/60 rounded-full blur-md animate-pulse shadow-[0_0_24px_#39FF14] pointer-events-none" />
+          {/* Incandescent Core Flare embracing logo */}
+          <div className="absolute -inset-1.5 bg-gradient-to-r from-lime via-white to-lime rounded-full blur-sm opacity-90 animate-pulse pointer-events-none" />
+          <div className="absolute -inset-3 bg-lime/60 rounded-full blur-md animate-pulse shadow-[0_0_28px_#39FF14] pointer-events-none" />
 
-          {/* Exact NickLogo (size 36) matching Navbar dimensions with 1:1 pixel fidelity */}
-          <NickLogo size={36} className="relative z-10 shrink-0" />
+          {/* Pure NickLogo size 36 matching Navbar dimensions */}
+          <NickLogo size={36} className="relative z-10 shrink-0 drop-shadow-[0_0_12px_#FFFFFF]" />
         </div>
       )}
     </>
