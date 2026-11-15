@@ -487,10 +487,14 @@ export function DemoView({ project }: DemoViewProps) {
             <button
               type="button"
               onClick={toggleLanguage}
-              className="flex items-center space-x-1.5 rtl:space-x-reverse px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-white hover:text-lime transition-all shadow-sm"
+              aria-label={language === "en" ? "Switch language to Persian (FA)" : "تغییر زبان به انگلیسی (ENG)"}
+              title={language === "en" ? "تغییر زبان به فارسی (FA)" : "Switch to English (ENG)"}
+              className="flex items-center space-x-1.5 rtl:space-x-reverse px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-white hover:text-lime transition-all shadow-sm cursor-pointer"
             >
-              <Languages className="w-3.5 h-3.5 text-lime" />
-              <span className="font-bold">{language === "en" ? "FA / فارسی" : "EN / انگلیسی"}</span>
+              <Languages className="w-3.5 h-3.5 text-lime shrink-0" />
+              <span className="font-bold min-w-[26px] text-center tracking-wider">
+                {language === "en" ? "FA" : "ENG"}
+              </span>
             </button>
 
             {/* Dark / Light Mode Switcher */}

@@ -54,7 +54,7 @@
      - **Closed-Loop Dynamic Target Homing:** In `Preloader.tsx`, the flight loop continuously queries live coordinates of `#navbar-logo-target` on each animation frame, mathematically guaranteeing 0.00px deviation at docking impact ($p = 1.0$) and eliminating any offset from ongoing Navbar CSS entrance transitions.
      - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo`, the Preloader unmounts, a kinetic **neon shockwave ripple** bursts outward across the Navbar, and the Hero section cascades into place.
 2. **Command Header (Navbar):**
-   - Brand monogram (`Nick.dev`), bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.
+   - Brand monogram (`Nick.dev`), compact bilingual language toggle (`FA` / `ENG` with fixed-width container guaranteeing 0px CLS), dark/light mode toggle, social links.
    - Supports 3 transition states: `isPreloading`, `isDocking` (with pulsing magnetic reticle at `z-[59]`), and `isDocked` (with kinetic shockwave impact).
 3. **Open Spatial Hero Section (`Hero.tsx`):**
    - Borderless, unboxed plain screen layout maximizing visibility of the full-viewport HTML5 interactive neural canvas.
