@@ -542,7 +542,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
               duration: 1.2,
               ease: [0.22, 1, 0.36, 1], // Silky smooth deceleration into the Navbar slot
             }}
-            className="fixed top-0 left-0 w-9 h-9 pointer-events-none z-[60] will-change-transform flex items-center justify-center"
+            className="fixed top-0 left-0 w-[36px] h-[36px] pointer-events-none z-[60] will-change-transform flex items-center justify-center"
           >
             {/* SEPARATE UN-MUTATED ROTATION WRAPPER (Preserves exact mathematical back-angle) */}
             <div
@@ -579,12 +579,10 @@ export function Preloader({ onComplete }: PreloaderProps) {
             </div>
 
             {/* Glowing beacon aura around flying logo */}
-            <div className="absolute -inset-2 bg-lime/70 rounded-full blur-md animate-pulse shadow-[0_0_28px_#39FF14]" />
+            <div className="absolute -inset-1 bg-lime/50 rounded-full blur-md animate-pulse shadow-[0_0_20px_#39FF14] pointer-events-none" />
 
-            {/* 36x36 Monogram Badge matching exact Navbar dimensions */}
-            <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_18px_rgba(57,255,20,0.95)] z-10">
-              <NickLogo size={36} />
-            </div>
+            {/* Exact NickLogo (size 36) matching Navbar dimensions with zero outer padding or border */}
+            <NickLogo size={36} className="relative z-10 shrink-0" />
           </motion.div>
         )}
       </AnimatePresence>

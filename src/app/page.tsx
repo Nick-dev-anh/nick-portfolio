@@ -36,7 +36,7 @@ export default function Home() {
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
         
         {/* Top Navigation Bar */}
-        <Navbar />
+        <Navbar isLoading={isLoading} />
 
         <main className="flex-1">
           {/* Bento Hero Section with synchronized avatar dock & cascade */}

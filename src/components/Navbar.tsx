@@ -8,7 +8,11 @@ import { NickLogo } from "@/components/NickLogo";
 import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 
-export function Navbar() {
+export interface NavbarProps {
+  isLoading?: boolean;
+}
+
+export function Navbar({ isLoading = false }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { language, toggleLanguage, t, isRTL } = useLanguage();
   const { theme, toggleTheme, isDark } = useTheme();
@@ -40,8 +44,17 @@ export function Navbar() {
           href="/"
           className="flex items-center space-x-2.5 rtl:space-x-reverse group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime relative"
         >
-          <div id="navbar-logo-target" className="relative flex items-center justify-center">
-            <NickLogo size={36} />
+          <div
+            id="navbar-logo-target"
+            className="w-[36px] h-[36px] shrink-0 relative flex items-center justify-center"
+          >
+            <div
+              className={`w-full h-full flex items-center justify-center transition-opacity duration-200 ${
+                isLoading ? "opacity-0" : "opacity-100"
+              }`}
+            >
+              <NickLogo size={36} />
+            </div>
           </div>
           <span className="font-mono font-bold text-lg text-white tracking-tight">
             Nick<span className="text-lime group-hover:animate-pulse">.dev</span>
