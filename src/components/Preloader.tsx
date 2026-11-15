@@ -439,22 +439,16 @@ export function Preloader({ onComplete }: PreloaderProps) {
       {/* Main Preloader Stage Container */}
       <div
         onClick={handleSkip}
-        className={`fixed inset-0 z-50 flex flex-col items-center justify-between text-white p-6 sm:p-10 select-none overflow-hidden ${
+        className={`fixed inset-0 z-50 flex flex-col items-center justify-between text-white p-6 sm:p-10 select-none overflow-hidden bg-[#05070A] ${
           isAscending ? "pointer-events-none cursor-default" : "cursor-pointer"
         }`}
         title="Click anywhere to skip"
       >
-        {/* Black backdrop: stays completely solid during flight so nothing behind is visible */}
-        <motion.div
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          className="absolute inset-0 bg-[#05070A] pointer-events-none z-0"
-        />
-
         {/* Interactive Neural Tensor Graph Background in Preloader */}
         <NeuralBackground
           forceDark
-          className="absolute inset-0 w-full h-full pointer-events-none z-[1] will-change-transform"
+          className="absolute inset-0 w-full h-full pointer-events-none will-change-transform"
+          style={{ zIndex: 1 }}
         />
 
         {/* Subtle Ambient Background Mesh & Glow */}
@@ -462,7 +456,8 @@ export function Preloader({ onComplete }: PreloaderProps) {
           initial={{ opacity: 1 }}
           animate={{ opacity: isAscending ? 0 : 1 }}
           transition={{ duration: 0.3 }}
-          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(57,255,20,0.08),transparent_65%)] pointer-events-none z-[2]"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(57,255,20,0.06),transparent_65%)] pointer-events-none"
+          style={{ zIndex: 2 }}
         />
 
         {/* Top Header Bar */}
