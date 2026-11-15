@@ -78,6 +78,11 @@ export interface Translations {
     emailDesc: string;
     copyEmailBtn: string;
     copiedText: string;
+    emailDispatchHeader: string;
+    emailDispatchGmail: string;
+    emailDispatchOutlook: string;
+    emailDispatchDefault: string;
+    emailDispatchTooltip: string;
     linkedinTitle: string;
     linkedinDesc: string;
     linkedinBtn: string;
@@ -284,6 +289,11 @@ export const translations: Record<Language, Translations> = {
       emailDesc: "Fastest way to get in touch for contracts, architectural reviews, or confidential project inquiries.",
       copyEmailBtn: "Copy Email Address",
       copiedText: "Email Copied!",
+      emailDispatchHeader: "Send Email via:",
+      emailDispatchGmail: "Gmail (Web)",
+      emailDispatchOutlook: "Outlook (Web)",
+      emailDispatchDefault: "Default Mail App",
+      emailDispatchTooltip: "Open email dispatch options",
       linkedinTitle: "LinkedIn Network",
       linkedinDesc: "Connect for professional networking, recommendations, and discussions regarding AI and systems engineering.",
       linkedinBtn: "View LinkedIn Profile",
@@ -499,6 +509,11 @@ export const translations: Record<Language, Translations> = {
       emailDesc: "سریع‌ترین راه برای بررسی نیازمندی‌های پروژه، بازبینی معماری فنی و هماهنگی جلسات کاری.",
       copyEmailBtn: "کپی آدرس ایمیل",
       copiedText: "ایمیل با موفقیت کپی شد!",
+      emailDispatchHeader: "ارسال ایمیل از طریق:",
+      emailDispatchGmail: "جیمیل (تحت وب)",
+      emailDispatchOutlook: "اوت‌لوک (تحت وب)",
+      emailDispatchDefault: "برنامهٔ پیش‌فرض ایمیل",
+      emailDispatchTooltip: "انتخاب روش ارسال ایمیل",
       linkedinTitle: "پروفایل لینکدین",
       linkedinDesc: "شبکه‌سازی حرفه‌ای، مرور سوابق کاری و گفتگو پیرامون مهندسی نرم‌افزار و هوش مصنوعی.",
       linkedinBtn: "مشاهده پروفایل در لینکدین",

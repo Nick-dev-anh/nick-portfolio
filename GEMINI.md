@@ -80,8 +80,11 @@
    - Grouped into 4 core engineering domains with 3D tilt category cards and highlight badges.
 8. **About Me / CS Philosophy:**
    - Clean, senior engineer first-person narrative with scroll-triggered principle reveals.
-9. **Contact & Direct Channels:**
-   - 1-Click email copy, GitHub, LinkedIn, live response time indicators.
+9. **Contact & Direct Channels (`ContactForm.tsx`):**
+   - 1-Click email copy with instant floating toast feedback.
+   - **Tactical Email Dispatcher Popover:** Interactive `[↗]` trigger button opening an OLED obsidian popover with direct webmail links (Gmail Web compose, Outlook Web compose, and default OS `mailto:`), guaranteeing 100% reliable dispatch regardless of whether a desktop mail client is configured in the OS.
+   - GitHub & LinkedIn direct integration cards with 3D tilt perspective.
+   - Grounded live status indicator (Worldwide Remote, < 24h response guarantee).
 10. **Obsidian Footer:**
    - Grounded terminal design with copyright and back-to-top button.
 11. **Interactive Neural Tensor Graph Background (`NeuralBackground.tsx`):**

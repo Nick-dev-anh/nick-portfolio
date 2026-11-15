@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Mail, Check, Github, Linkedin, ArrowUpRight, MapPin, Clock } from "lucide-react";
 import { profileData } from "@/data/profile";
 import { useLanguage } from "@/context/LanguageContext";
@@ -9,7 +9,30 @@ import { Reveal, StaggerContainer, StaggerItem } from "@/components/animation/Re
 
 export function ContactForm() {
   const [copied, setCopied] = useState(false);
+  const [emailMenuOpen, setEmailMenuOpen] = useState(false);
+  const emailMenuRef = useRef<HTMLDivElement>(null);
   const { t, isRTL } = useLanguage();
+
+  // Close email dispatch popover on outside click or Escape key
+  useEffect(() => {
+    if (!emailMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (emailMenuRef.current && !emailMenuRef.current.contains(e.target as Node)) {
+        setEmailMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setEmailMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [emailMenuOpen]);
 
   const handleCopyEmail = async () => {
     try {
@@ -115,13 +138,87 @@ export function ContactForm() {
                     )}
                   </button>
 
-                  <a
-                    href={`mailto:${profileData.email}`}
-                    className="p-2.5 rounded-xl bg-slate-950 hover:bg-black text-white hover:text-lime border border-slate-800 text-xs font-mono shadow-sm transition-all"
-                    aria-label="Send Email via mail client"
-                  >
-                    <ArrowUpRight className="w-4 h-4 rtl:rotate-180" />
-                  </a>
+                  {/* Tactical Email Dispatcher Popover */}
+                  <div className="relative z-30" ref={emailMenuRef}>
+                    <button
+                      type="button"
+                      onClick={() => setEmailMenuOpen(!emailMenuOpen)}
+                      title={t.contact.emailDispatchTooltip}
+                      aria-haspopup="true"
+                      aria-expanded={emailMenuOpen}
+                      aria-label={t.contact.emailDispatchTooltip}
+                      className={`p-2.5 rounded-xl bg-slate-950 hover:bg-black text-white hover:text-lime border transition-all shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime cursor-pointer ${
+                        emailMenuOpen
+                          ? "border-lime text-lime shadow-[0_0_12px_rgba(57,255,20,0.35)] ring-1 ring-lime/50"
+                          : "border-slate-800"
+                      }`}
+                    >
+                      <ArrowUpRight
+                        className={`w-4 h-4 rtl:rotate-180 transition-transform duration-200 ${
+                          emailMenuOpen ? "scale-110 text-lime" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {/* Popover Menu */}
+                    {emailMenuOpen && (
+                      <div
+                        role="menu"
+                        className="absolute bottom-full mb-2 right-0 rtl:right-auto rtl:left-0 w-60 rounded-xl bg-slate-950/95 border border-slate-700/80 dark:border-slate-800 backdrop-blur-md p-1.5 shadow-2xl shadow-black/90 z-40 font-mono text-xs animate-in fade-in zoom-in-95 duration-150"
+                      >
+                        <div className="px-2.5 py-1 text-[10px] uppercase text-slate-400 font-bold tracking-wider border-b border-slate-800/80 mb-1 flex items-center justify-between">
+                          <span>{t.contact.emailDispatchHeader}</span>
+                          <span className="w-1.5 h-1.5 rounded-full bg-lime animate-pulse"></span>
+                        </div>
+
+                        {/* Option 1: Gmail Web Compose */}
+                        <a
+                          role="menuitem"
+                          href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profileData.email)}&su=${encodeURIComponent("Engineering Inquiry - Nick.dev")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setEmailMenuOpen(false)}
+                          className="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-200 hover:text-lime hover:bg-slate-900 transition-colors group/item"
+                        >
+                          <span className="flex items-center space-x-2 rtl:space-x-reverse font-medium">
+                            <span className="w-2 h-2 rounded-full bg-[#EA4335] group-hover/item:shadow-[0_0_6px_#EA4335]"></span>
+                            <span>{t.contact.emailDispatchGmail}</span>
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-lime rtl:rotate-180" />
+                        </a>
+
+                        {/* Option 2: Outlook Web Compose */}
+                        <a
+                          role="menuitem"
+                          href={`https://outlook.live.com/mail/0/deeplink/compose?to=${encodeURIComponent(profileData.email)}&subject=${encodeURIComponent("Engineering Inquiry - Nick.dev")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => setEmailMenuOpen(false)}
+                          className="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-200 hover:text-lime hover:bg-slate-900 transition-colors group/item"
+                        >
+                          <span className="flex items-center space-x-2 rtl:space-x-reverse font-medium">
+                            <span className="w-2 h-2 rounded-full bg-[#0078D4] group-hover/item:shadow-[0_0_6px_#0078D4]"></span>
+                            <span>{t.contact.emailDispatchOutlook}</span>
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-lime rtl:rotate-180" />
+                        </a>
+
+                        {/* Option 3: Default OS Mail Client */}
+                        <a
+                          role="menuitem"
+                          href={`mailto:${profileData.email}?subject=${encodeURIComponent("Engineering Inquiry - Nick.dev")}`}
+                          onClick={() => setEmailMenuOpen(false)}
+                          className="flex items-center justify-between px-2.5 py-2 rounded-lg text-slate-300 hover:text-lime hover:bg-slate-900 transition-colors group/item border-t border-slate-800/60 mt-1 pt-1.5"
+                        >
+                          <span className="flex items-center space-x-2 rtl:space-x-reverse font-medium">
+                            <span className="w-2 h-2 rounded-full bg-slate-500 group-hover/item:bg-lime"></span>
+                            <span>{t.contact.emailDispatchDefault}</span>
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 group-hover/item:text-lime rtl:rotate-180" />
+                        </a>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </CardTilt>

@@ -53,7 +53,8 @@ export function Footer() {
             <Linkedin className="w-4 h-4" />
           </a>
           <a
-            href={`mailto:${profileData.email}`}
+            href={`mailto:${profileData.email}?subject=Engineering%20Inquiry%20-%20Nick.dev`}
+            title={`Email Nick (${profileData.email})`}
             aria-label="Email"
             className="hover:text-lime transition-colors p-1.5"
           >
