@@ -20,16 +20,18 @@ import { Preloader } from "@/components/Preloader";
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [showPreloader, setShowPreloader] = useState<boolean>(true);
   const { t } = useLanguage();
 
   const handlePreloaderComplete = React.useCallback(() => {
     setIsLoading(false);
+    setShowPreloader(false);
   }, []);
 
   return (
     <>
       {/* Animated Opening High-Tech Preloader with Flight Transition */}
-      <Preloader onComplete={handlePreloaderComplete} />
+      {showPreloader && <Preloader onComplete={handlePreloaderComplete} />}
 
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
         
