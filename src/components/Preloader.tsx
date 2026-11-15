@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { NickLogo } from "@/components/NickLogo";
 import { Terminal } from "lucide-react";
+import { NeuralBackground } from "@/components/background/NeuralBackground";
 
 interface PreloaderProps {
   onComplete?: () => void;
@@ -447,7 +448,13 @@ export function Preloader({ onComplete }: PreloaderProps) {
         <motion.div
           initial={{ opacity: 1 }}
           animate={{ opacity: 1 }}
-          className="absolute inset-0 bg-[#05070A] pointer-events-none"
+          className="absolute inset-0 bg-[#05070A] pointer-events-none z-0"
+        />
+
+        {/* Interactive Neural Tensor Graph Background in Preloader */}
+        <NeuralBackground
+          forceDark
+          className="absolute inset-0 pointer-events-none z-[1] will-change-transform"
         />
 
         {/* Subtle Ambient Background Mesh & Glow */}
@@ -455,7 +462,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
           initial={{ opacity: 1 }}
           animate={{ opacity: isAscending ? 0 : 1 }}
           transition={{ duration: 0.3 }}
-          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(57,255,20,0.08),transparent_65%)] pointer-events-none"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(57,255,20,0.08),transparent_65%)] pointer-events-none z-[2]"
         />
 
         {/* Top Header Bar */}

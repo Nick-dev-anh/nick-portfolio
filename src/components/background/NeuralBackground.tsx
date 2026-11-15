@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from "react";
 import { useTheme } from "@/context/ThemeContext";
 
-interface Particle {
+export interface Particle {
   x: number;
   y: number;
   vx: number;
@@ -13,9 +13,22 @@ interface Particle {
   isAccent: boolean;
 }
 
-export function NeuralBackground() {
+export interface NeuralBackgroundProps {
+  className?: string;
+  forceDark?: boolean;
+}
+
+// Module-level persistent particles so switching/unmounting doesn't jump or reset coordinates
+const globalParticles: Particle[] = [];
+let lastUpdateTimestamp = 0;
+
+export function NeuralBackground({
+  className = "fixed inset-0 pointer-events-none z-0 will-change-transform",
+  forceDark = false,
+}: NeuralBackgroundProps = {}) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const { isDark } = useTheme();
+  const effectiveIsDark = forceDark ? true : isDark;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -38,24 +51,24 @@ export function NeuralBackground() {
     const CONNECTION_DIST = 125;
 
     // Responsive particle count: ~35 on mobile, up to ~70 on desktop
-    const particleCount = Math.min(
+    const targetParticleCount = Math.min(
       70,
       Math.max(30, Math.floor((width * height) / 24000))
     );
 
-    const particles: Particle[] = [];
-
-    // Initialize particles
-    for (let i = 0; i < particleCount; i++) {
-      particles.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        vx: prefersReducedMotion ? 0 : (Math.random() - 0.5) * 0.45,
-        vy: prefersReducedMotion ? 0 : (Math.random() - 0.5) * 0.45,
-        radius: Math.random() * 1.5 + 1.2,
-        baseAlpha: Math.random() * 0.45 + 0.35,
-        isAccent: Math.random() > 0.75, // 25% accent nodes
-      });
+    // Initialize or supplement global particles
+    if (globalParticles.length === 0) {
+      for (let i = 0; i < targetParticleCount; i++) {
+        globalParticles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          vx: prefersReducedMotion ? 0 : (Math.random() - 0.5) * 0.45,
+          vy: prefersReducedMotion ? 0 : (Math.random() - 0.5) * 0.45,
+          radius: Math.random() * 1.5 + 1.2,
+          baseAlpha: Math.random() * 0.45 + 0.35,
+          isAccent: Math.random() > 0.75, // 25% accent nodes
+        });
+      }
     }
 
     // High-DPI screen scaling
@@ -82,7 +95,7 @@ export function NeuralBackground() {
     // Dark: Obsidian #05070A + Neon Lime #39FF14 & Emerald #10B981
     // Light: Titanium Silver #A8B5C4 + Tactical Graphite #334155 & Slate #64748B
     const getColors = () => {
-      if (isDark) {
+      if (effectiveIsDark) {
         return {
           nodePrimary: "rgba(57, 255, 20, ",
           nodeAccent: "rgba(255, 255, 255, ",
@@ -99,6 +112,8 @@ export function NeuralBackground() {
     };
 
     let isVisible = true;
+    let lastTime = performance.now();
+
     const handleVisibility = () => {
       isVisible = document.visibilityState === "visible";
       if (isVisible) {
@@ -107,8 +122,6 @@ export function NeuralBackground() {
       }
     };
     document.addEventListener("visibilitychange", handleVisibility);
-
-    let lastTime = performance.now();
 
     // 60/120fps Render Loop
     const render = (now: number) => {
@@ -121,11 +134,17 @@ export function NeuralBackground() {
       ctx.clearRect(0, 0, width, height);
       const palette = getColors();
 
-      // 1. Update positions & draw particles
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+      // Ensure particles are updated only once per frame across all mounted instances
+      const shouldUpdate =
+        !prefersReducedMotion &&
+        (now - lastUpdateTimestamp >= 4 || lastUpdateTimestamp === 0);
 
-        if (!prefersReducedMotion) {
+      if (shouldUpdate) {
+        lastUpdateTimestamp = now;
+
+        for (let i = 0; i < globalParticles.length; i++) {
+          const p = globalParticles[i];
+
           p.x += p.vx * dt;
           p.y += p.vy * dt;
 
@@ -148,6 +167,11 @@ export function NeuralBackground() {
             }
           }
         }
+      }
+
+      // Draw particles & synaptic network
+      for (let i = 0; i < globalParticles.length; i++) {
+        const p = globalParticles[i];
 
         // Draw particle node
         ctx.beginPath();
@@ -158,14 +182,14 @@ export function NeuralBackground() {
         ctx.fill();
 
         // Node-to-node synaptic lines
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
+        for (let j = i + 1; j < globalParticles.length; j++) {
+          const p2 = globalParticles[j];
           const dx = p.x - p2.x;
           const dy = p.y - p2.y;
           const dist = Math.hypot(dx, dy);
 
           if (dist < CONNECTION_DIST) {
-            const lineAlpha = (1 - dist / CONNECTION_DIST) * (isDark ? 0.16 : 0.12);
+            const lineAlpha = (1 - dist / CONNECTION_DIST) * (effectiveIsDark ? 0.16 : 0.12);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(p2.x, p2.y);
@@ -182,7 +206,7 @@ export function NeuralBackground() {
           const mDist = Math.hypot(mdx, mdy);
 
           if (mDist < MOUSE_RADIUS) {
-            const mouseAlpha = (1 - mDist / MOUSE_RADIUS) * (isDark ? 0.42 : 0.28);
+            const mouseAlpha = (1 - mDist / MOUSE_RADIUS) * (effectiveIsDark ? 0.42 : 0.28);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(mouseX, mouseY);
@@ -205,13 +229,13 @@ export function NeuralBackground() {
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("visibilitychange", handleVisibility);
     };
-  }, [isDark]);
+  }, [effectiveIsDark]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0 will-change-transform"
-      style={{ opacity: isDark ? 0.85 : 0.65 }}
+      className={className}
+      style={{ opacity: effectiveIsDark ? 0.85 : 0.65 }}
       aria-hidden="true"
     />
   );
