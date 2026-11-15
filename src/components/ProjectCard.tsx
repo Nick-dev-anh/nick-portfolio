@@ -5,6 +5,7 @@ import Link from "next/link";
 import { GitBranch, ArrowUpRight, Play } from "lucide-react";
 import { Project } from "@/types";
 import { useLanguage } from "@/context/LanguageContext";
+import { CardTilt } from "@/components/animation/CardTilt";
 
 interface ProjectCardProps {
   project: Project;
@@ -21,10 +22,11 @@ export function ProjectCard({ project, onOpenArch }: ProjectCardProps) {
   };
 
   return (
-    <article className="bg-[#c4cfda] dark:bg-obsidian-surface border border-slate-500/50 dark:border-obsidian-border rounded-2xl p-5 sm:p-7 flex flex-col justify-between hover:border-slate-600 dark:hover:border-lime/40 transition-all duration-300 shadow-lg shadow-slate-600/15 dark:shadow-none group relative overflow-hidden">
-      
-      {/* Accent Corner Glow */}
-      <div className="absolute -top-12 -right-12 rtl:-right-auto rtl:-left-12 w-32 h-32 bg-lime/5 rounded-full blur-2xl group-hover:bg-lime/10 transition-colors pointer-events-none" />
+    <CardTilt maxTilt={3.5} className="h-full">
+      <article className="h-full bg-[#c4cfda] dark:bg-obsidian-surface border border-slate-500/50 dark:border-obsidian-border rounded-2xl p-5 sm:p-7 flex flex-col justify-between hover:border-slate-600 dark:hover:border-lime/40 transition-all duration-300 shadow-lg shadow-slate-600/15 dark:shadow-none group relative overflow-hidden">
+        
+        {/* Accent Corner Glow */}
+        <div className="absolute -top-12 -right-12 rtl:-right-auto rtl:-left-12 w-32 h-32 bg-lime/5 rounded-full blur-2xl group-hover:bg-lime/10 transition-colors pointer-events-none" />
 
       <div>
         {/* Category & Badge */}
@@ -119,5 +121,6 @@ export function ProjectCard({ project, onOpenArch }: ProjectCardProps) {
       </div>
 
     </article>
+    </CardTilt>
   );
 }

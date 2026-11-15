@@ -16,9 +16,12 @@
 - **Framework:** Next.js 15 (React 19, App Router)
 - **Styling:** Tailwind CSS (Dark OLED Mode + Industrial Silver & Obsidian Slate Light Mode)
 - **Icons:** `lucide-react`
-- **Animations & Visualizers:** High-performance HTML5 Canvas / WebGL 3D, responsive dynamic SVG math curves, Framer Motion
+- **Animations & Visualizers:**
+  - Framer Motion (`framer-motion` v12.x) for viewport scroll-driven reveals & staggered fades.
+  - Interactive GPU-accelerated 3D Card Tilt with mouse-tracking radial glare (`CardTilt.tsx`).
+  - High-performance HTML5 Canvas / WebGL 3D point cloud & parametric SVG curves.
 - **Internationalization:** Context-based EN / FA bilingual engine with authentic Persian technical loanwords & standard typography (ZWNJ half-spaces, Persian punctuation)
-- **Version Control & Checkpointing:** Git tagged checkpoints (`v1.0-stable`, `backup-v1-stable`) + physical directory mirror (`../backup_v1_stable`)
+- **Version Control & Checkpointing:** Git tagged checkpoints (`v1.0-stable`, `backup-v1-stable`, `v2.0-dynamic-visualizers`) + physical directory mirror (`../backup_v1_stable`)
 
 ---
 
@@ -40,27 +43,29 @@
 ## 4. Key Sections & Functional Deliverables
 1. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), active radar pill, bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.
-2. **Hero Bento Grid:**
+2. **Dynamic Bento Hero Section:**
+   - 3D magnetic tilt bio card with mouse-tracking sheen.
    - Avatar with status ping, headlines, bio narrative, 1-Click Copy Email toast, Explore CTA, social channels.
-3. **Interactive 3D & Dynamic Visualizers Showcase:**
+3. **Featured Projects Showcase:**
+   - Staggered scroll-driven entrance reveals.
+   - 3D perspective card tilt on hover.
+   - Direct links to dedicated interactive simulator pages (`/demo/[id]`).
+4. **Interactive 3D & Dynamic Visualizers Showcase:**
    - **FraudGuard AI Dynamic ROC Curve (`RocCurveVisualizer.tsx`):**
      - Interactive decision threshold ($\tau$) slider connected to real-time animated ROC curve marker.
-     - Live calculations of False Positive Rate ($FPR$) vs True Positive Rate ($TPR$), live cost matrix indicators.
    - **Customer Persona 3D Clustering Point Cloud (`ClusterVisualizer3D.tsx`):**
-     - Interactive 3D Canvas showing customer points in 3D PCA space ($PC_1, PC_2, PC_3$).
-     - Mouse drag orbit rotation (360°), touch support for mobile, zoom control.
-     - Live animated spatial repositioning towards cluster centroids as demographic/spending sliders change.
+     - Interactive 3D Canvas showing customer points in 3D PCA space ($PC_1, PC_2, PC_3$) with 360° orbit rotation.
    - **Semantic Recommender Vector Compass (`SemanticRadarVisualizer.tsx`):**
      - Multi-dimensional cosine similarity radar mapping query vectors against TED talk embeddings with live waveform feedback.
-4. **Interactive Architecture Modals (`ArchModal.tsx`):**
+5. **Interactive Architecture Modals (`ArchModal.tsx`):**
    - Deep-dive into data pipelines, algorithmic trade-offs, and GitHub source links.
-5. **Technical Arsenal & Skills Matrix:**
-   - Grouped into 4 core engineering domains with highlight badges.
-6. **About Me / CS Philosophy:**
-   - Clean, senior engineer first-person narrative.
-7. **Contact & Direct Channels:**
+6. **Technical Arsenal & Skills Matrix:**
+   - Grouped into 4 core engineering domains with 3D tilt category cards and highlight badges.
+7. **About Me / CS Philosophy:**
+   - Clean, senior engineer first-person narrative with scroll-triggered principle reveals.
+8. **Contact & Direct Channels:**
    - 1-Click email copy, GitHub, LinkedIn, live response time indicators.
-8. **Obsidian Footer:**
+9. **Obsidian Footer:**
    - Grounded terminal design with copyright and back-to-top button.
 
 ---
@@ -88,6 +93,9 @@ hamid's website/
 │   │   │   ├── ClusterVisualizer3D.tsx   # 3D interactive PCA point cloud
 │   │   │   ├── RocCurveVisualizer.tsx     # Dynamic ROC & threshold curve
 │   │   │   └── SemanticRadarVisualizer.tsx# Cosine similarity vector radar
+│   │   ├── animation/       # Dynamic Animation Wrappers
+│   │   │   ├── CardTilt.tsx # 3D perspective magnetic tilt & radial glare
+│   │   │   └── Reveal.tsx   # Viewport scroll-driven staggered reveal
 │   │   ├── SkillsMatrix.tsx # Categorized skill badges
 │   │   ├── AboutSection.tsx # Bio & engineering philosophy
 │   │   ├── ContactForm.tsx  # Direct channels & 1-click email
@@ -112,6 +120,7 @@ hamid's website/
 ---
 
 ## 6. Coding Conventions & Quality Standards
-- Strict TypeScript: Zero `any` types; exhaustive interfaces for visualizer props and coordinates.
-- 60fps Native Performance: Visualizers built with lightweight HTML5 Canvas / SVG without heavy bundle baggage.
-- Theme & Language Agnostic: All visualizers dynamically adapt colors to Dark Mode (Obsidian/Lime) and Light Mode (Silver/Obsidian/Lime) and respect RTL/LTR text.
+- Strict TypeScript: Zero `any` types; exhaustive interfaces for animation and visualizer props.
+- 60fps Native Performance: Hardware-accelerated CSS transforms (`translate3d`, `rotateX`, `rotateY`, `opacity`) without layout re-flows.
+- Mobile Touch Safety: Auto-disables mouse tilt on touch devices via `@media (hover: hover)`.
+- Accessibility: Strictly honors `prefers-reduced-motion: reduce`.

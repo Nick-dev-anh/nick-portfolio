@@ -13,6 +13,7 @@ import { projectsData } from "@/data/projects";
 import { Project } from "@/types";
 import { Terminal } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { Reveal, StaggerContainer, StaggerItem } from "@/components/animation/Reveal";
 
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -33,7 +34,7 @@ export default function Home() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6">
             
             {/* Section Header */}
-            <div className="mb-12">
+            <Reveal direction="up" className="mb-12">
               <div className="inline-flex items-center space-x-2 rtl:space-x-reverse text-xs font-mono text-lime px-3 py-1 rounded-full bg-slate-950 border border-slate-800 dark:bg-lime/10 dark:border-lime/20 mb-3 select-none shadow-sm">
                 <Terminal className="w-3.5 h-3.5" />
                 <span>{t.projects.badge}</span>
@@ -44,18 +45,19 @@ export default function Home() {
               <p className="text-sm sm:text-base text-slate-800 dark:text-slate-muted mt-2 max-w-2xl font-medium">
                 {t.projects.subheading}
               </p>
-            </div>
+            </Reveal>
 
-            {/* Project Cards Grid */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+            {/* Project Cards Grid with Staggered Entrance */}
+            <StaggerContainer staggerDelay={0.12} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
               {projectsData.map((project) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  onOpenArch={(p) => setSelectedProject(p)}
-                />
+                <StaggerItem key={project.id} className="h-full">
+                  <ProjectCard
+                    project={project}
+                    onOpenArch={(p) => setSelectedProject(p)}
+                  />
+                </StaggerItem>
               ))}
-            </div>
+            </StaggerContainer>
 
           </div>
         </section>
