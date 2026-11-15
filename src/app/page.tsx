@@ -14,20 +14,26 @@ import { Project } from "@/types";
 import { Terminal } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { Reveal, StaggerContainer, StaggerItem } from "@/components/animation/Reveal";
+import { Preloader } from "@/components/Preloader";
 
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const { t } = useLanguage();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
-      
-      {/* Top Navigation */}
-      <Navbar />
+    <>
+      {/* Animated Opening High-Tech Preloader */}
+      <Preloader onComplete={() => setIsLoading(false)} />
 
-      <main className="flex-1">
-        {/* Bento Hero Section */}
-        <Hero />
+      <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
+        
+        {/* Top Navigation */}
+        <Navbar />
+
+        <main className="flex-1">
+          {/* Bento Hero Section */}
+          <Hero />
 
         {/* Featured Projects Section */}
         <section id="projects" className="py-16 md:py-24 border-t border-slate-500/40 dark:border-obsidian-border/70 relative">
@@ -82,5 +88,6 @@ export default function Home() {
       />
 
     </div>
+    </>
   );
 }

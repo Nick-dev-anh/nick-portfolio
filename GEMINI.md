@@ -17,11 +17,11 @@
 - **Styling:** Tailwind CSS (Dark OLED Mode + Industrial Silver & Obsidian Slate Light Mode)
 - **Icons:** `lucide-react`
 - **Animations & Visualizers:**
-  - Framer Motion (`framer-motion` v12.x) for viewport scroll-driven reveals & staggered fades.
+  - Framer Motion (`framer-motion` v12.x) for initial preloader exit, viewport scroll reveals & staggered fades.
   - Interactive GPU-accelerated 3D Card Tilt with mouse-tracking radial glare (`CardTilt.tsx`).
   - High-performance HTML5 Canvas / WebGL 3D point cloud & parametric SVG curves.
-- **Internationalization:** Context-based EN / FA bilingual engine with authentic Persian technical loanwords & standard typography (ZWNJ half-spaces, Persian punctuation)
-- **Version Control & Checkpointing:** Git tagged checkpoints (`v1.0-stable`, `backup-v1-stable`, `v2.0-dynamic-visualizers`) + physical directory mirror (`../backup_v1_stable`)
+- **Internationalization:** Context-based EN / FA bilingual engine with authentic Persian technical loanwords & standard typography (ZWNJ half-spaces, Persian punctuation).
+- **Version Control & Checkpointing:** Git tagged checkpoints (`v1.0-stable`, `backup-v1-stable`, `v2.0-dynamic-visualizers`, `v3.0-home-page-animations`) + physical directory mirror (`../backup_v1_stable`).
 
 ---
 
@@ -41,31 +41,35 @@
 ---
 
 ## 4. Key Sections & Functional Deliverables
-1. **Command Header (Navbar):**
+1. **Opening Animated Preloader (`Preloader.tsx`):**
+   - High-tech initial loading screen showing Nick's glowing monogram logo, typing title, numeric counter (0% -> 100%), laser progress bar, and cycling system telemetry lines.
+   - Snappy ~1.4s duration with instant skip on click or `Esc` key press.
+   - Smooth curtain slide-up exit revealing the home page.
+2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), active radar pill, bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.
-2. **Dynamic Bento Hero Section:**
+3. **Dynamic Bento Hero Section:**
    - 3D magnetic tilt bio card with mouse-tracking sheen.
    - Avatar with status ping, headlines, bio narrative, 1-Click Copy Email toast, Explore CTA, social channels.
-3. **Featured Projects Showcase:**
+4. **Featured Projects Showcase:**
    - Staggered scroll-driven entrance reveals.
    - 3D perspective card tilt on hover.
    - Direct links to dedicated interactive simulator pages (`/demo/[id]`).
-4. **Interactive 3D & Dynamic Visualizers Showcase:**
+5. **Interactive 3D & Dynamic Visualizers Showcase:**
    - **FraudGuard AI Dynamic ROC Curve (`RocCurveVisualizer.tsx`):**
      - Interactive decision threshold ($\tau$) slider connected to real-time animated ROC curve marker.
    - **Customer Persona 3D Clustering Point Cloud (`ClusterVisualizer3D.tsx`):**
      - Interactive 3D Canvas showing customer points in 3D PCA space ($PC_1, PC_2, PC_3$) with 360° orbit rotation.
    - **Semantic Recommender Vector Compass (`SemanticRadarVisualizer.tsx`):**
      - Multi-dimensional cosine similarity radar mapping query vectors against TED talk embeddings with live waveform feedback.
-5. **Interactive Architecture Modals (`ArchModal.tsx`):**
+6. **Interactive Architecture Modals (`ArchModal.tsx`):**
    - Deep-dive into data pipelines, algorithmic trade-offs, and GitHub source links.
-6. **Technical Arsenal & Skills Matrix:**
+7. **Technical Arsenal & Skills Matrix:**
    - Grouped into 4 core engineering domains with 3D tilt category cards and highlight badges.
-7. **About Me / CS Philosophy:**
+8. **About Me / CS Philosophy:**
    - Clean, senior engineer first-person narrative with scroll-triggered principle reveals.
-8. **Contact & Direct Channels:**
+9. **Contact & Direct Channels:**
    - 1-Click email copy, GitHub, LinkedIn, live response time indicators.
-9. **Obsidian Footer:**
+10. **Obsidian Footer:**
    - Grounded terminal design with copyright and back-to-top button.
 
 ---
@@ -84,6 +88,7 @@ hamid's website/
 │   │   ├── page.tsx         # Main portfolio single-page application
 │   │   └── globals.css      # CSS variables, dual-theme scrollbars, keyframes
 │   ├── components/
+│   │   ├── Preloader.tsx    # Opening animated loading sequence
 │   │   ├── Navbar.tsx       # Obsidian top navigation bar
 │   │   ├── Hero.tsx         # Bento hero grid with avatar & live status
 │   │   ├── ProjectCard.tsx  # Project cards with metrics & demo links
@@ -120,7 +125,7 @@ hamid's website/
 ---
 
 ## 6. Coding Conventions & Quality Standards
-- Strict TypeScript: Zero `any` types; exhaustive interfaces for animation and visualizer props.
+- Strict TypeScript: Zero `any` types; exhaustive interfaces for animation, preloader, and visualizer props.
 - 60fps Native Performance: Hardware-accelerated CSS transforms (`translate3d`, `rotateX`, `rotateY`, `opacity`) without layout re-flows.
 - Mobile Touch Safety: Auto-disables mouse tilt on touch devices via `@media (hover: hover)`.
 - Accessibility: Strictly honors `prefers-reduced-motion: reduce`.
