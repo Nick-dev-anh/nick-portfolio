@@ -172,8 +172,17 @@ export function Hero({ isLoading = false }: HeroProps) {
 
           {/* Bento Cell 2: Avatar & Real-Time Status Radar (4 cols on desktop) */}
           <div className="lg:col-span-4">
-            <CardTilt maxTilt={4} className="h-full">
-              <div className="h-full bg-[#c4cfda] dark:bg-obsidian-surface border border-slate-500/50 dark:border-obsidian-border rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-slate-600 dark:hover:border-obsidian-highlight transition-all shadow-lg shadow-slate-600/15 dark:shadow-none">
+            <motion.div
+              initial={false}
+              animate={{
+                opacity: isLoading ? 0 : 1,
+                y: isLoading ? 24 : 0,
+              }}
+              transition={{ duration: 0.65, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+              className="h-full"
+            >
+              <CardTilt maxTilt={4} className="h-full">
+                <div className="h-full bg-[#c4cfda] dark:bg-obsidian-surface border border-slate-500/50 dark:border-obsidian-border rounded-2xl p-6 flex flex-col items-center justify-center text-center relative overflow-hidden group hover:border-slate-600 dark:hover:border-obsidian-highlight transition-all shadow-lg shadow-slate-600/15 dark:shadow-none">
                 {/* Visual avatar with glowing ring */}
                 <div className="relative mb-5">
                   <div
@@ -255,7 +264,8 @@ export function Hero({ isLoading = false }: HeroProps) {
                 </motion.div>
               </div>
             </CardTilt>
-          </div>
+          </motion.div>
+        </div>
 
         </div>
 

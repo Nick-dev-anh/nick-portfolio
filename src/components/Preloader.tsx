@@ -443,11 +443,10 @@ export function Preloader({ onComplete }: PreloaderProps) {
         }`}
         title="Click anywhere to skip"
       >
-        {/* Black backdrop that dissolves smoothly during rocket flight */}
+        {/* Black backdrop: stays completely solid during flight so nothing behind is visible */}
         <motion.div
           initial={{ opacity: 1 }}
-          animate={{ opacity: isAscending ? 0 : 1 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          animate={{ opacity: 1 }}
           className="absolute inset-0 bg-[#05070A] pointer-events-none"
         />
 
@@ -455,7 +454,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         <motion.div
           initial={{ opacity: 1 }}
           animate={{ opacity: isAscending ? 0 : 1 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.3 }}
           className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(57,255,20,0.08),transparent_65%)] pointer-events-none"
         />
 
@@ -463,7 +462,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: isAscending ? 0 : 1, y: isAscending ? -20 : 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: 0.2 }}
           className="w-full flex items-center justify-between text-xs font-mono text-slate-400 z-10"
         >
           <div className="flex items-center space-x-2 rtl:space-x-reverse">
@@ -482,8 +481,15 @@ export function Preloader({ onComplete }: PreloaderProps) {
           </button>
         </motion.div>
 
-        {/* Center Stage: Cyber Avatar Card & Orbiting Logo */}
-        <div className="flex flex-col items-center justify-center space-y-6 z-10 text-center max-w-sm w-full">
+        {/* Center Stage: Cyber Avatar Card & Orbiting Logo (Immediately disappears when flight starts) */}
+        <motion.div
+          animate={{
+            opacity: isAscending ? 0 : 1,
+            scale: isAscending ? 0.8 : 1,
+          }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+          className="flex flex-col items-center justify-center space-y-6 z-10 text-center max-w-sm w-full"
+        >
           {/* Centerpiece Container (152px x 152px) */}
           <div ref={avatarCardRef} className="relative w-[152px] h-[152px] z-30">
             {/* Ambient radial blur behind avatar card */}
@@ -648,7 +654,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
               </div>
             </div>
           </motion.div>
-        </div>
+        </motion.div>
 
         {/* Bottom Skip Indicator */}
         <motion.div
