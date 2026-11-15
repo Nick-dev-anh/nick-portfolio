@@ -144,3 +144,8 @@ html.dark ::-webkit-scrollbar-thumb:hover {
     linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
   background-size: 100% 100%, 40px 40px, 40px 40px;
 }
+
+/* 5. Suppress Next.js 15 dev indicator portal to avoid visual confusion with Nick monogram */
+nextjs-portal {
+  display: none !important;
+}

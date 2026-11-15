@@ -117,9 +117,12 @@ export function Preloader({ onComplete }: PreloaderProps) {
   // Status refs for synchronous, race-condition-free event and animation handling
   const phaseRef = useRef<PreloaderPhase>("bg_initial");
   const currentDistanceRef = useRef<number>(0);
-  const animFrameRef = useRef<number | null>(null);
+  const orbitAnimRef = useRef<number | null>(null);
+  const flightAnimRef = useRef<number | null>(null);
   const bootTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const flightTimerRef = useRef<NodeJS.Timeout | null>(null);
   const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const departureCoordRef = useRef<{ startX: number; startY: number } | null>(null);
 
   // DOM refs
   const avatarCardRef = useRef<HTMLDivElement>(null);
@@ -147,14 +150,25 @@ export function Preloader({ onComplete }: PreloaderProps) {
   const handleImmediateFinish = useCallback(() => {
     if (phaseRef.current === "finished") return;
     updatePhase("finished");
-    if (animFrameRef.current !== null) {
-      cancelAnimationFrame(animFrameRef.current);
+    if (orbitAnimRef.current !== null) {
+      cancelAnimationFrame(orbitAnimRef.current);
+      orbitAnimRef.current = null;
+    }
+    if (flightAnimRef.current !== null) {
+      cancelAnimationFrame(flightAnimRef.current);
+      flightAnimRef.current = null;
     }
     if (bootTimeoutRef.current) {
       clearTimeout(bootTimeoutRef.current);
+      bootTimeoutRef.current = null;
+    }
+    if (flightTimerRef.current) {
+      clearTimeout(flightTimerRef.current);
+      flightTimerRef.current = null;
     }
     if (progressIntervalRef.current) {
       clearInterval(progressIntervalRef.current);
+      progressIntervalRef.current = null;
     }
     if (onComplete) {
       onComplete();
@@ -186,51 +200,82 @@ export function Preloader({ onComplete }: PreloaderProps) {
   // Launch Celestial Meteorite Ascension
   const triggerLogoAscension = useCallback(() => {
     if (phaseRef.current === "ascending" || phaseRef.current === "finished") return;
-    updatePhase("ascending");
 
-    // Stop perimeter loop animation
-    if (animFrameRef.current !== null) {
-      cancelAnimationFrame(animFrameRef.current);
-    }
-    if (progressIntervalRef.current) {
-      clearInterval(progressIntervalRef.current);
-    }
-
+    // 1. Capture exact departure coordinates on avatar card perimeter before state change
     try {
-      // 1. Navbar target element
-      const targetEl = document.getElementById("navbar-logo-target");
-      const targetRect = targetEl?.getBoundingClientRect();
-
-      const endX = targetRect && targetRect.width > 0 ? targetRect.left : 40;
-      const endY = targetRect && targetRect.height > 0 ? targetRect.top : 14;
-
-      // 2. Departure coordinates on avatar card perimeter
       const cardRect = avatarCardRef.current?.getBoundingClientRect();
       const pt = getPerimeterPoint(currentDistanceRef.current);
       const startCenterX = cardRect ? cardRect.left + pt.x : window.innerWidth / 2;
       const startCenterY = cardRect ? cardRect.top + pt.y : window.innerHeight / 2;
 
-      const startX = startCenterX - 18;
-      const startY = startCenterY - 18;
+      departureCoordRef.current = {
+        startX: startCenterX - 18,
+        startY: startCenterY - 18,
+      };
+    } catch {
+      departureCoordRef.current = {
+        startX: window.innerWidth / 2 - 18,
+        startY: window.innerHeight / 2 - 18,
+      };
+    }
 
-      // Flight trajectory unit vectors
-      const dx = endX - startX;
-      const dy = endY - startY;
-      const totalDistance = Math.hypot(dx, dy) || 1;
-      const ux = dx / totalDistance;
-      const uy = dy / totalDistance;
-      // Perpendicular normal vector (rotated 90 deg clockwise)
-      const nx = -uy;
-      const ny = ux;
+    // 2. Stop perimeter loop animation & progress interval immediately
+    if (orbitAnimRef.current !== null) {
+      cancelAnimationFrame(orbitAnimRef.current);
+      orbitAnimRef.current = null;
+    }
+    if (progressIntervalRef.current) {
+      clearInterval(progressIntervalRef.current);
+      progressIntervalRef.current = null;
+    }
 
-      // 3. Screen-Space Native Meteorite Flight Loop (1.25s duration)
-      const duration = 1250;
-      const startTime = performance.now();
-      const maxTrailLength = Math.min(220, totalDistance * 0.55);
+    // 3. Switch phase to ascending (triggers declarative flight useEffect & mounts SVG layers)
+    updatePhase("ascending");
+  }, [updatePhase]);
 
-      const flightTick = (now: number) => {
-        if (phaseRef.current === "finished") return;
+  // Screen-Space Native Meteorite Flight Loop (1.15s duration) - runs declaratively when phase === "ascending"
+  useEffect(() => {
+    if (phase !== "ascending") return;
 
+    // 1. Navbar target element
+    const targetEl = document.getElementById("navbar-logo-target");
+    const targetRect = targetEl?.getBoundingClientRect();
+
+    const endX = targetRect && targetRect.width > 0 ? targetRect.left : 40;
+    const endY = targetRect && targetRect.height > 0 ? targetRect.top : 14;
+
+    // 2. Departure coordinates (from cached ref or fallback)
+    const startX = departureCoordRef.current?.startX ?? (window.innerWidth / 2 - 18);
+    const startY = departureCoordRef.current?.startY ?? (window.innerHeight / 2 - 18);
+
+    // Initial position placement
+    if (flyingLogoRef.current) {
+      flyingLogoRef.current.style.transform = `translate3d(${startX}px, ${startY}px, 0)`;
+    }
+
+    // Flight trajectory unit vectors
+    const dx = endX - startX;
+    const dy = endY - startY;
+    const totalDistance = Math.hypot(dx, dy) || 1;
+    const ux = dx / totalDistance;
+    const uy = dy / totalDistance;
+    // Perpendicular normal vector (rotated 90 deg clockwise)
+    const nx = -uy;
+    const ny = ux;
+
+    const duration = 1150; // 1.15s duration
+    const startTime = performance.now();
+    const maxTrailLength = Math.min(220, totalDistance * 0.55);
+
+    // Guaranteed flight completion failsafe: Even if tab is backgrounded, flight docks cleanly
+    flightTimerRef.current = setTimeout(() => {
+      handleImmediateFinish();
+    }, duration + 80);
+
+    const flightTick = (now: number) => {
+      if (phaseRef.current === "finished") return;
+
+      try {
         const elapsed = now - startTime;
         const p = Math.min(1, elapsed / duration);
 
@@ -343,22 +388,33 @@ export function Preloader({ onComplete }: PreloaderProps) {
 
         // Update NickLogo position (exact 36px bounding box)
         if (flyingLogoRef.current) {
-          flyingLogoRef.current.style.transform = `translate3d(${curX}px, ${curY}px, 0)`;
+          flyingLogoRef.current.style.transform = `translate3d(${curX.toFixed(1)}px, ${curY.toFixed(1)}px, 0)`;
         }
 
         if (p < 1) {
-          animFrameRef.current = requestAnimationFrame(flightTick);
+          flightAnimRef.current = requestAnimationFrame(flightTick);
         } else {
           // Arrived at Navbar: trigger instant docking hand-off
           handleImmediateFinish();
         }
-      };
+      } catch {
+        handleImmediateFinish();
+      }
+    };
 
-      animFrameRef.current = requestAnimationFrame(flightTick);
-    } catch {
-      handleImmediateFinish();
-    }
-  }, [handleImmediateFinish]);
+    flightAnimRef.current = requestAnimationFrame(flightTick);
+
+    return () => {
+      if (flightAnimRef.current !== null) {
+        cancelAnimationFrame(flightAnimRef.current);
+        flightAnimRef.current = null;
+      }
+      if (flightTimerRef.current) {
+        clearTimeout(flightTimerRef.current);
+        flightTimerRef.current = null;
+      }
+    };
+  }, [phase, handleImmediateFinish]);
 
   // Universal skip
   const handleSkip = useCallback(
@@ -452,13 +508,14 @@ export function Preloader({ onComplete }: PreloaderProps) {
       } catch {
         // Safe fallback
       }
-      animFrameRef.current = requestAnimationFrame(tick);
+      orbitAnimRef.current = requestAnimationFrame(tick);
     };
 
-    animFrameRef.current = requestAnimationFrame(tick);
+    orbitAnimRef.current = requestAnimationFrame(tick);
     return () => {
-      if (animFrameRef.current !== null) {
-        cancelAnimationFrame(animFrameRef.current);
+      if (orbitAnimRef.current !== null) {
+        cancelAnimationFrame(orbitAnimRef.current);
+        orbitAnimRef.current = null;
       }
     };
   }, [phase]);
