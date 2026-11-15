@@ -38,9 +38,11 @@ export function Navbar() {
         {/* Brand Logo with Custom Nick Monogram */}
         <Link
           href="/"
-          className="flex items-center space-x-2.5 rtl:space-x-reverse group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
+          className="flex items-center space-x-2.5 rtl:space-x-reverse group rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime relative"
         >
-          <NickLogo size={36} />
+          <div id="navbar-logo-target" className="relative flex items-center justify-center">
+            <NickLogo size={36} />
+          </div>
           <span className="font-mono font-bold text-lg text-white tracking-tight">
             Nick<span className="text-lime group-hover:animate-pulse">.dev</span>
           </span>

@@ -41,12 +41,12 @@
 ---
 
 ## 4. Key Sections & Functional Deliverables
-1. **Opening Animated Preloader & Shared-Element Flight (`Preloader.tsx`):**
+1. **Opening Animated Preloader & Monogram Ascension (`Preloader.tsx`):**
    - High-tech initial loading screen showing Nick's cyber avatar in an obsidian card.
    - Nick's miniature monogram logo (`NickLogo`) orbits dynamically along the rectangular perimeter of the avatar container with a glowing neon trail.
    - Precision numeric counter (0% -> 100%), laser progress bar, and cycling system telemetry lines.
-   - Snappy ~1.4s duration with instant skip on click or `Esc` key press.
-   - Shared-element transition: Upon load completion, the avatar smoothly glides into its exact destination slot in the Bento Hero grid (`Hero.tsx`) while the remainder of the page elements cascade into view.
+   - Snappy ~1.8s duration with instant skip on click or `Esc` key press.
+   - Ascension Flight Transition: Upon load completion, the Nick monogram detaches from the orbit and accelerates upward into the top command Navbar with a glowing, streaming green comet tail. Upon docking with a subtle neon ripple, the Navbar and full page cascade smoothly into view.
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), active radar pill, bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.
 3. **Dynamic Bento Hero Section:**

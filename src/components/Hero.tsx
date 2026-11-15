@@ -180,11 +180,7 @@ export function Hero({ isLoading = false }: HeroProps) {
                     id="hero-avatar-target"
                     className="w-32 h-32 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border border-slate-800 bg-slate-950 shadow-lime-md relative"
                   >
-                    <div
-                      className={`w-full h-full transition-opacity duration-300 ${
-                        isLoading ? "opacity-0" : "opacity-100"
-                      }`}
-                    >
+                    <div className="w-full h-full">
                       {!imgError ? (
                         <Image
                           src="/assets/avatar_cyber.png"
