@@ -73,6 +73,11 @@
    - 1-Click email copy, GitHub, LinkedIn, live response time indicators.
 10. **Obsidian Footer:**
    - Grounded terminal design with copyright and back-to-top button.
+11. **Interactive Neural Tensor Graph Background (`NeuralBackground.tsx`):**
+   - High-performance HTML5 Canvas background rendering an interactive constellation of AI tensor nodes and synaptic connections.
+   - Cursor proximity tracking: Moving the mouse dynamically draws laser-thin neon lime neural synapses between nearby nodes.
+   - Dual-theme adaptive: Neon lime & emerald filaments in Dark Mode; tactical graphite & slate in Light Mode.
+   - Zero battery drain: Auto-pauses RAF when tab is hidden or window is scrolled away; honors `prefers-reduced-motion`.
 
 ---
 

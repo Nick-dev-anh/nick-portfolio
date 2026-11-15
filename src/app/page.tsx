@@ -16,6 +16,7 @@ import { Terminal } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 import { Reveal, StaggerContainer, StaggerItem } from "@/components/animation/Reveal";
 import { Preloader } from "@/components/Preloader";
+import { NeuralBackground } from "@/components/background/NeuralBackground";
 
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -34,7 +35,9 @@ export default function Home() {
       {showPreloader && <Preloader onComplete={handlePreloaderComplete} />}
 
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
-        
+        {/* Interactive Neural Tensor Graph Background */}
+        <NeuralBackground />
+
         {/* Top Navigation Bar */}
         <Navbar isLoading={isLoading} />
 
