@@ -89,7 +89,6 @@ interface AscensionState {
   startY: number;
   endX: number;
   endY: number;
-  scale: number;
   cssRotation: number;
 }
 
@@ -137,25 +136,30 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }
 
     try {
-      // 1. Calculate exact starting screen coordinate from current perimeter position
-      const cardRect = avatarCardRef.current?.getBoundingClientRect();
-      const pt = getPerimeterPoint(currentDistanceRef.current);
-      const startX = cardRect ? cardRect.left + pt.x : window.innerWidth / 2;
-      const startY = cardRect ? cardRect.top + pt.y : window.innerHeight / 2;
-
-      // 2. Calculate exact target screen coordinate in Navbar brand slot
+      // Navbar target element measurement
       const targetEl = document.getElementById("navbar-logo-target");
       const targetRect = targetEl?.getBoundingClientRect();
-      const endX = targetRect && targetRect.width > 0 ? targetRect.left + targetRect.width / 2 : 48;
-      const endY = targetRect && targetRect.height > 0 ? targetRect.top + targetRect.height / 2 : 32;
-      const targetScale = targetRect && targetRect.width > 0 ? targetRect.width / 28 : 1.3;
 
-      // 3. Exact geometrical back-vector for the trailing green light stream:
-      // Vector pointing directly backwards from logo (end) to start:
-      const backX = startX - endX;
-      const backY = startY - endY;
+      // Destination coordinates for exact 36x36 alignment
+      const endX = targetRect && targetRect.width > 0 ? targetRect.left : 40;
+      const endY = targetRect && targetRect.height > 0 ? targetRect.top : 14;
+
+      const targetCenterX = endX + 18;
+      const targetCenterY = endY + 18;
+
+      // Departure coordinates on avatar card perimeter
+      const cardRect = avatarCardRef.current?.getBoundingClientRect();
+      const pt = getPerimeterPoint(currentDistanceRef.current);
+      const startCenterX = cardRect ? cardRect.left + pt.x : window.innerWidth / 2;
+      const startCenterY = cardRect ? cardRect.top + pt.y : window.innerHeight / 2;
+
+      const startX = startCenterX - 18;
+      const startY = startCenterY - 18;
+
+      // Mathematical back-vector pointing from target directly back toward start
+      const backX = startCenterX - targetCenterX;
+      const backY = startCenterY - targetCenterY;
       const tailAngle = Math.atan2(backY, backX) * (180 / Math.PI);
-      // Since origin-top div extends downward (+90 deg), subtract 90 deg for CSS rotate:
       const cssRotation = tailAngle - 90;
 
       setAscension({
@@ -163,17 +167,16 @@ export function Preloader({ onComplete }: PreloaderProps) {
         startY,
         endX,
         endY,
-        scale: Math.max(1.15, targetScale),
         cssRotation,
       });
     } catch {
       // Safe fallback
     }
 
-    // After rocket flight completes (1.15s), finish preloader
+    // After smooth rocket flight (1.2s), finish preloader
     setTimeout(() => {
       handleImmediateFinish();
-    }, 1150);
+    }, 1200);
   }, [handleImmediateFinish]);
 
   // Universal skip
@@ -520,7 +523,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
         </motion.div>
       </div>
 
-      {/* DEDICATED VIEWPORT-ANCHORED ASCENDING ROCKET MONOGRAM WITH ACCURATE FLOWING GREEN LIGHT STREAM */}
+      {/* DEDICATED VIEWPORT-ANCHORED ASCENDING ROCKET MONOGRAM WITH STREAMING GREEN COMET LIGHT */}
       <AnimatePresence>
         {isAscending && ascension && (
           <motion.div
@@ -528,54 +531,59 @@ export function Preloader({ onComplete }: PreloaderProps) {
             initial={{
               x: ascension.startX,
               y: ascension.startY,
-              scale: 1,
               opacity: 1,
             }}
             animate={{
               x: ascension.endX,
               y: ascension.endY,
-              scale: ascension.scale,
               opacity: 1,
             }}
             transition={{
-              duration: 1.15,
-              ease: [0.22, 1, 0.36, 1], // Silky smooth cinematic deceleration
+              duration: 1.2,
+              ease: [0.22, 1, 0.36, 1], // Silky smooth deceleration into the Navbar slot
             }}
-            className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 pointer-events-none z-[60] will-change-transform flex items-center justify-center"
+            className="fixed top-0 left-0 w-9 h-9 pointer-events-none z-[60] will-change-transform flex items-center justify-center"
           >
-            {/* FLOWING GREEN LIGHT STREAM (Geometrically locked directly behind the logo) */}
-            <motion.div
+            {/* SEPARATE UN-MUTATED ROTATION WRAPPER (Preserves exact mathematical back-angle) */}
+            <div
               style={{
                 transform: `rotate(${ascension.cssRotation}deg)`,
+                transformOrigin: "50% 50%",
               }}
-              initial={{ scaleY: 0.1, opacity: 0 }}
-              animate={{
-                scaleY: [0.1, 1, 1, 0.1],
-                opacity: [0, 1, 1, 0],
-              }}
-              transition={{
-                duration: 1.15,
-                times: [0, 0.2, 0.8, 1],
-                ease: "easeInOut",
-              }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 origin-top w-5 h-44 sm:h-64 pointer-events-none z-0 flex flex-col items-center"
+              className="absolute inset-0 pointer-events-none z-0 flex items-center justify-center"
             >
-              {/* Ultra-bright white/lime laser core */}
-              <div className="w-1.5 h-full bg-gradient-to-b from-white via-lime to-transparent rounded-full shadow-[0_0_24px_#39FF14]" />
-              {/* Luminous diffuse plasma flare */}
-              <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-lime/95 via-lime/35 to-transparent blur-md rounded-full" />
-              {/* Animated energy spark particles drifting along the stream */}
-              <div className="absolute top-5 w-2.5 h-2.5 rounded-full bg-white blur-[1px] animate-ping" />
-              <div className="absolute top-16 w-2 h-2 rounded-full bg-lime blur-[1px] animate-pulse" />
-              <div className="absolute top-32 w-1.5 h-1.5 rounded-full bg-emerald-400 blur-[1px] opacity-75" />
-            </motion.div>
+              {/* FLOWING GREEN LIGHT STREAM (Animated scale & opacity inside static rotation) */}
+              <motion.div
+                initial={{ scaleY: 0.1, opacity: 0 }}
+                animate={{
+                  scaleY: [0.1, 1, 1, 0.1],
+                  opacity: [0, 1, 1, 0],
+                }}
+                transition={{
+                  duration: 1.2,
+                  times: [0, 0.25, 0.82, 1],
+                  ease: "easeInOut",
+                }}
+                style={{ transformOrigin: "50% 0%" }}
+                className="absolute top-1/2 left-1/2 -translate-x-1/2 w-8 h-48 sm:h-64 pointer-events-none flex flex-col items-center"
+              >
+                {/* Intense white/lime laser core */}
+                <div className="w-2 h-full bg-gradient-to-b from-white via-lime to-transparent rounded-full shadow-[0_0_24px_#39FF14]" />
+                {/* Wide soft luminous plasma aura */}
+                <div className="absolute inset-0 w-full h-full bg-gradient-to-b from-lime/95 via-lime/30 to-transparent blur-md rounded-full" />
+                {/* Floating energy particle sparks */}
+                <div className="absolute top-5 w-2.5 h-2.5 rounded-full bg-white blur-[1px] animate-ping" />
+                <div className="absolute top-16 w-2 h-2 rounded-full bg-lime blur-[1px] animate-pulse" />
+                <div className="absolute top-32 w-1.5 h-1.5 rounded-full bg-emerald-400 blur-[1px] opacity-75" />
+              </motion.div>
+            </div>
 
             {/* Glowing beacon aura around flying logo */}
-            <div className="absolute -inset-2.5 bg-lime/70 rounded-full blur-md animate-pulse shadow-[0_0_28px_#39FF14]" />
+            <div className="absolute -inset-2 bg-lime/70 rounded-full blur-md animate-pulse shadow-[0_0_28px_#39FF14]" />
 
-            {/* Monogram Badge */}
+            {/* 36x36 Monogram Badge matching exact Navbar dimensions */}
             <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_18px_rgba(57,255,20,0.95)] z-10">
-              <NickLogo size={30} />
+              <NickLogo size={36} />
             </div>
           </motion.div>
         )}
