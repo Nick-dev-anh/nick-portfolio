@@ -61,33 +61,49 @@
    - Zero opaque cards blocking pointer events or neural synapses: mouse movement dynamically ignites laser synapses across the entire viewport.
    - Asymmetric Command Composition:
      - Left column: Tactical discipline badge (`@Nick-dev-anh`), bold headline (`Hi, I'm Nick.`), engineering domains, narrative bio, and glassmorphic quick-action bar (`[Explore Featured Systems →]`, 1-Click Copy Email with instant toast, GitHub, LinkedIn).
-     - Right column: Floating cyber avatar medallion with tactical HUD corner ticks, ambient breathing neon aura, and live pulsing `ONLINE` status pill.
+     - Right column: **Holographic Neural Core with Orbiting Telemetry Nodes (Option C):**
+       - Central incandescent neural core / cyber focal point with precision laser-scan sweeps and HUD corner brackets (eliminating redundant duplicate active badges).
+       - Floating 3D perspective orbit telemetry nodes representing Nick's core engineering domains:
+         1. `Real-time CV: 120 FPS` (Object Detection & Spatial Tracking)
+         2. `Backend & Automation: <15ms Latency SLA` (Resilient Event Queues)
+         3. `Production AI: 99.4% ROC-AUC` (High-Precision Decision Engines)
+       - Interactive 3D parallax tilt & hover micro-interactions.
    - Smooth entrance cascade synchronized with the meteorite docking impact.
-4. **Featured Projects Showcase:**
+4. **Live High-Throughput Engineering Stats Ticker (`LiveStatsTicker.tsx`):**
+   - Sleek, glowing telemetry strip bridging the Hero and Featured Projects sections.
+   - Real-time animated counter dynamics:
+     - `120 FPS` Computer Vision Throughput
+     - `<15ms` Inference Latency SLA
+     - `50k+ QPS` Resilient Distributed Event Handling
+     - `99.4%` Fraud Detection Precision
+   - Visual telemetry with pulsing laser accents and authentic technical badges.
+5. **Technical AI & Computer Vision Imagery & Dynamic Visuals:**
+   - Dedicated production-grade visual assets representing Nick's cause: real-time YOLO object detection bounding boxes, neural tensor architectures, and LiDAR/point cloud streams.
+6. **Featured Projects Showcase:**
    - Staggered scroll-driven entrance reveals.
    - 3D perspective card tilt on hover.
    - Direct links to dedicated interactive simulator pages (`/demo/[id]`).
-5. **Interactive 3D & Dynamic Visualizers Showcase:**
+7. **Interactive 3D & Dynamic Visualizers Showcase:**
    - **FraudGuard AI Dynamic ROC Curve (`RocCurveVisualizer.tsx`):**
      - Interactive decision threshold ($\tau$) slider connected to real-time animated ROC curve marker.
    - **Customer Persona 3D Clustering Point Cloud (`ClusterVisualizer3D.tsx`):**
      - Interactive 3D Canvas showing customer points in 3D PCA space ($PC_1, PC_2, PC_3$) with 360° orbit rotation.
    - **Semantic Recommender Vector Compass (`SemanticRadarVisualizer.tsx`):**
      - Multi-dimensional cosine similarity radar mapping query vectors against TED talk embeddings with live waveform feedback.
-6. **Interactive Architecture Modals (`ArchModal.tsx`):**
+8. **Interactive Architecture Modals (`ArchModal.tsx`):**
    - Deep-dive into data pipelines, algorithmic trade-offs, and GitHub source links.
-7. **Technical Arsenal & Skills Matrix:**
+9. **Technical Arsenal & Skills Matrix:**
    - Grouped into 4 core engineering domains with 3D tilt category cards and highlight badges.
-8. **About Me / CS Philosophy:**
+10. **About Me / CS Philosophy:**
    - Clean, senior engineer first-person narrative with scroll-triggered principle reveals.
-9. **Contact & Direct Channels (`ContactForm.tsx`):**
+11. **Contact & Direct Channels (`ContactForm.tsx`):**
    - 1-Click email copy with instant floating toast feedback.
    - **Tactical Email Dispatcher Popover:** Interactive `[↗]` trigger button opening an OLED obsidian popover with direct webmail links (Gmail Web compose, Outlook Web compose, and default OS `mailto:`), guaranteeing 100% reliable dispatch regardless of whether a desktop mail client is configured in the OS.
    - GitHub & LinkedIn direct integration cards with 3D tilt perspective.
    - Grounded live status indicator (Worldwide Remote, < 24h response guarantee).
-10. **Obsidian Footer:**
+12. **Obsidian Footer:**
    - Grounded terminal design with copyright and back-to-top button.
-11. **Interactive Neural Tensor Graph Background (`NeuralBackground.tsx`):**
+13. **Interactive Neural Tensor Graph Background (`NeuralBackground.tsx`):**
    - High-performance HTML5 Canvas background rendering an interactive constellation of AI tensor nodes and synaptic connections.
    - Omnipresent across both Opening Preloader and Main Site: Shares persistent particle simulation coordinates so unmounting the preloader causes zero jump or flicker.
    - Cursor proximity tracking: Moving the mouse dynamically draws laser-thin neon lime neural synapses between nearby nodes.

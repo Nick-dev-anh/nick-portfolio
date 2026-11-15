@@ -29,6 +29,30 @@ export interface Translations {
     copiedText: string;
     statusTitle: string;
     statusDesc: string;
+    telemetry: {
+      cvTitle: string;
+      cvMetric: string;
+      cvDesc: string;
+      backendTitle: string;
+      backendMetric: string;
+      backendDesc: string;
+      aiTitle: string;
+      aiMetric: string;
+      aiDesc: string;
+      coreBadge: string;
+      coreStatus: string;
+      toggleView: string;
+    };
+  };
+  ticker: {
+    cvLabel: string;
+    cvVal: string;
+    latencyLabel: string;
+    latencyVal: string;
+    qpsLabel: string;
+    qpsVal: string;
+    precisionLabel: string;
+    precisionVal: string;
   };
   projects: {
     badge: string;
@@ -209,6 +233,30 @@ export const translations: Record<Language, Translations> = {
       copiedText: "Email Copied!",
       statusTitle: "Status & Availability",
       statusDesc: "Open to freelance contracts, specialized vision/ML consulting, and full-time engineering roles.",
+      telemetry: {
+        cvTitle: "Computer Vision",
+        cvMetric: "120 FPS Real-Time",
+        cvDesc: "Spatial Object Detection & Multi-Object Tracking",
+        backendTitle: "Backend & Systems",
+        backendMetric: "<15ms Latency SLA",
+        backendDesc: "Resilient Distributed .NET & Python Queues",
+        aiTitle: "Production AI",
+        aiMetric: "99.4% ROC-AUC",
+        aiDesc: "Extreme Class-Imbalanced Decision Engines",
+        coreBadge: "LIVE NEURAL CORE",
+        coreStatus: "SYSTEM NOMINAL // GPU ACCELERATED",
+        toggleView: "Toggle Vision Viewfinder",
+      },
+    },
+    ticker: {
+      cvLabel: "Computer Vision Throughput",
+      cvVal: "120 FPS",
+      latencyLabel: "Inference Latency SLA",
+      latencyVal: "< 15ms",
+      qpsLabel: "Event Stream Throughput",
+      qpsVal: "50k+ QPS",
+      precisionLabel: "FraudGuard Decision Precision",
+      precisionVal: "99.4% ROC-AUC",
     },
     projects: {
       badge: "// PRODUCTION CASE STUDIES",
@@ -429,6 +477,30 @@ export const translations: Record<Language, Translations> = {
       copiedText: "ایمیل با موفقیت کپی شد!",
       statusTitle: "وضعیت و دسترسی کاری",
       statusDesc: "آماده برای همکاری در پروژه‌های فریلنسری، مشاوره تخصصی هوش مصنوعی و بینایی ماشین، و فرصت‌های مهندسی تمام‌وقت.",
+      telemetry: {
+        cvTitle: "بینایی ماشین",
+        cvMetric: "۱۲۰ فریم در ثانیه",
+        cvDesc: "شناسایی بلادرنگ اشیا و ره‌گیری چندهدفه مکانی",
+        backendTitle: "معماری بک‌اند و سیستم‌ها",
+        backendMetric: "تاخیر کمتر از ۱۵ میلی‌ثانیه",
+        backendDesc: "صف‌های توزیع‌شده با پایپ‌لاین دات‌نت و پایتون",
+        aiTitle: "سیستم‌های هوش مصنوعی پروداکشن",
+        aiMetric: "۹۹.۴٪ دقت تفکیک ROC-AUC",
+        aiDesc: "موتورهای تصمیم‌گیری و مدیریت عدم توازن شدید داده",
+        coreBadge: "هسته عصبی هوش مصنوعی",
+        coreStatus: "وضعیت سیستم نرمال // شتاب‌دهنده گرافیکی فعال",
+        toggleView: "تغییر حالت نمایش هوش مصنوعی",
+      },
+    },
+    ticker: {
+      cvLabel: "نرخ پردازش بلادرنگ بینایی ماشین",
+      cvVal: "۱۲۰ FPS",
+      latencyLabel: "تاخیر استنتاج هوش مصنوعی",
+      latencyVal: "کمتر از ۱۵ms",
+      qpsLabel: "توان پردازش صف‌های رویداد",
+      qpsVal: "۵۰k+ QPS",
+      precisionLabel: "دقت تفکیک تقلب در FraudGuard",
+      precisionVal: "۹۹.۴٪ ROC-AUC",
     },
     projects: {
       badge: "// پروژه‌های شاخص مهندسی",
