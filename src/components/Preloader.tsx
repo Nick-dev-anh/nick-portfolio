@@ -34,23 +34,33 @@ export function Preloader({ onComplete }: PreloaderProps) {
     scale: number;
   } | null>(null);
 
+  // Status refs to avoid stale closures and race conditions
+  const isFinishedRef = useRef<boolean>(false);
+  const isFlyingRef = useRef<boolean>(false);
+
   // SVG and DOM refs for 60/120fps hardware-accelerated perimeter orbit
   const pathRef = useRef<SVGPathElement>(null);
   const trailRef = useRef<SVGPathElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const avatarCardRef = useRef<HTMLDivElement>(null);
 
-  // Finish loader, notify parent, unmount
+  // Unconditional unmount handler
   const handleFinish = useCallback(() => {
+    if (isFinishedRef.current) return;
+    isFinishedRef.current = true;
     setIsFinished(true);
-    if (onComplete) onComplete();
+    if (onComplete) {
+      onComplete();
+    }
   }, [onComplete]);
 
-  // Initiate flight transition of avatar to hero slot
+  // Initiate flight transition of avatar to hero slot with guaranteed finish timer
   const triggerFlight = useCallback(() => {
-    setIsFlying((alreadyFlying) => {
-      if (alreadyFlying) return true;
+    if (isFlyingRef.current || isFinishedRef.current) return;
+    isFlyingRef.current = true;
+    setIsFlying(true);
 
+    try {
       // Measure target vs current bounding box
       const targetEl = document.getElementById("hero-avatar-target");
       const currentEl = avatarCardRef.current;
@@ -72,40 +82,54 @@ export function Preloader({ onComplete }: PreloaderProps) {
           const scale = targetRect.width / currentRect.width;
 
           setFlightCoords({ x: deltaX, y: deltaY, scale });
-          return true;
         }
       }
+    } catch {
+      // Graceful fallback
+    }
 
-      // Fallback: If target element is not found, fade out smoothly
-      setTimeout(handleFinish, 350);
-      return true;
-    });
+    // Guaranteed flight completion timer: after flight animation duration, unmount!
+    setTimeout(() => {
+      handleFinish();
+    }, 850);
   }, [handleFinish]);
 
-  // Safety fallback timer for flight transition
-  useEffect(() => {
-    if (isFlying && !isFinished) {
-      const timer = setTimeout(() => {
-        handleFinish();
-      }, 1100);
-      return () => clearTimeout(timer);
+  // Instant skip / dismiss handler (always responds to clicks and keys)
+  const handleSkip = useCallback(() => {
+    if (isFinishedRef.current) return;
+    if (!isFlyingRef.current) {
+      triggerFlight();
+    } else {
+      // If already in flight and user clicks or presses key again, dismiss immediately
+      handleFinish();
     }
-  }, [isFlying, isFinished, handleFinish]);
+  }, [triggerFlight, handleFinish]);
 
-  // Numeric progress loop (~2.8s total duration for clear orbit visibility)
+  // Master Failsafe: Preloader is guaranteed to NEVER stay active longer than 3.8s total
   useEffect(() => {
-    if (isFlying || isFinished) return;
+    const failsafe = setTimeout(() => {
+      if (!isFinishedRef.current) {
+        triggerFlight();
+        setTimeout(handleFinish, 850);
+      }
+    }, 3800);
+    return () => clearTimeout(failsafe);
+  }, [triggerFlight, handleFinish]);
+
+  // Numeric progress loop (~2.2s total duration for clear orbit visibility)
+  useEffect(() => {
+    if (isFlyingRef.current || isFinishedRef.current) return;
 
     const interval = setInterval(() => {
       setProgress((prev) => {
         if (prev >= 100) {
           clearInterval(interval);
-          setTimeout(triggerFlight, 300);
+          setTimeout(triggerFlight, 250);
           return 100;
         }
 
         // Measured pacing: distinct boot phases allowing full perimeter orbit visibility
-        const increment = prev < 15 ? 2 : prev < 50 ? 1 : prev < 85 ? 1 : 2;
+        const increment = prev < 15 ? 3 : prev < 50 ? 2 : prev < 85 ? 2 : 3;
         const next = Math.min(100, prev + increment);
 
         // Update telemetry log stage based on progress
@@ -119,7 +143,7 @@ export function Preloader({ onComplete }: PreloaderProps) {
     }, 28);
 
     return () => clearInterval(interval);
-  }, [isFlying, isFinished, triggerFlight]);
+  }, [triggerFlight]);
 
   // Hardware-accelerated continuous perimeter orbit animation loop
   useEffect(() => {
@@ -168,13 +192,13 @@ export function Preloader({ onComplete }: PreloaderProps) {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" || e.key === " " || e.key === "Enter") {
-        triggerFlight();
+        handleSkip();
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [triggerFlight]);
+  }, [handleSkip]);
 
   return (
     <AnimatePresence>
@@ -186,11 +210,9 @@ export function Preloader({ onComplete }: PreloaderProps) {
             opacity: 0,
             transition: { duration: 0.15 },
           }}
-          onClick={!isFlying ? triggerFlight : undefined}
-          className={`fixed inset-0 z-50 flex flex-col items-center justify-between text-white p-6 sm:p-10 select-none overflow-hidden ${
-            isFlying ? "pointer-events-none cursor-default" : "cursor-pointer"
-          }`}
-          title={isFlying ? undefined : "Click anywhere to skip loading"}
+          onClick={handleSkip}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-between text-white p-6 sm:p-10 select-none overflow-hidden cursor-pointer"
+          title="Click anywhere to skip or speed up loading"
         >
           {/* Black preloader backdrop that fades out smoothly during flight */}
           <motion.div

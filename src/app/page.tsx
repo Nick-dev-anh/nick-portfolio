@@ -22,10 +22,14 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const { t } = useLanguage();
 
+  const handlePreloaderComplete = React.useCallback(() => {
+    setIsLoading(false);
+  }, []);
+
   return (
     <>
       {/* Animated Opening High-Tech Preloader with Flight Transition */}
-      <Preloader onComplete={() => setIsLoading(false)} />
+      <Preloader onComplete={handlePreloaderComplete} />
 
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
         
