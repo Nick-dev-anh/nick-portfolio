@@ -51,6 +51,7 @@
      - The command Navbar (`Navbar.tsx`) slides down and fades in at `z-[59]` (`y: -16px -> 0px`, `opacity: 0 -> 1`), revealing itself before the meteorite arrives so the incoming projectile has a visible destination.
      - The `#navbar-logo-target` slot displays an active **pulsing magnetic docking reticle** (neon radar circle + tactical HUD corner ticks) framing the $36\times36\text{px}$ slot.
      - The Nick monogram converts into an incandescent celestial meteorite head that launches from the card perimeter toward the top command Navbar. It features a tapered teardrop plasma flame cone (38px -> 2px), glowing aerodynamic bow shock wave, and trailing stardust ember wake (flaking particles).
+     - **Closed-Loop Dynamic Target Homing:** In `Preloader.tsx`, the flight loop continuously queries live coordinates of `#navbar-logo-target` on each animation frame, mathematically guaranteeing 0.00px deviation at docking impact ($p = 1.0$) and eliminating any offset from ongoing Navbar CSS entrance transitions.
      - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo`, the Preloader unmounts, a kinetic **neon shockwave ripple** bursts outward across the Navbar, and the Hero section cascades into place.
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), active radar pill, bilingual language switcher (`EN / FA`), dark/light mode toggle, social links.

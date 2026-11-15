@@ -39,11 +39,11 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
 
   return (
     <header
-      className={`sticky top-0 w-full border-b border-slate-800 bg-slate-950/95 backdrop-blur-md transition-all duration-300 shadow-md ${
+      className={`sticky top-0 w-full border-b border-slate-800 bg-slate-950/95 backdrop-blur-md transition-all duration-200 ease-out shadow-md ${
         isDocking
           ? "z-[59] opacity-100 translate-y-0 pointer-events-none"
           : isLoading && !isDocked
-          ? "z-40 opacity-0 -translate-y-4 pointer-events-none"
+          ? "z-40 opacity-0 -translate-y-1.5 pointer-events-none"
           : "z-40 opacity-100 translate-y-0 pointer-events-auto"
       }`}
     >

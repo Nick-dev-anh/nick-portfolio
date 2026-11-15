@@ -288,9 +288,17 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
         // Cubic-bezier ease-out curve (majestic acceleration with silky-smooth dock)
         const ease = 1 - Math.pow(1 - p, 3);
 
-        // Current logo position (top-left)
-        const curX = startX + dx * ease;
-        const curY = startY + dy * ease;
+        // DYNAMIC CLOSED-LOOP TARGET ACQUISITION:
+        // Continually re-sample the live coordinates of #navbar-logo-target.
+        // This guarantees that any CSS transition (e.g. Navbar slide-in) is dynamically absorbed,
+        // and at p = 1.0 (ease = 1.0), the logo arrives at the exact live pixel coordinates with 0.00px error!
+        const liveRect = targetEl?.getBoundingClientRect();
+        const liveTargetX = liveRect && liveRect.width > 0 ? liveRect.left : endX;
+        const liveTargetY = liveRect && liveRect.height > 0 ? liveRect.top : endY;
+
+        // Current logo position (top-left) dynamically tracking live target
+        const curX = startX + (liveTargetX - startX) * ease;
+        const curY = startY + (liveTargetY - startY) * ease;
 
         // Meteorite head center
         const headX = curX + 18;
@@ -304,22 +312,31 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
             ? maxTrailLength * ((1 - p) / 0.2)
             : maxTrailLength;
 
+        // Dynamic unit trajectory vectors (pointing toward live target, locking at dock)
+        const remX = liveTargetX - curX;
+        const remY = liveTargetY - curY;
+        const remDist = Math.hypot(remX, remY) || 1;
+        const curUx = p < 0.9 ? remX / remDist : ux;
+        const curUy = p < 0.9 ? remY / remDist : uy;
+        const curNx = -curUy;
+        const curNy = curUx;
+
         // Tail tip position (pointed directly backwards along trajectory)
-        const tailX = headX - trailLength * ux;
-        const tailY = headY - trailLength * uy;
+        const tailX = headX - trailLength * curUx;
+        const tailY = headY - trailLength * curUy;
 
         // --- GEOMETRIC TEARDROP FLAME CONE FORMULATION ---
         const R_HEAD = 22; // Width of the fiery shoulders at the logo head
-        const S1 = { x: headX + R_HEAD * nx, y: headY + R_HEAD * ny };
-        const S2 = { x: headX - R_HEAD * nx, y: headY - R_HEAD * ny };
+        const S1 = { x: headX + R_HEAD * curNx, y: headY + R_HEAD * curNy };
+        const S2 = { x: headX - R_HEAD * curNx, y: headY - R_HEAD * curNy };
         // Organic aerodynamic waist pinch
         const mid1 = {
-          x: headX - trailLength * 0.42 * ux + R_HEAD * 0.38 * nx,
-          y: headY - trailLength * 0.42 * uy + R_HEAD * 0.38 * ny,
+          x: headX - trailLength * 0.42 * curUx + R_HEAD * 0.38 * curNx,
+          y: headY - trailLength * 0.42 * curUy + R_HEAD * 0.38 * curNy,
         };
         const mid2 = {
-          x: headX - trailLength * 0.42 * ux - R_HEAD * 0.38 * nx,
-          y: headY - trailLength * 0.42 * uy - R_HEAD * 0.38 * ny,
+          x: headX - trailLength * 0.42 * curUx - R_HEAD * 0.38 * curNx,
+          y: headY - trailLength * 0.42 * curUy - R_HEAD * 0.38 * curNy,
         };
 
         const outerConePath = `M ${S1.x.toFixed(1)} ${S1.y.toFixed(1)} Q ${mid1.x.toFixed(1)} ${mid1.y.toFixed(1)} ${tailX.toFixed(1)} ${tailY.toFixed(1)} Q ${mid2.x.toFixed(1)} ${mid2.y.toFixed(1)} ${S2.x.toFixed(1)} ${S2.y.toFixed(1)} A ${R_HEAD} ${R_HEAD} 0 0 0 ${S1.x.toFixed(1)} ${S1.y.toFixed(1)} Z`;
@@ -327,17 +344,17 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
         // Inner white-hot core cone (narrower & brighter)
         const R_INNER = 12;
         const innerTailL = trailLength * 0.65;
-        const innerTailX = headX - innerTailL * ux;
-        const innerTailY = headY - innerTailL * uy;
-        const iS1 = { x: headX + R_INNER * nx, y: headY + R_INNER * ny };
-        const iS2 = { x: headX - R_INNER * nx, y: headY - R_INNER * ny };
+        const innerTailX = headX - innerTailL * curUx;
+        const innerTailY = headY - innerTailL * curUy;
+        const iS1 = { x: headX + R_INNER * curNx, y: headY + R_INNER * curNy };
+        const iS2 = { x: headX - R_INNER * curNx, y: headY - R_INNER * curNy };
         const iMid1 = {
-          x: headX - innerTailL * 0.4 * ux + R_INNER * 0.35 * nx,
-          y: headY - innerTailL * 0.4 * uy + R_INNER * 0.35 * ny,
+          x: headX - innerTailL * 0.4 * curUx + R_INNER * 0.35 * curNx,
+          y: headY - innerTailL * 0.4 * curUy + R_INNER * 0.35 * curNy,
         };
         const iMid2 = {
-          x: headX - innerTailL * 0.4 * ux - R_INNER * 0.35 * nx,
-          y: headY - innerTailL * 0.4 * uy - R_INNER * 0.35 * ny,
+          x: headX - innerTailL * 0.4 * curUx - R_INNER * 0.35 * curNx,
+          y: headY - innerTailL * 0.4 * curUy - R_INNER * 0.35 * curNy,
         };
         const innerConePath = `M ${iS1.x.toFixed(1)} ${iS1.y.toFixed(1)} Q ${iMid1.x.toFixed(1)} ${iMid1.y.toFixed(1)} ${innerTailX.toFixed(1)} ${innerTailY.toFixed(1)} Q ${iMid2.x.toFixed(1)} ${iMid2.y.toFixed(1)} ${iS2.x.toFixed(1)} ${iS2.y.toFixed(1)} A ${R_INNER} ${R_INNER} 0 0 0 ${iS1.x.toFixed(1)} ${iS1.y.toFixed(1)} Z`;
 
@@ -372,8 +389,8 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
           shockCircleRef.current.setAttribute("cy", headY.toFixed(1));
         }
         if (shockRingRef.current) {
-          shockRingRef.current.setAttribute("cx", (headX + 4 * ux).toFixed(1));
-          shockRingRef.current.setAttribute("cy", (headY + 4 * uy).toFixed(1));
+          shockRingRef.current.setAttribute("cx", (headX + 4 * curUx).toFixed(1));
+          shockRingRef.current.setAttribute("cy", (headY + 4 * curUy).toFixed(1));
         }
 
         // Scatter 14 stardust debris wake particles
@@ -382,8 +399,8 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
           if (el) {
             const partDist = trailLength * d.ratio;
             const spread = d.jitter * (1 - Math.pow(d.ratio, 1.5));
-            const px = headX - partDist * ux + spread * nx;
-            const py = headY - partDist * uy + spread * ny;
+            const px = headX - partDist * curUx + spread * curNx;
+            const py = headY - partDist * curUy + spread * curNy;
             el.setAttribute("cx", px.toFixed(1));
             el.setAttribute("cy", py.toFixed(1));
             // Spark flickers and fades as it drifts back
