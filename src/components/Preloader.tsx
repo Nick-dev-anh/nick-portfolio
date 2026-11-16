@@ -640,7 +640,7 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
               }`}
             />
 
-            {/* Obsidian Cyber Avatar Card */}
+            {/* Obsidian Cyber Card: Neural Tensor Network Core */}
             <motion.div
               animate={{
                 opacity: isAscending ? 0 : 1,
@@ -649,44 +649,62 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
               transition={{ duration: 0.5, ease: "easeOut" }}
               className="relative w-full h-full rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-md"
             >
-              {!imgError ? (
-                <Image
-                  src="/assets/avatar_cyber.png"
-                  alt="Nick Cyber Avatar"
-                  fill
-                  sizes="152px"
-                  priority
-                  onError={() => setImgError(true)}
-                  className="object-contain p-2 drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
-                />
-              ) : (
-                <div className="w-full h-full bg-slate-950 flex flex-col items-center justify-center relative p-3">
-                  <Terminal className="w-8 h-8 text-lime mb-1" />
-                  <span className="font-mono text-xs font-bold text-white tracking-widest">NICK.DEV</span>
-                </div>
-              )}
+              {/* Neural Tensor Network Core (3-Layer Synaptic Architecture) */}
+              <div className="w-full h-full p-2 flex items-center justify-center relative">
+                {/* Subtle Neural Ambient Glow */}
+                <div className="absolute inset-4 rounded-full bg-cyan-500/10 blur-xl pointer-events-none animate-pulse" />
+
+                <svg className="w-full h-full p-2 relative z-10" viewBox="0 0 100 100">
+                  {/* Synaptic Lines (Input -> Hidden) */}
+                  <line x1="24" y1="30" x2="50" y2="25" stroke="#00E5FF" strokeWidth="1" opacity="0.6" strokeDasharray="3 2" className="animate-pulse" />
+                  <line x1="24" y1="30" x2="50" y2="50" stroke="#39FF14" strokeWidth="1.2" opacity="0.8" />
+                  <line x1="24" y1="30" x2="50" y2="75" stroke="#00E5FF" strokeWidth="1" opacity="0.4" />
+                  <line x1="24" y1="70" x2="50" y2="25" stroke="#00E5FF" strokeWidth="1" opacity="0.4" />
+                  <line x1="24" y1="70" x2="50" y2="50" stroke="#39FF14" strokeWidth="1.2" opacity="0.8" />
+                  <line x1="24" y1="70" x2="50" y2="75" stroke="#00E5FF" strokeWidth="1" opacity="0.6" strokeDasharray="3 2" className="animate-pulse" />
+
+                  {/* Synaptic Lines (Hidden -> Output) */}
+                  <line x1="50" y1="25" x2="76" y2="40" stroke="#39FF14" strokeWidth="1.2" opacity="0.7" />
+                  <line x1="50" y1="50" x2="76" y2="40" stroke="#00E5FF" strokeWidth="1.4" opacity="0.9" />
+                  <line x1="50" y1="50" x2="76" y2="60" stroke="#00E5FF" strokeWidth="1.4" opacity="0.9" />
+                  <line x1="50" y1="75" x2="76" y2="60" stroke="#39FF14" strokeWidth="1.2" opacity="0.7" />
+
+                  {/* Input Layer Nodes */}
+                  <circle cx="24" cy="30" r="4" fill="#00E5FF" className="drop-shadow-[0_0_6px_#00E5FF]" />
+                  <circle cx="24" cy="70" r="4" fill="#00E5FF" className="drop-shadow-[0_0_6px_#00E5FF]" />
+
+                  {/* Hidden Layer Nodes */}
+                  <circle cx="50" cy="25" r="4.5" fill="#39FF14" className="drop-shadow-[0_0_8px_#39FF14] animate-pulse" />
+                  <circle cx="50" cy="50" r="5" fill="#FFFFFF" className="drop-shadow-[0_0_10px_#FFFFFF]" />
+                  <circle cx="50" cy="75" r="4.5" fill="#39FF14" className="drop-shadow-[0_0_8px_#39FF14] animate-pulse" />
+
+                  {/* Output Layer Nodes */}
+                  <circle cx="76" cy="40" r="4.5" fill="#00E5FF" className="drop-shadow-[0_0_6px_#00E5FF]" />
+                  <circle cx="76" cy="60" r="4.5" fill="#00E5FF" className="drop-shadow-[0_0_6px_#00E5FF]" />
+                </svg>
+              </div>
 
               {/* Instant Compositor Laser Scanner (Sweeps immediately at t = 0ms) */}
               <div className="absolute inset-0 overflow-hidden pointer-events-none z-20">
                 <div className="w-full animate-cyber-scan">
-                  <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#39FF14] to-transparent shadow-[0_0_8px_#39FF14]" />
-                  <div className="w-full h-8 bg-gradient-to-b from-lime/15 to-transparent" />
+                  <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#00E5FF] to-transparent shadow-[0_0_8px_#00E5FF]" />
+                  <div className="w-full h-8 bg-gradient-to-b from-cyan-400/15 to-transparent" />
                 </div>
               </div>
 
               {/* Cyber Corner HUD Tick Accents */}
-              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-lime/60 pointer-events-none" />
-              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-lime/60 pointer-events-none" />
-              <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-lime/60 pointer-events-none" />
-              <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-lime/60 pointer-events-none" />
+              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-cyan-400/70 pointer-events-none" />
+              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-cyan-400/70 pointer-events-none" />
+              <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-cyan-400/70 pointer-events-none" />
+              <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-cyan-400/70 pointer-events-none" />
 
               {/* Subtle vignette gradient */}
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-950/60 pointer-events-none" />
 
               {/* Live Active Status Pill */}
-              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-lime/40 flex items-center space-x-1.5 text-[9px] font-mono text-lime select-none shadow-sm backdrop-blur-sm pointer-events-none">
-                <span className="w-1.5 h-1.5 rounded-full bg-lime animate-ping" />
-                <span className="font-bold tracking-wider">ONLINE</span>
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-cyan-400/50 flex items-center space-x-1.5 text-[8px] font-mono text-cyan-400 select-none shadow-sm backdrop-blur-sm pointer-events-none whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                <span className="font-bold tracking-wider">TENSORS FIRING</span>
               </div>
             </motion.div>
 

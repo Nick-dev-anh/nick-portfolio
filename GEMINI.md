@@ -42,8 +42,8 @@
 
 ## 4. Key Sections & Functional Deliverables
 1. **Opening Animated Preloader & Meteorite Ascension (`Preloader.tsx`):**
-   - High-tech initial loading screen showing Nick's cyber avatar in an obsidian card.
-   - Nick's miniature monogram logo (`NickLogo`) orbits dynamically along the rectangular perimeter of the avatar container with a glowing neon trail.
+   - High-tech initial loading screen featuring an animated **Neural Tensor Network Core** with real-time firing synapses inside a tactical obsidian card with corner HUD ticks.
+   - Nick's miniature monogram logo (`NickLogo`) orbits dynamically along the rectangular perimeter of the container with a glowing neon trail.
    - Precision numeric counter (0% -> 100%), laser progress bar, and cycling system telemetry lines.
    - Snappy ~1.8s duration with instant skip on click or `Esc` key press.
    - **Pre-Ascension Navbar Reveal & Meteorite Ascension System:**
