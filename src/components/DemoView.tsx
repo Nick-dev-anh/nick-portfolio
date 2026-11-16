@@ -23,6 +23,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { ClusterVisualizer3D } from "@/components/visualizers/ClusterVisualizer3D";
 import { RocCurveVisualizer } from "@/components/visualizers/RocCurveVisualizer";
 import { SemanticRadarVisualizer } from "@/components/visualizers/SemanticRadarVisualizer";
+import { NeuralBackground } from "@/components/background/NeuralBackground";
 
 interface DemoViewProps {
   project: Project;
@@ -469,8 +470,10 @@ export function DemoView({ project }: DemoViewProps) {
 
 
   return (
-    <div className="min-h-screen bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light selection:bg-lime selection:text-black transition-colors duration-300">
-      
+    <div className="min-h-screen bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light selection:bg-lime selection:text-black transition-colors duration-300 relative">
+      {/* Interactive Neural Tensor Graph Background */}
+      <NeuralBackground />
+
       {/* Top Breadcrumb & Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 text-white backdrop-blur-md shadow-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
@@ -521,7 +524,7 @@ export function DemoView({ project }: DemoViewProps) {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8 relative z-10">
         
         {/* Project Header Banner */}
         <div className="bg-[#c4cfda] dark:bg-obsidian-surface border border-slate-500/50 dark:border-obsidian-border rounded-2xl p-6 sm:p-8 relative overflow-hidden shadow-lg shadow-slate-600/15 dark:shadow-2xl">
