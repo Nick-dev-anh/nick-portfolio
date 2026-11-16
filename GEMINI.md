@@ -57,8 +57,11 @@
        - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo` and the Preloader unmounts.
        - A physics-inspired **Realistic Organic Plasma Shockwave** bursts outward from the docking origin $(x_{dock}, y_{dock})$, propagating an organic, directional plasma wavefront across the entire viewport over a cinematic $\sim2400\text{ms}$ duration.
       - **Fluid Dynamic & Organic Geometry:** Replaces rigid geometric circles with a directional, harmonically modulated plasma wavefront with downward-diagonal kinetic momentum and fluid surface ripples.
-      - **Multi-Layer Plasma Structure:** White-hot razor-sharp ionization crest (`#FFFFFF`), undulating Electric Lime (`#39FF14`) turbulent mantle with localized energy pulses, and trailing Emerald (`#10B981`) rarefaction rings.
-      - **Progressive Radial Awakening:** Elements across the entire page sequentially awaken with an incandescent edge flare as the organic wavefront sweeps over their spatial coordinates.
+      - **Multi-Stage Volumetric Shadow & Thickened Tactical Beam (Option A):**
+        - Deep atmospheric penumbra drop-shadow (`shadowColor: rgba(6, 78, 59, 0.85)`, `shadowBlur: 30px`) under the wave providing 3D depth and high contrast.
+        - Electric Lime mantle thickened to 8.0px - 13.5px with a dense neon energy glow (`shadowColor: #39FF14`, `shadowBlur: 28px`).
+        - Incandescent white core crest thickened to 3.2px - 3.8px with crisp white core aura (`shadowColor: #FFFFFF`, `shadowBlur: 10px`).
+        - Trailing emerald rarefaction line thickened to 4.0px - 6.5px with dedicated emerald glow (`shadowColor: #10B981`, `shadowBlur: 12px`).
        - **Progressive Radial Awakening:** Elements across the entire page remain hidden/dormant and sequentially awaken with an incandescent edge flare as the expanding shockwave sweeps over their spatial coordinates:
          1. Command Navbar links & controls ($0\text{ms} \rightarrow 150\text{ms}$).
          2. Hero code framing tags `<html>`, `<body>`, `<h1>` ($180\text{ms} \rightarrow 280\text{ms}$).

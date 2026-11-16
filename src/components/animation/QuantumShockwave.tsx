@@ -100,29 +100,50 @@ export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) 
           });
         }
 
-        // --- 2. AMBIENT PLASMA IONIZATION MIST ---
+        // --- 2. DEEP ATMOSPHERIC PENUMBRA DROP-SHADOW ---
+        // Casts a dark emerald/obsidian atmospheric drop shadow under the wave line for strong 3D depth
+        ctx.save();
         ctx.beginPath();
         for (let i = 0; i < pointsOuter.length; i++) {
           if (i === 0) ctx.moveTo(pointsOuter[i].x, pointsOuter[i].y);
           else ctx.lineTo(pointsOuter[i].x, pointsOuter[i].y);
         }
         ctx.closePath();
-        ctx.strokeStyle = `rgba(57, 255, 20, ${(alpha * 0.12).toFixed(3)})`;
-        ctx.lineWidth = Math.max(25, 65 * (1 - p * 0.5));
+        ctx.shadowColor = `rgba(6, 78, 59, ${(alpha * 0.85).toFixed(3)})`;
+        ctx.shadowBlur = 30;
+        ctx.strokeStyle = `rgba(5, 15, 10, ${(alpha * 0.35).toFixed(3)})`;
+        ctx.lineWidth = Math.max(10, 18 * (1 - p * 0.35));
+        ctx.stroke();
+        ctx.restore();
+
+        // --- 3. AMBIENT PLASMA IONIZATION MIST ---
+        ctx.beginPath();
+        for (let i = 0; i < pointsOuter.length; i++) {
+          if (i === 0) ctx.moveTo(pointsOuter[i].x, pointsOuter[i].y);
+          else ctx.lineTo(pointsOuter[i].x, pointsOuter[i].y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(57, 255, 20, ${(alpha * 0.16).toFixed(3)})`;
+        ctx.lineWidth = Math.max(30, 75 * (1 - p * 0.45));
         ctx.stroke();
 
-        // --- 3. TRAILING EMERALD RAREFACTION WAVE ---
+        // --- 4. TRAILING EMERALD RAREFACTION WAVE ---
+        ctx.save();
         ctx.beginPath();
         for (let i = 0; i < pointsInner.length; i++) {
           if (i === 0) ctx.moveTo(pointsInner[i].x, pointsInner[i].y);
           else ctx.lineTo(pointsInner[i].x, pointsInner[i].y);
         }
         ctx.closePath();
-        ctx.strokeStyle = `rgba(16, 185, 129, ${(alpha * 0.6).toFixed(3)})`;
-        ctx.lineWidth = Math.max(1.8, 3.8 * (1 - p * 0.5));
+        ctx.shadowColor = "#10B981";
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = `rgba(16, 185, 129, ${(alpha * 0.75).toFixed(3)})`;
+        ctx.lineWidth = Math.max(3.8, 6.5 * (1 - p * 0.4));
         ctx.stroke();
+        ctx.restore();
 
-        // --- 4. UNDULATING ELECTRIC LIME PLASMA MANTLE ---
+        // --- 5. THICKENED UNDULATING ELECTRIC LIME PLASMA MANTLE ---
+        ctx.save();
         ctx.beginPath();
         for (let i = 0; i < pointsOuter.length; i++) {
           if (i === 0) ctx.moveTo(pointsOuter[i].x, pointsOuter[i].y);
@@ -130,12 +151,14 @@ export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) 
         }
         ctx.closePath();
         ctx.shadowColor = "#39FF14";
-        ctx.shadowBlur = 14;
-        ctx.strokeStyle = `rgba(57, 255, 20, ${(alpha * 0.88).toFixed(3)})`;
-        ctx.lineWidth = Math.max(2.5, 5.5 * (1 - p * 0.45));
+        ctx.shadowBlur = 28;
+        ctx.strokeStyle = `rgba(57, 255, 20, ${(alpha * 0.95).toFixed(3)})`;
+        ctx.lineWidth = Math.max(7.5, 13.5 * (1 - p * 0.35));
         ctx.stroke();
+        ctx.restore();
 
-        // --- 5. RAZOR-SHARP WHITE-HOT IONIZATION CREST ---
+        // --- 6. INCANDESCENT WHITE-HOT IONIZATION CREST ---
+        ctx.save();
         ctx.beginPath();
         for (let i = 0; i < pointsOuter.length; i++) {
           if (i === 0) ctx.moveTo(pointsOuter[i].x, pointsOuter[i].y);
@@ -143,15 +166,13 @@ export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) 
         }
         ctx.closePath();
         ctx.shadowColor = "#FFFFFF";
-        ctx.shadowBlur = 6;
-        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.95).toFixed(3)})`;
-        ctx.lineWidth = 1.4;
+        ctx.shadowBlur = 10;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.98).toFixed(3)})`;
+        ctx.lineWidth = Math.max(3.0, 4.2 * (1 - p * 0.3));
         ctx.stroke();
+        ctx.restore();
 
-        // Reset shadow
-        ctx.shadowBlur = 0;
-
-        // --- 6. PLASMA SPARK EMBERS TRAVELING ALONG CREST ---
+        // --- 7. PLASMA SPARK EMBERS TRAVELING ALONG CREST ---
         sparks.forEach((s) => {
           const theta = s.angle;
           const directional = 1 + 0.12 * Math.cos(theta - Math.PI * 0.32);
@@ -160,17 +181,18 @@ export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) 
           const sx = originX + rSpark * Math.cos(theta);
           const sy = originY + rSpark * Math.sin(theta);
 
+          ctx.save();
           ctx.beginPath();
-          ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.9).toFixed(2)})`;
+          ctx.arc(sx, sy, s.size * 1.3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.95).toFixed(2)})`;
           ctx.shadowColor = "#39FF14";
-          ctx.shadowBlur = 8;
+          ctx.shadowBlur = 12;
           ctx.fill();
+          ctx.restore();
         });
-        ctx.shadowBlur = 0;
       }
 
-      // --- 7. IMPACT CORE FLASH BLOOM (Fades within 380ms) ---
+      // --- 8. IMPACT CORE FLASH BLOOM (Fades within 380ms) ---
       if (elapsed < 380) {
         const flashP = elapsed / 380;
         const flashR = 28 + flashP * 140;
