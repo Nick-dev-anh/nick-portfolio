@@ -90,7 +90,7 @@ export function Hero({ isLoading = false }: HeroProps) {
           {/* Single High-Contrast Hollow Neon CTA Button */}
           <div className="pl-3 rtl:pl-0 rtl:pr-3 pt-3">
             <a
-              href="#vision-lab"
+              href="#projects"
               className="inline-flex items-center space-x-3 rtl:space-x-reverse px-8 py-3.5 border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black font-mono text-xs sm:text-sm tracking-widest uppercase font-bold transition-all duration-300 shadow-[0_0_20px_rgba(57,255,20,0.2)] hover:shadow-[0_0_35px_rgba(57,255,20,0.65)] hover:scale-105 active:scale-95"
             >
               <span>{t.hero.editorialBtn}</span>
@@ -103,7 +103,7 @@ export function Hero({ isLoading = false }: HeroProps) {
       {/* Vertical 'scroll down' indicator directly inspired by Reference 1 */}
       <div className="w-full px-6 sm:px-10 lg:px-16 pb-6 flex items-center justify-between z-10 text-slate-500 text-xs font-mono select-none">
         <a
-          href="#vision-lab"
+          href="#projects"
           className="inline-flex items-center space-x-2 rtl:space-x-reverse text-slate-500 hover:text-[#39FF14] transition-colors"
         >
           <span className="tracking-widest uppercase text-[11px]">scroll down</span>

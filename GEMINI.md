@@ -68,21 +68,13 @@
        ```
        with stylized dual-tone glow on the initial letter `N` (Electric Neon Lime `#39FF14` + Cyan `#00E5FF`).
      - Crisp single-line engineering subtitle: `Computer Vision / Intelligent Automation / Resilient Backend`.
-     - Single high-contrast hollow neon button: `[Explore Systems →]` with smooth-scroll to the VisionStream Lab.
+     - Single high-contrast hollow neon button: `[Explore Systems →]` with smooth-scroll to Featured Projects (`#projects`).
    - **Interactive 3D Parametric Spline Wave Canvas (`SplineWaveCanvas.tsx`):**
      - Hypnotic, flowing generative spline ribbon running on HTML5 Canvas at 60fps.
      - Rendered with multi-strand glowing filament lines in Electric Lime and Cyber Cyan spiraling organically across 3D perspective space.
      - Interactive physics: Mouse position and movement velocity organically twist, warp, and pull the spline wave.
      - Auto-pauses on visibility change and honors `prefers-reduced-motion`.
-4. **High-Throughput Telemetry Ticker (`TelemetryTicker.tsx`):**
-   - Sleek, glowing edge-to-edge engineering telemetry strip between Hero and VisionStream AI Lab.
-   - Live animated micro-metrics: `<15ms Latency SLA`, `99.4% Precision`, `50k+ QPS Ingestion`, `Zero-Downtime Automation`.
-5. **Dedicated VisionStream AI Interactive Lab (`VisionStreamLab.tsx`):**
-   - Standalone flagship interactive section situated immediately below the telemetry strip.
-   - Two-column command layout:
-     - Left column: Architecture deep-dive, technical pipeline specifications (YOLOv8x, TensorRT FP16, CUDA runtime), and interactive inspection mode explanations.
-     - Right column: Interactive live **VisionStream HUD Simulator (`VisionStreamHUD.tsx`)** featuring real-time object detection bounding boxes, polygonal neural segmentation masks, Grad-CAM attention heatmaps, and mouse-tracking precision crosshairs.
-6. **Featured Projects Showcase:**
+4. **Featured Projects Showcase:**
    - Staggered scroll-driven entrance reveals.
    - 3D perspective card tilt on hover.
    - Direct links to dedicated interactive simulator pages (`/demo/[id]`).
