@@ -13,39 +13,69 @@ export interface HeroProps {
 export function Hero({ isLoading = false }: HeroProps) {
   const { t, isRTL } = useLanguage();
 
+  // Progressive radial awakening transition generator
+  const waveTransition = (delay: number) => ({
+    duration: 0.55,
+    delay: isLoading ? 0 : delay,
+    ease: [0.16, 1, 0.3, 1] as const,
+  });
+
   return (
     <section className="relative w-full min-h-[calc(100vh-68px)] flex flex-col justify-between overflow-hidden bg-transparent select-none">
-      {/* 3D Parametric Generative Spline Wave Canvas (Interactive Ribbon) */}
-      <SplineWaveCanvas className="absolute inset-0 w-full h-full pointer-events-none z-0" />
+      {/* 3D Parametric Spline Wave Canvas: Awakens as the shockwave strikes the right flank */}
+      <motion.div
+        initial={false}
+        animate={{
+          opacity: isLoading ? 0 : 1,
+          scale: isLoading ? 0.92 : 1,
+        }}
+        transition={{
+          duration: 0.8,
+          delay: isLoading ? 0 : 0.52,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        className="absolute inset-0 w-full h-full pointer-events-none z-0"
+      >
+        <SplineWaveCanvas className="w-full h-full pointer-events-none" />
+      </motion.div>
 
       {/* Main Awwwards Editorial Content Container */}
       <div className="max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-16 pt-8 sm:pt-12 lg:pt-14 pb-6 flex-1 flex flex-col justify-center relative z-10">
-        <motion.div
-          initial={false}
-          animate={{
-            opacity: isLoading ? 0 : 1,
-            y: isLoading ? 32 : 0,
-          }}
-          transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-4xl space-y-3"
-        >
-          {/* Editorial Top Code Tag */}
-          <div className="space-y-0.5 opacity-60">
+        <div className="max-w-4xl space-y-3">
+          {/* 1. Editorial Top Code Tags: Awakens at t = 100ms */}
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: isLoading ? 0 : 0.6,
+              y: isLoading ? 14 : 0,
+            }}
+            transition={waveTransition(0.1)}
+            className="space-y-0.5"
+          >
             <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block">
               &lt;html&gt;
             </span>
             <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block pl-3 rtl:pl-0 rtl:pr-3">
               &lt;body&gt;
             </span>
-          </div>
+          </motion.div>
 
           {/* Headline Container with <h1> framing tags */}
           <div className="pt-1 pl-3 rtl:pl-0 rtl:pr-3">
-            <span className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mb-1.5 opacity-70">
+            {/* Opening <h1> Tag: Awakens at t = 150ms */}
+            <motion.span
+              initial={false}
+              animate={{
+                opacity: isLoading ? 0 : 0.7,
+                y: isLoading ? 12 : 0,
+              }}
+              transition={waveTransition(0.15)}
+              className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mb-1.5"
+            >
               &lt;h1&gt;
-            </span>
+            </motion.span>
 
-            {/* Massive Awwwards Stacked Headline */}
+            {/* Massive Awwwards Stacked Headline: Radial Sequential Reveal */}
             <h1
               className={`font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.02] select-none ${
                 isRTL
@@ -53,29 +83,79 @@ export function Hero({ isLoading = false }: HeroProps) {
                   : "text-4xl sm:text-6xl lg:text-7xl xl:text-8xl"
               }`}
             >
-              {t.hero.editorialGreeting}
-              <br />
-              {t.hero.editorialNamePrefix}{" "}
-              <span className="inline-block relative">
-                <span className="text-[#39FF14] drop-shadow-[0_0_25px_rgba(57,255,20,0.8)] font-black">
-                  N
+              {/* Line 1: Greeting - Awakens at t = 220ms */}
+              <motion.span
+                initial={false}
+                animate={{
+                  opacity: isLoading ? 0 : 1,
+                  x: isLoading ? (isRTL ? 20 : -20) : 0,
+                  filter: isLoading ? "brightness(1.8) blur(3px)" : "brightness(1) blur(0px)",
+                }}
+                transition={waveTransition(0.22)}
+                className="block"
+              >
+                {t.hero.editorialGreeting}
+              </motion.span>
+
+              {/* Line 2: Name with Stylized Glowing 'N' - Awakens at t = 320ms */}
+              <motion.span
+                initial={false}
+                animate={{
+                  opacity: isLoading ? 0 : 1,
+                  x: isLoading ? (isRTL ? 24 : -24) : 0,
+                  filter: isLoading ? "brightness(2) blur(3px)" : "brightness(1) blur(0px)",
+                }}
+                transition={waveTransition(0.32)}
+                className="block"
+              >
+                {t.hero.editorialNamePrefix}{" "}
+                <span className="inline-block relative">
+                  <span className="text-[#39FF14] drop-shadow-[0_0_25px_rgba(57,255,20,0.8)] font-black">
+                    N
+                  </span>
+                  <span className="text-slate-950 dark:text-white">ick</span>
                 </span>
-                <span className="text-slate-950 dark:text-white">ick</span>
-              </span>
-              ,
-              <br />
-              <span className="text-slate-800 dark:text-slate-200">
+                ,
+              </motion.span>
+
+              {/* Line 3: Role - Awakens at t = 420ms */}
+              <motion.span
+                initial={false}
+                animate={{
+                  opacity: isLoading ? 0 : 1,
+                  x: isLoading ? (isRTL ? 20 : -20) : 0,
+                }}
+                transition={waveTransition(0.42)}
+                className="block text-slate-800 dark:text-slate-200"
+              >
                 {t.hero.editorialRole}
-              </span>
+              </motion.span>
             </h1>
 
-            <span className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mt-1.5 opacity-70">
+            {/* Closing </h1> Tag: Awakens at t = 460ms */}
+            <motion.span
+              initial={false}
+              animate={{
+                opacity: isLoading ? 0 : 0.7,
+                y: isLoading ? 10 : 0,
+              }}
+              transition={waveTransition(0.46)}
+              className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mt-1.5"
+            >
               &lt;/h1&gt;
-            </span>
+            </motion.span>
           </div>
 
-          {/* Editorial Subtitle with <p> framing tags */}
-          <div className="pl-3 rtl:pl-0 rtl:pr-3 pt-1">
+          {/* 2. Editorial Subtitle with <p> framing tags: Awakens at t = 520ms */}
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: isLoading ? 0 : 1,
+              y: isLoading ? 16 : 0,
+            }}
+            transition={waveTransition(0.52)}
+            className="pl-3 rtl:pl-0 rtl:pr-3 pt-1"
+          >
             <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block opacity-70">
               &lt;p&gt;
             </span>
@@ -85,10 +165,19 @@ export function Hero({ isLoading = false }: HeroProps) {
             <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block opacity-70">
               &lt;/p&gt;
             </span>
-          </div>
+          </motion.div>
 
-          {/* Single High-Contrast Hollow Neon CTA Button */}
-          <div className="pl-3 rtl:pl-0 rtl:pr-3 pt-3">
+          {/* 3. Tactical CTA Button: Awakens at t = 620ms with energy snap */}
+          <motion.div
+            initial={false}
+            animate={{
+              opacity: isLoading ? 0 : 1,
+              scale: isLoading ? 0.92 : 1,
+              y: isLoading ? 14 : 0,
+            }}
+            transition={waveTransition(0.62)}
+            className="pl-3 rtl:pl-0 rtl:pr-3 pt-3"
+          >
             <a
               href="#projects"
               className="inline-flex items-center space-x-3 rtl:space-x-reverse px-8 py-3.5 border-2 border-[#05070A] dark:border-[#39FF14] bg-[#05070A] dark:bg-transparent text-white dark:text-[#39FF14] hover:bg-slate-900 hover:text-[#39FF14] dark:hover:bg-[#39FF14] dark:hover:text-black font-mono text-xs sm:text-sm tracking-widest uppercase font-bold transition-all duration-300 shadow-md dark:shadow-[0_0_20px_rgba(57,255,20,0.2)] hover:shadow-xl dark:hover:shadow-[0_0_35px_rgba(57,255,20,0.65)] hover:scale-105 active:scale-95 group"
@@ -96,12 +185,20 @@ export function Hero({ isLoading = false }: HeroProps) {
               <span>{t.hero.editorialBtn}</span>
               <ArrowRight className="w-4 h-4 rtl:rotate-180 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
             </a>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
       </div>
 
-      {/* Vertical 'scroll down' indicator directly inspired by Reference 1 */}
-      <div className="w-full px-6 sm:px-10 lg:px-16 pb-6 flex items-center justify-between z-10 text-slate-500 text-xs font-mono select-none">
+      {/* 4. Bottom Scroll Down Bar: Awakens at t = 720ms */}
+      <motion.div
+        initial={false}
+        animate={{
+          opacity: isLoading ? 0 : 1,
+          y: isLoading ? 12 : 0,
+        }}
+        transition={waveTransition(0.72)}
+        className="w-full px-6 sm:px-10 lg:px-16 pb-6 flex items-center justify-between z-10 text-slate-500 text-xs font-mono select-none"
+      >
         <a
           href="#projects"
           className="inline-flex items-center space-x-2 rtl:space-x-reverse text-slate-500 hover:text-[#39FF14] transition-colors"
@@ -114,7 +211,7 @@ export function Hero({ isLoading = false }: HeroProps) {
         <span className="hidden sm:inline-block text-[10px] tracking-widest text-slate-600 dark:text-slate-600">
           NICK.DEV // LATENCY &lt;15MS // 60FPS
         </span>
-      </div>
+      </motion.div>
     </section>
   );
 }

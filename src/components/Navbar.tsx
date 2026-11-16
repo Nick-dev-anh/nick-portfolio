@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import { Github, Linkedin, Menu, X, ArrowUpRight, Sun, Moon, Languages } from "lucide-react";
 import { profileData } from "@/data/profile";
 import { NickLogo } from "@/components/NickLogo";
@@ -86,26 +87,48 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
               <NickLogo size={36} />
             </div>
           </div>
-          <span className="font-mono font-bold text-lg text-white tracking-tight">
+          <motion.span
+            initial={false}
+            animate={{
+              opacity: isLoading && !isDocked ? 0 : 1,
+              x: isLoading && !isDocked ? -8 : 0,
+            }}
+            transition={{ duration: 0.35, delay: isDocked ? 0.08 : 0 }}
+            className="font-mono font-bold text-lg text-white tracking-tight"
+          >
             Nick<span className="text-lime group-hover:animate-pulse">.dev</span>
-          </span>
+          </motion.span>
         </Link>
 
-        {/* Desktop Navigation Links */}
+        {/* Desktop Navigation Links: Awaken sequentially as shockwave sweeps top bar */}
         <nav aria-label="Main Navigation" className="hidden md:flex items-center space-x-7 rtl:space-x-reverse text-sm font-semibold text-slate-300">
-          {navLinks.map((link) => (
-            <a
+          {navLinks.map((link, i) => (
+            <motion.a
               key={link.label}
               href={link.href}
+              initial={false}
+              animate={{
+                opacity: isLoading && !isDocked ? 0 : 1,
+                y: isLoading && !isDocked ? -8 : 0,
+              }}
+              transition={{ duration: 0.35, delay: isDocked ? 0.12 + i * 0.04 : 0 }}
               className="hover:text-white dark:hover:text-lime transition-colors duration-200 rounded-md py-1 px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
             >
               {link.label}
-            </a>
+            </motion.a>
           ))}
         </nav>
 
-        {/* Action Controls: Language + Theme + Socials */}
-        <div className="flex items-center space-x-2.5 rtl:space-x-reverse">
+        {/* Action Controls: Language + Theme + Socials - Awaken as shockwave reaches right corner */}
+        <motion.div
+          initial={false}
+          animate={{
+            opacity: isLoading && !isDocked ? 0 : 1,
+            x: isLoading && !isDocked ? 12 : 0,
+          }}
+          transition={{ duration: 0.4, delay: isDocked ? 0.28 : 0 }}
+          className="flex items-center space-x-2.5 rtl:space-x-reverse"
+        >
           
           {/* Bilingual Language Switcher Button */}
           <button
@@ -170,7 +193,7 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
             </button>
           </div>
 
-        </div>
+        </motion.div>
       </div>
 
       {/* Mobile Drawer */}

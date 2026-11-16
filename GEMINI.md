@@ -53,7 +53,16 @@
      - The `#navbar-logo-target` slot displays an active **pulsing magnetic docking reticle** (neon radar circle + tactical HUD corner ticks) framing the $36\times36\text{px}$ slot.
      - The Nick monogram converts from the central white node into an incandescent celestial meteorite head that launches from the card center toward the top command Navbar. It features a tapered teardrop plasma flame cone (38px -> 2px), glowing aerodynamic bow shock wave, and trailing stardust ember wake (flaking particles).
      - **Closed-Loop Dynamic Target Homing:** In `Preloader.tsx`, the flight loop continuously queries live coordinates of `#navbar-logo-target` on each animation frame, mathematically guaranteeing 0.00px deviation at docking impact ($p = 1.0$) and eliminating any offset from ongoing Navbar CSS entrance transitions.
-     - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo`, the Preloader unmounts, a kinetic **neon shockwave ripple** bursts outward across the Navbar, and the Hero section cascades into place.
+     - **Radial Quantum Shockwave Awakening System:**
+       - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo` and the Preloader unmounts.
+       - A high-energy **Radial Quantum Shockwave** bursts outward from the exact docking origin $(x_{dock}, y_{dock})$, sweeping an expanding neon lime (`#39FF14`) & emerald (`#10B981`) energy ring across the entire viewport ($R: 0 \rightarrow 2000\text{px}$ in $\sim850\text{ms}$).
+       - **Progressive Radial Awakening:** Elements across the entire page remain hidden/dormant and sequentially awaken with an incandescent edge flare as the expanding shockwave sweeps over their spatial coordinates:
+         1. Command Navbar links & controls ($0\text{ms} \rightarrow 150\text{ms}$).
+         2. Hero code framing tags `<html>`, `<body>`, `<h1>` ($180\text{ms} \rightarrow 280\text{ms}$).
+         3. Monumental stacked headline (`Hi, I'm Nick, AI engineer`) with stylized glowing initial `N` ($300\text{ms} \rightarrow 500\text{ms}$).
+         4. Engineering subtitle & Tactical Obsidian CTA button ($500\text{ms} \rightarrow 680\text{ms}$).
+         5. Interactive 3D Spline Ribbon on the right flank ignites into kinetic 60fps life as the wavefront strikes its epicenter ($450\text{ms} \rightarrow 800\text{ms}$).
+       - Instant fallback on skip or `prefers-reduced-motion: reduce`.
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), compact bilingual language toggle (`FA` / `ENG` with fixed-width container guaranteeing 0px CLS), dark/light mode toggle, social links.
    - Supports 3 transition states: `isPreloading`, `isDocking` (with pulsing magnetic reticle at `z-[59]`), and `isDocked` (with kinetic shockwave impact).

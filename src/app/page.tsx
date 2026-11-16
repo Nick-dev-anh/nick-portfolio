@@ -17,6 +17,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { Reveal, StaggerContainer, StaggerItem } from "@/components/animation/Reveal";
 import { Preloader } from "@/components/Preloader";
 import { NeuralBackground } from "@/components/background/NeuralBackground";
+import { QuantumShockwave } from "@/components/animation/QuantumShockwave";
 
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
@@ -46,6 +47,9 @@ export default function Home() {
       )}
 
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
+        {/* Radial Quantum Shockwave Awakening: Sweeps entire viewport on meteorite dock */}
+        <QuantumShockwave active={isDocked} />
+
         {/* Interactive Neural Tensor Graph Background (Mounts smoothly once preloader finishes to avoid duplicate RAF loops) */}
         {!showPreloader && <NeuralBackground />}
 
