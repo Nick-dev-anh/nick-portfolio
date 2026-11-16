@@ -63,6 +63,11 @@ export interface Translations {
     copiedText: string;
     statusTitle: string;
     statusDesc: string;
+    editorialGreeting: string;
+    editorialNamePrefix: string;
+    editorialRole: string;
+    editorialSubtitle: string;
+    editorialBtn: string;
   };
   projects: {
     badge: string;
@@ -281,6 +286,11 @@ export const translations: Record<Language, Translations> = {
       copiedText: "Email Copied!",
       statusTitle: "Status & Availability",
       statusDesc: "Open to freelance contracts, specialized vision/ML consulting, and full-time engineering roles.",
+      editorialGreeting: "Hi,",
+      editorialNamePrefix: "I'm",
+      editorialRole: "AI engineer",
+      editorialSubtitle: "Computer Vision / Intelligent Automation / Resilient Backend",
+      editorialBtn: "Explore Systems",
     },
     projects: {
       badge: "// PRODUCTION CASE STUDIES",
@@ -539,6 +549,11 @@ export const translations: Record<Language, Translations> = {
       copiedText: "ایمیل با موفقیت کپی شد!",
       statusTitle: "وضعیت و دسترسی کاری",
       statusDesc: "آماده برای همکاری در پروژه‌های فریلنسری، مشاوره تخصصی هوش مصنوعی و بینایی ماشین، و فرصت‌های مهندسی تمام‌وقت.",
+      editorialGreeting: "سلام،",
+      editorialNamePrefix: "من",
+      editorialRole: "مهندس هوش مصنوعی",
+      editorialSubtitle: "بینایی ماشین / اتوماسیون هوشمند / سیستم‌های بک‌اند",
+      editorialBtn: "مشاهدهٔ سیستم‌ها",
     },
     projects: {
       badge: "// پروژه‌های شاخص مهندسی",

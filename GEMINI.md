@@ -56,15 +56,24 @@
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), compact bilingual language toggle (`FA` / `ENG` with fixed-width container guaranteeing 0px CLS), dark/light mode toggle, social links.
    - Supports 3 transition states: `isPreloading`, `isDocking` (with pulsing magnetic reticle at `z-[59]`), and `isDocked` (with kinetic shockwave impact).
-3. **Open Spatial Clean Hero Section (`Hero.tsx`):**
-   - Borderless, pristine screen layout maximizing visibility of the full-viewport HTML5 interactive neural canvas.
-   - Zero opaque cards, boxes, or avatars blocking pointer events or neural synapses: mouse movement dynamically ignites laser synapses across the entire viewport, and click interactions generate kinetic particle shockwaves.
-   - Commanding typography composition:
-     - Tactical discipline badge (`@Nick-dev-anh • Production AI & Systems`).
-     - Bold headline (`Hi, I'm Nick.`).
-     - Core engineering domains (`AI Engineer • Computer Vision Engineer • Backend (.NET / Python)`).
-     - Senior narrative bio highlighting low-latency machine learning and resilient systems.
-     - Glassmorphic quick-action bar (`[Explore Featured Systems →]`, 1-Click Copy Email with instant toast, GitHub, LinkedIn).
+3. **Awwwards Editorial Hero & Interactive 3D Spline Wave (`Hero.tsx` & `SplineWaveCanvas.tsx`):**
+   - Directly inspired by Reference 1 (Jack/Awwwards style): minimal, commanding typography with maximum negative space and zero card clutter.
+   - Editorial Markup & Typography Hierarchy:
+     - Dimmed syntax tags (`<h1>`, `<p>`, `</h1>`, `</p>`) framing the copy.
+     - Massive stacked headline:
+       ```
+       Hi,
+       I'm Nick,
+       AI engineer
+       ```
+       with stylized dual-tone glow on the initial letter `N` (Electric Neon Lime `#39FF14` + Cyan `#00E5FF`).
+     - Crisp single-line engineering subtitle: `Computer Vision / Intelligent Automation / Resilient Backend`.
+     - Single high-contrast hollow neon button: `[Explore Systems →]` with smooth-scroll to the VisionStream Lab.
+   - **Interactive 3D Parametric Spline Wave Canvas (`SplineWaveCanvas.tsx`):**
+     - Hypnotic, flowing generative spline ribbon running on HTML5 Canvas at 60fps.
+     - Rendered with multi-strand glowing filament lines in Electric Lime and Cyber Cyan spiraling organically across 3D perspective space.
+     - Interactive physics: Mouse position and movement velocity organically twist, warp, and pull the spline wave.
+     - Auto-pauses on visibility change and honors `prefers-reduced-motion`.
 4. **High-Throughput Telemetry Ticker (`TelemetryTicker.tsx`):**
    - Sleek, glowing edge-to-edge engineering telemetry strip between Hero and VisionStream AI Lab.
    - Live animated micro-metrics: `<15ms Latency SLA`, `99.4% Precision`, `50k+ QPS Ingestion`, `Zero-Downtime Automation`.

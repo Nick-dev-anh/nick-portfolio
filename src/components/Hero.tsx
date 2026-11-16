@@ -1,148 +1,119 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import { motion } from "framer-motion";
-import { Mail, Check, ArrowRight, Github, Linkedin, ChevronDown, Sparkles } from "lucide-react";
-import { profileData } from "@/data/profile";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
+import { SplineWaveCanvas } from "@/components/background/SplineWaveCanvas";
 
 export interface HeroProps {
   isLoading?: boolean;
 }
 
 export function Hero({ isLoading = false }: HeroProps) {
-  const [copied, setCopied] = useState(false);
   const { t, isRTL } = useLanguage();
 
-  const handleCopyEmail = async () => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(profileData.email);
-      } else {
-        const textArea = document.createElement("textarea");
-        textArea.value = profileData.email;
-        textArea.style.position = "fixed";
-        textArea.style.left = "-999999px";
-        document.body.appendChild(textArea);
-        textArea.focus();
-        textArea.select();
-        document.execCommand("copy");
-        textArea.remove();
-      }
-    } catch {
-      // Fallback
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-  };
-
   return (
-    <section className="relative w-full min-h-[calc(100vh-70px)] flex flex-col justify-between overflow-hidden">
-      {/* Centered Spacious Command Hero Container */}
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-12 flex-1 flex flex-col justify-center">
+    <section className="relative w-full min-h-[calc(100vh-68px)] flex flex-col justify-between overflow-hidden bg-transparent select-none">
+      {/* 3D Parametric Generative Spline Wave Canvas (Interactive Ribbon) */}
+      <SplineWaveCanvas className="absolute inset-0 w-full h-full pointer-events-none z-0" />
+
+      {/* Main Awwwards Editorial Content Container */}
+      <div className="max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-16 pt-8 sm:pt-12 lg:pt-14 pb-6 flex-1 flex flex-col justify-center relative z-10">
         <motion.div
           initial={false}
           animate={{
             opacity: isLoading ? 0 : 1,
-            y: isLoading ? 28 : 0,
+            y: isLoading ? 32 : 0,
           }}
-          transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-6 sm:space-y-8"
+          transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          className="max-w-4xl space-y-3"
         >
-          {/* Tactical Handle Pill & Status Badge */}
-          <div className="flex flex-wrap items-center gap-3">
-            <span
-              dir="ltr"
-              className="font-mono text-xs px-3.5 py-1.5 rounded-full bg-slate-950/80 backdrop-blur-md text-slate-300 border border-slate-800 shadow-sm"
-            >
-              {t.hero.handle}
+          {/* Editorial Top Code Tag */}
+          <div className="space-y-0.5 opacity-60">
+            <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block">
+              &lt;html&gt;
             </span>
-            <span className="inline-flex items-center space-x-1.5 rtl:space-x-reverse text-xs font-mono text-lime px-3.5 py-1.5 rounded-full bg-slate-950/80 backdrop-blur-md border border-lime/30 shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-lime animate-pulse shadow-[0_0_8px_#39FF14]" />
-              <span>{t.hero.badge}</span>
+            <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block pl-3 rtl:pl-0 rtl:pr-3">
+              &lt;body&gt;
             </span>
           </div>
 
-          {/* Authoritative Main Headline */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.08]">
-            {t.hero.greeting}{" "}
-            <span className="text-gradient-lime font-black">
-              {t.hero.name}
+          {/* Headline Container with <h1> framing tags */}
+          <div className="pt-1 pl-3 rtl:pl-0 rtl:pr-3">
+            <span className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mb-1.5 opacity-70">
+              &lt;h1&gt;
             </span>
-            {t.hero.suffix ? ` ${t.hero.suffix}` : ""}.
-          </h1>
 
-          {/* Engineering Domains Tagline */}
-          <p className="text-xl sm:text-2xl lg:text-3xl font-bold text-slate-900 dark:text-slate-light leading-snug max-w-3xl">
-            {t.hero.title}
-          </p>
+            {/* Massive Awwwards Stacked Headline */}
+            <h1
+              className={`font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.02] select-none ${
+                isRTL
+                  ? "text-3xl sm:text-5xl lg:text-6xl xl:text-7xl"
+                  : "text-4xl sm:text-6xl lg:text-7xl xl:text-8xl"
+              }`}
+            >
+              {t.hero.editorialGreeting}
+              <br />
+              {t.hero.editorialNamePrefix}{" "}
+              <span className="inline-block relative">
+                <span className="text-[#39FF14] drop-shadow-[0_0_25px_rgba(57,255,20,0.8)] font-black">
+                  N
+                </span>
+                <span className="text-slate-950 dark:text-white">ick</span>
+              </span>
+              ,
+              <br />
+              <span className="text-slate-800 dark:text-slate-200">
+                {t.hero.editorialRole}
+              </span>
+            </h1>
 
-          {/* Bio Narrative */}
-          <p className="text-base sm:text-lg text-slate-800 dark:text-slate-muted leading-relaxed max-w-3xl font-normal">
-            {t.hero.summary}
-          </p>
+            <span className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mt-1.5 opacity-70">
+              &lt;/h1&gt;
+            </span>
+          </div>
 
-          {/* Quick Action CTAs & Socials */}
-          <div className="flex flex-wrap items-center gap-3 pt-3">
+          {/* Editorial Subtitle with <p> framing tags */}
+          <div className="pl-3 rtl:pl-0 rtl:pr-3 pt-1">
+            <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block opacity-70">
+              &lt;p&gt;
+            </span>
+            <p className="text-xs sm:text-sm md:text-base font-mono text-slate-700 dark:text-slate-400 pl-4 rtl:pl-0 rtl:pr-4 py-0.5 tracking-wider font-semibold">
+              {t.hero.editorialSubtitle}
+            </p>
+            <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block opacity-70">
+              &lt;/p&gt;
+            </span>
+          </div>
+
+          {/* Single High-Contrast Hollow Neon CTA Button */}
+          <div className="pl-3 rtl:pl-0 rtl:pr-3 pt-3">
             <a
               href="#vision-lab"
-              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 rtl:space-x-reverse px-7 py-3.5 rounded-xl bg-lime hover:bg-lime-vibrant text-black font-bold text-sm transition-all shadow-[0_0_20px_rgba(57,255,20,0.35)] hover:shadow-[0_0_30px_rgba(57,255,20,0.55)] hover:scale-105 active:scale-95"
+              className="inline-flex items-center space-x-3 rtl:space-x-reverse px-8 py-3.5 border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black font-mono text-xs sm:text-sm tracking-widest uppercase font-bold transition-all duration-300 shadow-[0_0_20px_rgba(57,255,20,0.2)] hover:shadow-[0_0_35px_rgba(57,255,20,0.65)] hover:scale-105 active:scale-95"
             >
-              <span>{t.hero.exploreBtn}</span>
+              <span>{t.hero.editorialBtn}</span>
               <ArrowRight className="w-4 h-4 rtl:rotate-180" />
             </a>
-
-            <button
-              type="button"
-              onClick={handleCopyEmail}
-              className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 rtl:space-x-reverse px-6 py-3.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-white hover:text-lime border border-slate-800 backdrop-blur-md text-sm font-semibold transition-all shadow-sm hover:border-lime/40"
-            >
-              {copied ? (
-                <>
-                  <Check className="w-4 h-4 text-lime" />
-                  <span className="text-lime font-mono">{t.hero.copiedText}</span>
-                </>
-              ) : (
-                <>
-                  <Mail className="w-4 h-4 text-slate-400" />
-                  <span>{t.hero.copyEmailBtn}</span>
-                </>
-              )}
-            </button>
-
-            <div className="flex items-center space-x-2 rtl:space-x-reverse pl-1 rtl:pl-0 rtl:pr-1">
-              <a
-                href={profileData.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-white hover:text-lime border border-slate-800 backdrop-blur-md transition-all shadow-sm hover:border-lime/40"
-                aria-label="GitHub Profile"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href={profileData.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="p-3.5 rounded-xl bg-slate-950/85 hover:bg-slate-900 text-white hover:text-[#0A66C2] border border-slate-800 backdrop-blur-md transition-all shadow-sm hover:border-[#0A66C2]/40"
-                aria-label="LinkedIn Profile"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-            </div>
           </div>
         </motion.div>
       </div>
 
-      {/* Subtle Scroll Down Indicator at Bottom of Hero */}
-      <div className="w-full pb-6 flex justify-center items-center select-none pointer-events-none">
+      {/* Vertical 'scroll down' indicator directly inspired by Reference 1 */}
+      <div className="w-full px-6 sm:px-10 lg:px-16 pb-6 flex items-center justify-between z-10 text-slate-500 text-xs font-mono select-none">
         <a
           href="#vision-lab"
-          className="pointer-events-auto inline-flex flex-col items-center space-y-1 text-slate-500 hover:text-lime transition-colors font-mono text-xs"
+          className="inline-flex items-center space-x-2 rtl:space-x-reverse text-slate-500 hover:text-[#39FF14] transition-colors"
         >
-          <span className="tracking-widest uppercase text-[11px]">Explore Architecture</span>
-          <ChevronDown className="w-4 h-4 animate-bounce" />
+          <span className="tracking-widest uppercase text-[11px]">scroll down</span>
+          <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
         </a>
+
+        {/* Ambient coordinate HUD */}
+        <span className="hidden sm:inline-block text-[10px] tracking-widest text-slate-600 dark:text-slate-600">
+          NICK.DEV // LATENCY &lt;15MS // 60FPS
+        </span>
       </div>
     </section>
   );
