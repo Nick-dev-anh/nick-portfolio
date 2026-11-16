@@ -30,8 +30,8 @@ export function Hero({ isLoading = false }: HeroProps) {
           scale: isLoading ? 0.92 : 1,
         }}
         transition={{
-          duration: 0.8,
-          delay: isLoading ? 0 : 0.52,
+          duration: 0.9,
+          delay: isLoading ? 0 : 0.95,
           ease: [0.16, 1, 0.3, 1],
         }}
         className="absolute inset-0 w-full h-full pointer-events-none z-0"
@@ -42,14 +42,14 @@ export function Hero({ isLoading = false }: HeroProps) {
       {/* Main Awwwards Editorial Content Container */}
       <div className="max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-16 pt-8 sm:pt-12 lg:pt-14 pb-6 flex-1 flex flex-col justify-center relative z-10">
         <div className="max-w-4xl space-y-3">
-          {/* 1. Editorial Top Code Tags: Awakens at t = 100ms */}
+          {/* 1. Editorial Top Code Tags: Awakens at t = 180ms */}
           <motion.div
             initial={false}
             animate={{
               opacity: isLoading ? 0 : 0.6,
               y: isLoading ? 14 : 0,
             }}
-            transition={waveTransition(0.1)}
+            transition={waveTransition(0.18)}
             className="space-y-0.5"
           >
             <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block">
@@ -62,14 +62,14 @@ export function Hero({ isLoading = false }: HeroProps) {
 
           {/* Headline Container with <h1> framing tags */}
           <div className="pt-1 pl-3 rtl:pl-0 rtl:pr-3">
-            {/* Opening <h1> Tag: Awakens at t = 150ms */}
+            {/* Opening <h1> Tag: Awakens at t = 260ms */}
             <motion.span
               initial={false}
               animate={{
                 opacity: isLoading ? 0 : 0.7,
                 y: isLoading ? 12 : 0,
               }}
-              transition={waveTransition(0.15)}
+              transition={waveTransition(0.26)}
               className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mb-1.5"
             >
               &lt;h1&gt;
@@ -83,7 +83,7 @@ export function Hero({ isLoading = false }: HeroProps) {
                   : "text-4xl sm:text-6xl lg:text-7xl xl:text-8xl"
               }`}
             >
-              {/* Line 1: Greeting - Awakens at t = 220ms */}
+              {/* Line 1: Greeting - Awakens at t = 380ms */}
               <motion.span
                 initial={false}
                 animate={{
@@ -91,13 +91,13 @@ export function Hero({ isLoading = false }: HeroProps) {
                   x: isLoading ? (isRTL ? 20 : -20) : 0,
                   filter: isLoading ? "brightness(1.8) blur(3px)" : "brightness(1) blur(0px)",
                 }}
-                transition={waveTransition(0.22)}
+                transition={waveTransition(0.38)}
                 className="block"
               >
                 {t.hero.editorialGreeting}
               </motion.span>
 
-              {/* Line 2: Name with Stylized Glowing 'N' - Awakens at t = 320ms */}
+              {/* Line 2: Name with Stylized Glowing 'N' - Awakens at t = 540ms */}
               <motion.span
                 initial={false}
                 animate={{
@@ -105,7 +105,7 @@ export function Hero({ isLoading = false }: HeroProps) {
                   x: isLoading ? (isRTL ? 24 : -24) : 0,
                   filter: isLoading ? "brightness(2) blur(3px)" : "brightness(1) blur(0px)",
                 }}
-                transition={waveTransition(0.32)}
+                transition={waveTransition(0.54)}
                 className="block"
               >
                 {t.hero.editorialNamePrefix}{" "}
@@ -118,42 +118,42 @@ export function Hero({ isLoading = false }: HeroProps) {
                 ,
               </motion.span>
 
-              {/* Line 3: Role - Awakens at t = 420ms */}
+              {/* Line 3: Role - Awakens at t = 700ms */}
               <motion.span
                 initial={false}
                 animate={{
                   opacity: isLoading ? 0 : 1,
                   x: isLoading ? (isRTL ? 20 : -20) : 0,
                 }}
-                transition={waveTransition(0.42)}
+                transition={waveTransition(0.70)}
                 className="block text-slate-800 dark:text-slate-200"
               >
                 {t.hero.editorialRole}
               </motion.span>
             </h1>
 
-            {/* Closing </h1> Tag: Awakens at t = 460ms */}
+            {/* Closing </h1> Tag: Awakens at t = 760ms */}
             <motion.span
               initial={false}
               animate={{
                 opacity: isLoading ? 0 : 0.7,
                 y: isLoading ? 10 : 0,
               }}
-              transition={waveTransition(0.46)}
+              transition={waveTransition(0.76)}
               className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mt-1.5"
             >
               &lt;/h1&gt;
             </motion.span>
           </div>
 
-          {/* 2. Editorial Subtitle with <p> framing tags: Awakens at t = 520ms */}
+          {/* 2. Editorial Subtitle with <p> framing tags: Awakens at t = 920ms */}
           <motion.div
             initial={false}
             animate={{
               opacity: isLoading ? 0 : 1,
               y: isLoading ? 16 : 0,
             }}
-            transition={waveTransition(0.52)}
+            transition={waveTransition(0.92)}
             className="pl-3 rtl:pl-0 rtl:pr-3 pt-1"
           >
             <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block opacity-70">
@@ -167,7 +167,7 @@ export function Hero({ isLoading = false }: HeroProps) {
             </span>
           </motion.div>
 
-          {/* 3. Tactical CTA Button: Awakens at t = 620ms with energy snap */}
+          {/* 3. Tactical CTA Button: Awakens at t = 1080ms with energy snap */}
           <motion.div
             initial={false}
             animate={{
@@ -175,7 +175,7 @@ export function Hero({ isLoading = false }: HeroProps) {
               scale: isLoading ? 0.92 : 1,
               y: isLoading ? 14 : 0,
             }}
-            transition={waveTransition(0.62)}
+            transition={waveTransition(1.08)}
             className="pl-3 rtl:pl-0 rtl:pr-3 pt-3"
           >
             <a
@@ -189,14 +189,14 @@ export function Hero({ isLoading = false }: HeroProps) {
         </div>
       </div>
 
-      {/* 4. Bottom Scroll Down Bar: Awakens at t = 720ms */}
+      {/* 4. Bottom Scroll Down Bar: Awakens at t = 1250ms */}
       <motion.div
         initial={false}
         animate={{
           opacity: isLoading ? 0 : 1,
           y: isLoading ? 12 : 0,
         }}
-        transition={waveTransition(0.72)}
+        transition={waveTransition(1.25)}
         className="w-full px-6 sm:px-10 lg:px-16 pb-6 flex items-center justify-between z-10 text-slate-500 text-xs font-mono select-none"
       >
         <a

@@ -93,7 +93,7 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
               opacity: isLoading && !isDocked ? 0 : 1,
               x: isLoading && !isDocked ? -8 : 0,
             }}
-            transition={{ duration: 0.35, delay: isDocked ? 0.08 : 0 }}
+            transition={{ duration: 0.4, delay: isDocked ? 0.15 : 0 }}
             className="font-mono font-bold text-lg text-white tracking-tight"
           >
             Nick<span className="text-lime group-hover:animate-pulse">.dev</span>
@@ -111,7 +111,7 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
                 opacity: isLoading && !isDocked ? 0 : 1,
                 y: isLoading && !isDocked ? -8 : 0,
               }}
-              transition={{ duration: 0.35, delay: isDocked ? 0.12 + i * 0.04 : 0 }}
+              transition={{ duration: 0.4, delay: isDocked ? 0.22 + i * 0.08 : 0 }}
               className="hover:text-white dark:hover:text-lime transition-colors duration-200 rounded-md py-1 px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
             >
               {link.label}
@@ -126,7 +126,7 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
             opacity: isLoading && !isDocked ? 0 : 1,
             x: isLoading && !isDocked ? 12 : 0,
           }}
-          transition={{ duration: 0.4, delay: isDocked ? 0.28 : 0 }}
+          transition={{ duration: 0.45, delay: isDocked ? 0.52 : 0 }}
           className="flex items-center space-x-2.5 rtl:space-x-reverse"
         >
           

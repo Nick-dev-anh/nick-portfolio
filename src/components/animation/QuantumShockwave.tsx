@@ -38,8 +38,8 @@ export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) 
       return;
     }
 
-    const duration = 880; // 880ms wave traversal across entire screen
-    const maxRadius = Math.hypot(window.innerWidth, window.innerHeight) * 1.05;
+    const duration = 1600; // Cinematic 1.6s wave traversal across entire screen
+    const maxRadius = Math.hypot(window.innerWidth, window.innerHeight) * 1.15;
     const startTime = performance.now();
 
     const tick = (now: number) => {
@@ -47,31 +47,31 @@ export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) 
       const p = Math.min(1, elapsed / duration);
 
       // Fast-out, expansive exponential wave progression
-      const ease = 1 - Math.pow(1 - p, 2.4);
+      const ease = 1 - Math.pow(1 - p, 2.2);
       const currentR = maxRadius * ease;
 
-      // Opacity envelope: full blast initially, gracefully dissipating as it passes screen bounds
-      const alpha = p < 0.65 ? 1 : Math.max(0, 1 - (p - 0.65) / 0.35);
+      // Opacity envelope: stays luminous across 75% of flight, gracefully dissipating as it passes screen bounds
+      const alpha = p < 0.75 ? 1 : Math.max(0, 1 - (p - 0.75) / 0.25);
 
       // Primary Wavefront Ring
       if (ringRef.current) {
         ringRef.current.setAttribute("r", currentR.toFixed(1));
         ringRef.current.style.opacity = (alpha * 0.95).toFixed(3);
-        const strokeW = Math.max(2, 6 * (1 - p * 0.6));
+        const strokeW = Math.max(2.5, 7 * (1 - p * 0.55));
         ringRef.current.setAttribute("stroke-width", strokeW.toFixed(1));
       }
 
-      // Secondary Emerald Compression Ring (trailing slightly behind)
+      // Secondary Emerald Compression Ring (trailing 42px behind)
       if (outerRingRef.current) {
-        const secR = Math.max(0, currentR - 35 * (1 - p * 0.5));
+        const secR = Math.max(0, currentR - 42 * (1 - p * 0.4));
         outerRingRef.current.setAttribute("r", secR.toFixed(1));
-        outerRingRef.current.style.opacity = (alpha * 0.65).toFixed(3);
+        outerRingRef.current.style.opacity = (alpha * 0.7).toFixed(3);
       }
 
-      // Initial Impact Flash Bloom (concentrated at docking impact point, fades within 220ms)
+      // Initial Impact Flash Bloom (concentrated at docking impact point, fades within 280ms)
       if (coreFlashRef.current) {
-        const flashP = Math.min(1, elapsed / 220);
-        const flashR = 24 + flashP * 90;
+        const flashP = Math.min(1, elapsed / 280);
+        const flashR = 24 + flashP * 110;
         const flashAlpha = Math.max(0, 1 - flashP);
         coreFlashRef.current.setAttribute("r", flashR.toFixed(1));
         coreFlashRef.current.style.opacity = flashAlpha.toFixed(2);

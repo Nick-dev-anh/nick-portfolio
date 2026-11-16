@@ -55,7 +55,7 @@
      - **Closed-Loop Dynamic Target Homing:** In `Preloader.tsx`, the flight loop continuously queries live coordinates of `#navbar-logo-target` on each animation frame, mathematically guaranteeing 0.00px deviation at docking impact ($p = 1.0$) and eliminating any offset from ongoing Navbar CSS entrance transitions.
      - **Radial Quantum Shockwave Awakening System:**
        - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo` and the Preloader unmounts.
-       - A high-energy **Radial Quantum Shockwave** bursts outward from the exact docking origin $(x_{dock}, y_{dock})$, sweeping an expanding neon lime (`#39FF14`) & emerald (`#10B981`) energy ring across the entire viewport ($R: 0 \rightarrow 2000\text{px}$ in $\sim850\text{ms}$).
+       - A high-energy **Radial Quantum Shockwave** bursts outward from the exact docking origin $(x_{dock}, y_{dock})$, sweeping an expanding neon lime (`#39FF14`) & emerald (`#10B981`) energy ring across the entire viewport ($R: 0 \rightarrow 2000\text{px}$ in $\sim1600\text{ms}$).
        - **Progressive Radial Awakening:** Elements across the entire page remain hidden/dormant and sequentially awaken with an incandescent edge flare as the expanding shockwave sweeps over their spatial coordinates:
          1. Command Navbar links & controls ($0\text{ms} \rightarrow 150\text{ms}$).
          2. Hero code framing tags `<html>`, `<body>`, `<h1>` ($180\text{ms} \rightarrow 280\text{ms}$).
