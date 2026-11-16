@@ -116,22 +116,46 @@ export function SplineWaveCanvas({ className = "absolute inset-0 w-full h-full p
           }
         }
 
-        // Color and glow: Electric Neon Lime transitioning to Cyber Cyan
-        const alpha = (0.15 + (1 - Math.abs(strandNorm - 0.5) * 2) * 0.55) * (isDark ? 0.9 : 0.65);
-        
-        // Gradient color choice
-        const strokeColor = strandNorm < 0.55
-          ? `rgba(57, 255, 20, ${alpha})` // Lime
-          : `rgba(0, 229, 255, ${alpha})`; // Cyan
+        // Dual-theme adaptive color & opacity
+        if (isDark) {
+          // --- DARK OLED MODE: Luminous Electric Lime to Cyber Emerald ---
+          const alpha = (0.18 + (1 - Math.abs(strandNorm - 0.5) * 2) * 0.6) * 0.95;
+          const strokeColor =
+            strandNorm < 0.45
+              ? `rgba(57, 255, 20, ${alpha})` // Electric Neon Lime (#39FF14)
+              : strandNorm < 0.75
+              ? `rgba(16, 185, 129, ${alpha})` // Vibrant Emerald (#10B981)
+              : `rgba(5, 150, 105, ${alpha})`; // Deeper Emerald (#059669)
 
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = strandNorm > 0.35 && strandNorm < 0.65 ? 1.5 : 0.85;
-        
-        if (isDark && (s === 6 || s === 14 || s === 22)) {
-          ctx.shadowColor = strandNorm < 0.55 ? "#39FF14" : "#00E5FF";
-          ctx.shadowBlur = 10;
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = strandNorm > 0.35 && strandNorm < 0.65 ? 1.6 : 0.9;
+
+          if (s === 6 || s === 14 || s === 22) {
+            ctx.shadowColor = strandNorm < 0.5 ? "#39FF14" : "#10B981";
+            ctx.shadowBlur = 12;
+          } else {
+            ctx.shadowBlur = 0;
+          }
         } else {
-          ctx.shadowBlur = 0;
+          // --- LIGHT TITANIUM SLATE MODE: High-Contrast Obsidian & Deep Forest Emerald ---
+          // Against the #A8B5C4 metallic silver background, high-contrast dark architectural ribbons
+          const alpha = 0.35 + (1 - Math.abs(strandNorm - 0.5) * 2) * 0.55;
+          const strokeColor =
+            strandNorm < 0.42
+              ? `rgba(5, 7, 10, ${alpha * 0.9})` // Tactical Obsidian Black (#05070A)
+              : strandNorm < 0.72
+              ? `rgba(6, 78, 59, ${alpha})` // Deep Architectural Emerald (#064E3B)
+              : `rgba(15, 23, 42, ${alpha * 0.85})`; // Dark Slate Graphite (#0F172A)
+
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = strandNorm > 0.3 && strandNorm < 0.7 ? 1.7 : 1.05;
+
+          if (s === 6 || s === 14 || s === 22) {
+            ctx.shadowColor = "rgba(5, 7, 10, 0.45)";
+            ctx.shadowBlur = 6;
+          } else {
+            ctx.shadowBlur = 0;
+          }
         }
 
         ctx.stroke();

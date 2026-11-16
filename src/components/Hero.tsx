@@ -91,7 +91,7 @@ export function Hero({ isLoading = false }: HeroProps) {
           <div className="pl-3 rtl:pl-0 rtl:pr-3 pt-3">
             <a
               href="#projects"
-              className="inline-flex items-center space-x-3 rtl:space-x-reverse px-8 py-3.5 border-2 border-[#39FF14] text-[#39FF14] hover:bg-[#39FF14] hover:text-black font-mono text-xs sm:text-sm tracking-widest uppercase font-bold transition-all duration-300 shadow-[0_0_20px_rgba(57,255,20,0.2)] hover:shadow-[0_0_35px_rgba(57,255,20,0.65)] hover:scale-105 active:scale-95"
+              className="inline-flex items-center space-x-3 rtl:space-x-reverse px-8 py-3.5 border-2 border-[#39FF14] bg-slate-950 dark:bg-transparent text-[#39FF14] hover:bg-[#39FF14] hover:text-black font-mono text-xs sm:text-sm tracking-widest uppercase font-bold transition-all duration-300 shadow-[0_0_20px_rgba(57,255,20,0.2)] hover:shadow-[0_0_35px_rgba(57,255,20,0.65)] hover:scale-105 active:scale-95"
             >
               <span>{t.hero.editorialBtn}</span>
               <ArrowRight className="w-4 h-4 rtl:rotate-180" />

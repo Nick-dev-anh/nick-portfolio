@@ -67,12 +67,14 @@
        I'm Nick,
        AI engineer
        ```
-       with stylized dual-tone glow on the initial letter `N` (Electric Neon Lime `#39FF14` + Cyan `#00E5FF`).
+       with stylized dual-tone glow on the initial letter `N` (Electric Neon Lime `#39FF14` + Emerald `#10B981`).
      - Crisp single-line engineering subtitle: `Computer Vision / Intelligent Automation / Resilient Backend`.
      - Single high-contrast hollow neon button: `[Explore Systems →]` with smooth-scroll to Featured Projects (`#projects`).
    - **Interactive 3D Parametric Spline Wave Canvas (`SplineWaveCanvas.tsx`):**
      - Hypnotic, flowing generative spline ribbon running on HTML5 Canvas at 60fps.
-     - Rendered with multi-strand glowing filament lines in Electric Lime and Cyber Cyan spiraling organically across 3D perspective space.
+     - **Dual-Theme Adaptive Palette:**
+       - **Dark Mode:** Luminous Electric Neon Lime (`#39FF14`) transitioning into vibrant Emerald (`#10B981`) with glowing white-hot core filaments (zero clashing cyan).
+       - **Light Mode:** High-contrast Tactical Obsidian Charcoal (`#05070A` / `#0F172A`) transitioning into deep architectural emerald (`#064E3B` / `#047857`) and dark steel filaments, providing crisp, ink-like contrast against the `#A8B5C4` metallic silver slate background.
      - Interactive physics: Mouse position and movement velocity organically twist, warp, and pull the spline wave.
      - Auto-pauses on visibility change and honors `prefers-reduced-motion`.
 4. **Featured Projects Showcase:**
