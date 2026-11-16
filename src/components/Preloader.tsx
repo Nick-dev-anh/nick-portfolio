@@ -19,75 +19,61 @@ const TELEMETRY_LOGS = [
   "[04/04] SYSTEM_READY",
 ];
 
-// Exact analytical perimeter math for a 152x152 card with rounded-2xl corners (R = 16px)
-const R_CARD = 16;
-const W_CARD = 152;
-const H_CARD = 152;
-const straightW = W_CARD - 2 * R_CARD; // 120px
-const straightH = H_CARD - 2 * R_CARD; // 120px
-const cornerLen = 0.5 * Math.PI * R_CARD; // ~25.13px
-const TOTAL_PERIMETER_LEN = 2 * straightW + 2 * straightH + 4 * cornerLen; // ~580.53px
-
-// Analytical perimeter point calculation without DOM SVG methods
-function getPerimeterPoint(dist: number): { x: number; y: number } {
-  let d = ((dist % TOTAL_PERIMETER_LEN) + TOTAL_PERIMETER_LEN) % TOTAL_PERIMETER_LEN;
-
-  // 1. Top straight: (R, 0) -> (W - R, 0)
-  if (d < straightW) {
-    return { x: R_CARD + d, y: 0 };
-  }
-  d -= straightW;
-
-  // 2. Top-right rounded corner: (W - R, R)
-  if (d < cornerLen) {
-    const angle = -Math.PI / 2 + (d / cornerLen) * (Math.PI / 2);
-    return { x: W_CARD - R_CARD + R_CARD * Math.cos(angle), y: R_CARD + R_CARD * Math.sin(angle) };
-  }
-  d -= cornerLen;
-
-  // 3. Right straight: (W, R) -> (W, H - R)
-  if (d < straightH) {
-    return { x: W_CARD, y: R_CARD + d };
-  }
-  d -= straightH;
-
-  // 4. Bottom-right rounded corner: (W - R, H - R)
-  if (d < cornerLen) {
-    const angle = (d / cornerLen) * (Math.PI / 2);
-    return {
-      x: W_CARD - R_CARD + R_CARD * Math.cos(angle),
-      y: H_CARD - R_CARD + R_CARD * Math.sin(angle),
-    };
-  }
-  d -= cornerLen;
-
-  // 5. Bottom straight: (W - R, H) -> (R, H)
-  if (d < straightW) {
-    return { x: W_CARD - R_CARD - d, y: H_CARD };
-  }
-  d -= straightW;
-
-  // 6. Bottom-left rounded corner: (R, H - R)
-  if (d < cornerLen) {
-    const angle = Math.PI / 2 + (d / cornerLen) * (Math.PI / 2);
-    return { x: R_CARD + R_CARD * Math.cos(angle), y: H_CARD - R_CARD + R_CARD * Math.sin(angle) };
-  }
-  d -= cornerLen;
-
-  // 7. Left straight: (0, H - R) -> (0, R)
-  if (d < straightH) {
-    return { x: 0, y: H_CARD - R_CARD - d };
-  }
-  d -= straightH;
-
-  // 8. Top-left rounded corner: (R, R)
-  const angle = Math.PI + (d / cornerLen) * (Math.PI / 2);
-  return { x: R_CARD + R_CARD * Math.cos(angle), y: R_CARD + R_CARD * Math.sin(angle) };
+// Analytical Synaptic Network Geometry for 152x152 card (viewBox="0 0 152 152")
+export interface NodePoint {
+  x: number;
+  y: number;
 }
 
-// Analytical SVG Path String for card border
-const PERIMETER_PATH =
-  "M 16 0 L 136 0 A 16 16 0 0 1 152 16 L 152 136 A 16 16 0 0 1 136 152 L 16 152 A 16 16 0 0 1 0 136 L 0 16 A 16 16 0 0 1 16 0 Z";
+// 7 Key Tensor Nodes in 152x152 card space
+export const TENSOR_NODES: Record<string, NodePoint> = {
+  N0: { x: 36, y: 46 }, // Input Top
+  N1: { x: 36, y: 106 }, // Input Bottom
+  N2: { x: 76, y: 32 }, // Hidden Top
+  N3: { x: 76, y: 76 }, // Hidden Center (Incandescent White Core)
+  N4: { x: 76, y: 120 }, // Hidden Bottom
+  N5: { x: 116, y: 54 }, // Output Top
+  N6: { x: 116, y: 98 }, // Output Bottom
+};
+
+// Cyclic waypoint sequence along real rendered synaptic lines:
+export const SYNAPTIC_ROUTE: [NodePoint, NodePoint][] = [
+  [TENSOR_NODES.N0, TENSOR_NODES.N2], // 0: Input Top -> Hidden Top
+  [TENSOR_NODES.N2, TENSOR_NODES.N5], // 1: Hidden Top -> Output Top
+  [TENSOR_NODES.N5, TENSOR_NODES.N3], // 2: Output Top -> Hidden Center
+  [TENSOR_NODES.N3, TENSOR_NODES.N6], // 3: Hidden Center -> Output Bottom
+  [TENSOR_NODES.N6, TENSOR_NODES.N4], // 4: Output Bottom -> Hidden Bottom
+  [TENSOR_NODES.N4, TENSOR_NODES.N1], // 5: Hidden Bottom -> Input Bottom
+  [TENSOR_NODES.N1, TENSOR_NODES.N3], // 6: Input Bottom -> Hidden Center
+  [TENSOR_NODES.N3, TENSOR_NODES.N0], // 7: Hidden Center -> Input Top
+];
+
+const SEGMENT_LENGTHS = SYNAPTIC_ROUTE.map(([from, to]) =>
+  Math.hypot(to.x - from.x, to.y - from.y)
+);
+const TOTAL_SYNAPTIC_LEN = SEGMENT_LENGTHS.reduce((sum, len) => sum + len, 0);
+
+// Precompute cumulative distances
+const CUMULATIVE_DIST: number[] = [0];
+for (let i = 0; i < SEGMENT_LENGTHS.length; i++) {
+  CUMULATIVE_DIST.push(CUMULATIVE_DIST[i] + SEGMENT_LENGTHS[i]);
+}
+
+function getSynapticPoint(dist: number): NodePoint {
+  const d = ((dist % TOTAL_SYNAPTIC_LEN) + TOTAL_SYNAPTIC_LEN) % TOTAL_SYNAPTIC_LEN;
+  for (let i = 0; i < SYNAPTIC_ROUTE.length; i++) {
+    if (d <= CUMULATIVE_DIST[i + 1]) {
+      const segFraction = (d - CUMULATIVE_DIST[i]) / (SEGMENT_LENGTHS[i] || 1);
+      const from = SYNAPTIC_ROUTE[i][0];
+      const to = SYNAPTIC_ROUTE[i][1];
+      return {
+        x: from.x + (to.x - from.x) * segFraction,
+        y: from.y + (to.y - from.y) * segFraction,
+      };
+    }
+  }
+  return TENSOR_NODES.N3;
+}
 
 // Seeded static parameters for 14 stardust debris wake particles
 const DEBRIS_CONFIG = [
@@ -117,8 +103,9 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
 
   // Status refs for synchronous, race-condition-free event and animation handling
   const phaseRef = useRef<PreloaderPhase>("bg_initial");
+  const progressRef = useRef<number>(0);
   const currentDistanceRef = useRef<number>(0);
-  const orbitAnimRef = useRef<number | null>(null);
+  const synapticAnimRef = useRef<number | null>(null);
   const flightAnimRef = useRef<number | null>(null);
   const bootTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const flightTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -127,8 +114,7 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
 
   // DOM refs
   const avatarCardRef = useRef<HTMLDivElement>(null);
-  const trailRef = useRef<SVGPathElement>(null);
-  const orbitingLogoRef = useRef<HTMLDivElement>(null);
+  const travelingLogoRef = useRef<HTMLDivElement>(null);
 
   // Synchronous phase updater
   const updatePhase = useCallback((newPhase: PreloaderPhase) => {
@@ -151,9 +137,9 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
   const handleImmediateFinish = useCallback(() => {
     if (phaseRef.current === "finished") return;
     updatePhase("finished");
-    if (orbitAnimRef.current !== null) {
-      cancelAnimationFrame(orbitAnimRef.current);
-      orbitAnimRef.current = null;
+    if (synapticAnimRef.current !== null) {
+      cancelAnimationFrame(synapticAnimRef.current);
+      synapticAnimRef.current = null;
     }
     if (flightAnimRef.current !== null) {
       cancelAnimationFrame(flightAnimRef.current);
@@ -198,16 +184,15 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
     return () => clearTimeout(failsafe);
   }, [updatePhase]);
 
-  // Launch Celestial Meteorite Ascension
+  // Launch Celestial Meteorite Ascension from Central White Node
   const triggerLogoAscension = useCallback(() => {
     if (phaseRef.current === "ascending" || phaseRef.current === "finished") return;
 
-    // 1. Capture exact departure coordinates on avatar card perimeter before state change
+    // 1. Capture exact departure coordinates from the central white node (x=76, y=76 in 152x152 card)
     try {
       const cardRect = avatarCardRef.current?.getBoundingClientRect();
-      const pt = getPerimeterPoint(currentDistanceRef.current);
-      const startCenterX = cardRect ? cardRect.left + pt.x : window.innerWidth / 2;
-      const startCenterY = cardRect ? cardRect.top + pt.y : window.innerHeight / 2;
+      const startCenterX = cardRect ? cardRect.left + 76 : window.innerWidth / 2;
+      const startCenterY = cardRect ? cardRect.top + 76 : window.innerHeight / 2;
 
       departureCoordRef.current = {
         startX: startCenterX - 18,
@@ -220,10 +205,10 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
       };
     }
 
-    // 2. Stop perimeter loop animation & progress interval immediately
-    if (orbitAnimRef.current !== null) {
-      cancelAnimationFrame(orbitAnimRef.current);
-      orbitAnimRef.current = null;
+    // 2. Stop synaptic loop animation & progress interval immediately
+    if (synapticAnimRef.current !== null) {
+      cancelAnimationFrame(synapticAnimRef.current);
+      synapticAnimRef.current = null;
     }
     if (progressIntervalRef.current) {
       clearInterval(progressIntervalRef.current);
@@ -488,6 +473,7 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
         else if (next < 85) setLogIndex(2);
         else setLogIndex(3);
 
+        progressRef.current = next;
         return next;
       });
     }, 28);
@@ -499,46 +485,57 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
     };
   }, [phase, triggerLogoAscension]);
 
-  // Continuous perimeter orbit loop (2.4s per loop) - only runs during active_boot
+  // Keep progressRef synchronized
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
+
+  // Synaptic Network Traveler Loop (2.2s per circuit) - only runs during active_boot
   useEffect(() => {
     if (phase !== "active_boot") return;
 
-    const loopDuration = 2400; // 2.4s per circuit
-    const trailLength = 95; // px
+    const loopDuration = 2200; // 2.2s per circuit
     const startTime = performance.now();
 
     const tick = (now: number) => {
       if (phaseRef.current !== "active_boot") return;
 
       try {
-        if (orbitingLogoRef.current) {
+        if (travelingLogoRef.current) {
           const elapsed = now - startTime;
+          const progressVal = progressRef.current;
+
+          // Regular synaptic route position along network lines
           const progressRatio = (elapsed % loopDuration) / loopDuration;
-          const currentDistance = progressRatio * TOTAL_PERIMETER_LEN;
+          const currentDistance = progressRatio * TOTAL_SYNAPTIC_LEN;
           currentDistanceRef.current = currentDistance;
+          const routePt = getSynapticPoint(currentDistance);
 
-          // Analytical coordinate update
-          const pt = getPerimeterPoint(currentDistance);
-          orbitingLogoRef.current.style.transform = `translate3d(${pt.x}px, ${pt.y}px, 0) translate(-50%, -50%)`;
+          // As progress nears 100% (progress >= 85), smoothly converge straight into the central white node N3 (76, 76)
+          let finalX = routePt.x;
+          let finalY = routePt.y;
 
-          // Synchronize laser tail
-          if (trailRef.current) {
-            const gapLength = TOTAL_PERIMETER_LEN - trailLength;
-            trailRef.current.style.strokeDasharray = `${trailLength} ${gapLength}`;
-            trailRef.current.style.strokeDashoffset = `${trailLength - currentDistance}px`;
+          if (progressVal >= 85) {
+            const convergeRatio = Math.min(1, (progressVal - 85) / 12);
+            // Cubic ease-out
+            const ease = 1 - Math.pow(1 - convergeRatio, 3);
+            finalX = routePt.x + (TENSOR_NODES.N3.x - routePt.x) * ease;
+            finalY = routePt.y + (TENSOR_NODES.N3.y - routePt.y) * ease;
           }
+
+          travelingLogoRef.current.style.transform = `translate3d(${finalX.toFixed(1)}px, ${finalY.toFixed(1)}px, 0) translate(-50%, -50%)`;
         }
       } catch {
         // Safe fallback
       }
-      orbitAnimRef.current = requestAnimationFrame(tick);
+      synapticAnimRef.current = requestAnimationFrame(tick);
     };
 
-    orbitAnimRef.current = requestAnimationFrame(tick);
+    synapticAnimRef.current = requestAnimationFrame(tick);
     return () => {
-      if (orbitAnimRef.current !== null) {
-        cancelAnimationFrame(orbitAnimRef.current);
-        orbitAnimRef.current = null;
+      if (synapticAnimRef.current !== null) {
+        cancelAnimationFrame(synapticAnimRef.current);
+        synapticAnimRef.current = null;
       }
     };
   }, [phase]);
@@ -650,129 +647,83 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
               className="relative w-full h-full rounded-2xl bg-slate-950 border border-slate-800 shadow-2xl overflow-hidden backdrop-blur-md"
             >
               {/* Neural Tensor Network Core (3-Layer Synaptic Architecture) */}
-              <div className="w-full h-full p-2 flex items-center justify-center relative">
+              <div className="w-full h-full flex items-center justify-center relative">
                 {/* Subtle Neural Ambient Glow */}
-                <div className="absolute inset-4 rounded-full bg-cyan-500/10 blur-xl pointer-events-none animate-pulse" />
+                <div className="absolute inset-4 rounded-full bg-lime/10 blur-xl pointer-events-none animate-pulse" />
 
-                <svg className="w-full h-full p-2 relative z-10" viewBox="0 0 100 100">
+                <svg className="w-full h-full relative z-10" viewBox="0 0 152 152">
                   {/* Synaptic Lines (Input -> Hidden) */}
-                  <line x1="24" y1="30" x2="50" y2="25" stroke="#00E5FF" strokeWidth="1" opacity="0.6" strokeDasharray="3 2" className="animate-pulse" />
-                  <line x1="24" y1="30" x2="50" y2="50" stroke="#39FF14" strokeWidth="1.2" opacity="0.8" />
-                  <line x1="24" y1="30" x2="50" y2="75" stroke="#00E5FF" strokeWidth="1" opacity="0.4" />
-                  <line x1="24" y1="70" x2="50" y2="25" stroke="#00E5FF" strokeWidth="1" opacity="0.4" />
-                  <line x1="24" y1="70" x2="50" y2="50" stroke="#39FF14" strokeWidth="1.2" opacity="0.8" />
-                  <line x1="24" y1="70" x2="50" y2="75" stroke="#00E5FF" strokeWidth="1" opacity="0.6" strokeDasharray="3 2" className="animate-pulse" />
+                  <line x1="36" y1="46" x2="76" y2="32" stroke="#10B981" strokeWidth="1.2" opacity="0.5" strokeDasharray="3 2" className="animate-pulse" />
+                  <line x1="36" y1="46" x2="76" y2="76" stroke="#39FF14" strokeWidth="1.4" opacity="0.8" />
+                  <line x1="36" y1="46" x2="76" y2="120" stroke="#10B981" strokeWidth="1" opacity="0.35" />
+                  <line x1="36" y1="106" x2="76" y2="32" stroke="#10B981" strokeWidth="1" opacity="0.35" />
+                  <line x1="36" y1="106" x2="76" y2="76" stroke="#39FF14" strokeWidth="1.4" opacity="0.8" />
+                  <line x1="36" y1="106" x2="76" y2="120" stroke="#10B981" strokeWidth="1.2" opacity="0.5" strokeDasharray="3 2" className="animate-pulse" />
+
+                  {/* Synaptic Lines (Hidden Internal Vertical) */}
+                  <line x1="76" y1="32" x2="76" y2="76" stroke="#39FF14" strokeWidth="1.2" opacity="0.65" />
+                  <line x1="76" y1="76" x2="76" y2="120" stroke="#39FF14" strokeWidth="1.2" opacity="0.65" />
 
                   {/* Synaptic Lines (Hidden -> Output) */}
-                  <line x1="50" y1="25" x2="76" y2="40" stroke="#39FF14" strokeWidth="1.2" opacity="0.7" />
-                  <line x1="50" y1="50" x2="76" y2="40" stroke="#00E5FF" strokeWidth="1.4" opacity="0.9" />
-                  <line x1="50" y1="50" x2="76" y2="60" stroke="#00E5FF" strokeWidth="1.4" opacity="0.9" />
-                  <line x1="50" y1="75" x2="76" y2="60" stroke="#39FF14" strokeWidth="1.2" opacity="0.7" />
+                  <line x1="76" y1="32" x2="116" y2="54" stroke="#39FF14" strokeWidth="1.2" opacity="0.7" />
+                  <line x1="76" y1="76" x2="116" y2="54" stroke="#39FF14" strokeWidth="1.5" opacity="0.9" />
+                  <line x1="76" y1="76" x2="116" y2="98" stroke="#39FF14" strokeWidth="1.5" opacity="0.9" />
+                  <line x1="76" y1="120" x2="116" y2="98" stroke="#39FF14" strokeWidth="1.2" opacity="0.7" />
 
                   {/* Input Layer Nodes */}
-                  <circle cx="24" cy="30" r="4" fill="#00E5FF" className="drop-shadow-[0_0_6px_#00E5FF]" />
-                  <circle cx="24" cy="70" r="4" fill="#00E5FF" className="drop-shadow-[0_0_6px_#00E5FF]" />
+                  <circle cx="36" cy="46" r="4.5" fill="#10B981" stroke="#39FF14" strokeWidth="1" className="drop-shadow-[0_0_6px_#10B981]" />
+                  <circle cx="36" cy="106" r="4.5" fill="#10B981" stroke="#39FF14" strokeWidth="1" className="drop-shadow-[0_0_6px_#10B981]" />
 
                   {/* Hidden Layer Nodes */}
-                  <circle cx="50" cy="25" r="4.5" fill="#39FF14" className="drop-shadow-[0_0_8px_#39FF14] animate-pulse" />
-                  <circle cx="50" cy="50" r="5" fill="#FFFFFF" className="drop-shadow-[0_0_10px_#FFFFFF]" />
-                  <circle cx="50" cy="75" r="4.5" fill="#39FF14" className="drop-shadow-[0_0_8px_#39FF14] animate-pulse" />
+                  <circle cx="76" cy="32" r="4.5" fill="#39FF14" className="drop-shadow-[0_0_8px_#39FF14] animate-pulse" />
+                  {/* Central Incandescent White Node */}
+                  <circle cx="76" cy="76" r="6" fill="#FFFFFF" className="drop-shadow-[0_0_12px_#FFFFFF]" />
+                  <circle cx="76" cy="76" r="10" fill="none" stroke="#39FF14" strokeWidth="1.5" opacity={progress >= 85 ? 1 : 0.6} className="animate-ping" />
+                  <circle cx="76" cy="120" r="4.5" fill="#39FF14" className="drop-shadow-[0_0_8px_#39FF14] animate-pulse" />
 
                   {/* Output Layer Nodes */}
-                  <circle cx="76" cy="40" r="4.5" fill="#00E5FF" className="drop-shadow-[0_0_6px_#00E5FF]" />
-                  <circle cx="76" cy="60" r="4.5" fill="#00E5FF" className="drop-shadow-[0_0_6px_#00E5FF]" />
+                  <circle cx="116" cy="54" r="4.5" fill="#10B981" stroke="#39FF14" strokeWidth="1" className="drop-shadow-[0_0_6px_#10B981]" />
+                  <circle cx="116" cy="98" r="4.5" fill="#10B981" stroke="#39FF14" strokeWidth="1" className="drop-shadow-[0_0_6px_#10B981]" />
                 </svg>
               </div>
 
               {/* Instant Compositor Laser Scanner (Sweeps immediately at t = 0ms) */}
               <div className="absolute inset-0 overflow-hidden pointer-events-none z-20">
                 <div className="w-full animate-cyber-scan">
-                  <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#00E5FF] to-transparent shadow-[0_0_8px_#00E5FF]" />
-                  <div className="w-full h-8 bg-gradient-to-b from-cyan-400/15 to-transparent" />
+                  <div className="w-full h-[2px] bg-gradient-to-r from-transparent via-[#39FF14] to-transparent shadow-[0_0_8px_#39FF14]" />
+                  <div className="w-full h-8 bg-gradient-to-b from-lime/15 to-transparent" />
                 </div>
               </div>
 
               {/* Cyber Corner HUD Tick Accents */}
-              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-cyan-400/70 pointer-events-none" />
-              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-cyan-400/70 pointer-events-none" />
-              <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-cyan-400/70 pointer-events-none" />
-              <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-cyan-400/70 pointer-events-none" />
+              <div className="absolute top-1.5 left-1.5 w-2 h-2 border-t-2 border-l-2 border-lime/80 pointer-events-none" />
+              <div className="absolute top-1.5 right-1.5 w-2 h-2 border-t-2 border-r-2 border-lime/80 pointer-events-none" />
+              <div className="absolute bottom-1.5 left-1.5 w-2 h-2 border-b-2 border-l-2 border-lime/80 pointer-events-none" />
+              <div className="absolute bottom-1.5 right-1.5 w-2 h-2 border-b-2 border-r-2 border-lime/80 pointer-events-none" />
 
               {/* Subtle vignette gradient */}
               <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-slate-950/60 pointer-events-none" />
 
               {/* Live Active Status Pill */}
-              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-cyan-400/50 flex items-center space-x-1.5 text-[8px] font-mono text-cyan-400 select-none shadow-sm backdrop-blur-sm pointer-events-none whitespace-nowrap">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+              <div className="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-slate-950/90 border border-lime/50 flex items-center space-x-1.5 text-[8px] font-mono text-lime select-none shadow-sm backdrop-blur-sm pointer-events-none whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-lime animate-ping" />
                 <span className="font-bold tracking-wider">TENSORS FIRING</span>
               </div>
             </motion.div>
 
-            {/* Static perimeter track & laser trail SVG (Pre-warmed in SSR markup) */}
-            <motion.div
-              animate={{ opacity: isAscending ? 0 : 1 }}
-              transition={{ duration: 0.2 }}
-              className="absolute inset-0 pointer-events-none"
-            >
-              <svg
-                className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-10"
-                viewBox="0 0 152 152"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <linearGradient id="orbitLaserGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#39FF14" stopOpacity="0" />
-                    <stop offset="65%" stopColor="#39FF14" stopOpacity="0.8" />
-                    <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
-                  </linearGradient>
-
-                  <filter id="laserGlow" x="-50%" y="-50%" width="200%" height="200%">
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="blur1" />
-                    <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur2" />
-                    <feMerge>
-                      <feMergeNode in="blur2" />
-                      <feMergeNode in="blur1" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-
-                <path
-                  d={PERIMETER_PATH}
-                  fill="none"
-                  stroke="#1E293B"
-                  strokeWidth="1.5"
-                  strokeOpacity="0.75"
-                />
-
-                <path
-                  ref={trailRef}
-                  d={PERIMETER_PATH}
-                  fill="none"
-                  stroke="url(#orbitLaserGrad)"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeDasharray="95 485.53"
-                  strokeDashoffset="95"
-                  filter="url(#laserGlow)"
-                />
-              </svg>
-            </motion.div>
-
-            {/* Orbiting NickLogo Badge (Active during preload loop) */}
+            {/* Traveling Synaptic NickLogo Badge (Inside the Neural Tensor Core) */}
             <div
-              ref={orbitingLogoRef}
-              className={`absolute top-0 left-0 w-7 h-7 pointer-events-none z-20 flex items-center justify-center will-change-transform ${
+              ref={travelingLogoRef}
+              className={`absolute top-0 left-0 w-6 h-6 pointer-events-none z-30 flex items-center justify-center will-change-transform ${
                 isAscending ? "opacity-0" : "opacity-100"
               }`}
               style={{
-                transform: "translate3d(16px, 0px, 0) translate(-50%, -50%)",
+                transform: "translate3d(36px, 46px, 0) translate(-50%, -50%)",
               }}
             >
-              <div className="absolute -inset-1 bg-lime/50 rounded-full blur-md animate-pulse" />
-              <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_12px_rgba(57,255,20,0.85)]">
-                <NickLogo size={24} />
+              <div className="absolute -inset-1.5 bg-lime/45 rounded-full blur-sm animate-pulse" />
+              <div className="relative p-0.5 rounded-full bg-slate-950 border border-lime shadow-[0_0_12px_rgba(57,255,20,0.9)]">
+                <NickLogo size={18} />
               </div>
             </div>
           </div>
@@ -787,7 +738,7 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
             <div className="space-y-1">
               <h1 className="font-mono text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                 Nick<span className="text-lime">.dev</span>
-                <span className="inline-block w-2.5 h-5 bg-lime ml-1.5 animate-pulse align-middle" />
+                <span className="inline-block w-[2.5px] h-5 sm:h-6 bg-lime ml-1.5 animate-pulse align-middle shadow-[0_0_8px_#39FF14]" />
               </h1>
               <p className="text-xs font-mono text-slate-400">
                 AI • Computer Vision • Intelligent Systems
