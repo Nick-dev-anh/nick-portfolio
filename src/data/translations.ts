@@ -16,6 +16,29 @@ export interface Translations {
     available: string;
     active: string;
   };
+  visionHud: {
+    badge: string;
+    title: string;
+    fps: string;
+    latency: string;
+    activeTargets: string;
+    modeDetection: string;
+    modeSegmentation: string;
+    modeHeatmap: string;
+    modelInfo: string;
+    statusLive: string;
+    targetLock: string;
+    interactiveHint: string;
+    streamActive: string;
+  };
+  telemetryTicker: {
+    latency: string;
+    precision: string;
+    throughput: string;
+    resilience: string;
+    stack: string;
+    badge: string;
+  };
   hero: {
     handle: string;
     badge: string;
@@ -29,30 +52,6 @@ export interface Translations {
     copiedText: string;
     statusTitle: string;
     statusDesc: string;
-    telemetry: {
-      cvTitle: string;
-      cvMetric: string;
-      cvDesc: string;
-      backendTitle: string;
-      backendMetric: string;
-      backendDesc: string;
-      aiTitle: string;
-      aiMetric: string;
-      aiDesc: string;
-      coreBadge: string;
-      coreStatus: string;
-      toggleView: string;
-    };
-  };
-  ticker: {
-    cvLabel: string;
-    cvVal: string;
-    latencyLabel: string;
-    latencyVal: string;
-    qpsLabel: string;
-    qpsVal: string;
-    precisionLabel: string;
-    precisionVal: string;
   };
   projects: {
     badge: string;
@@ -219,6 +218,29 @@ export const translations: Record<Language, Translations> = {
       available: "Available for Work",
       active: "Active",
     },
+    visionHud: {
+      badge: "CV STREAM // LIVE PIPELINE",
+      title: "VisionStream Engine",
+      fps: "60.0 FPS",
+      latency: "11.2ms",
+      activeTargets: "Targets Acquired",
+      modeDetection: "Object Detection",
+      modeSegmentation: "Neural Segmentation",
+      modeHeatmap: "Feature Heatmap",
+      modelInfo: "YOLOv8x-TensorRT • FP16",
+      statusLive: "LIVE INFERENCE",
+      targetLock: "TARGET ACQUIRED",
+      interactiveHint: "Hover to inspect coordinates & trigger target reticle",
+      streamActive: "Sensor Stream 01 • Active",
+    },
+    telemetryTicker: {
+      badge: "LIVE BENCHMARKS",
+      latency: "<15ms Inference Latency SLA (YOLOv8x / TensorRT)",
+      precision: "99.4% ROC-AUC Imbalance Precision",
+      throughput: "50,000+ QPS Distributed Event Ingestion",
+      resilience: "100% Zero-Downtime Pipeline Architecture",
+      stack: "PyTorch • CUDA • TensorRT • .NET 9 • FastStream • Next.js 15",
+    },
     hero: {
       handle: "@Nick-dev-anh",
       badge: "Production AI & Engineering",
@@ -233,30 +255,6 @@ export const translations: Record<Language, Translations> = {
       copiedText: "Email Copied!",
       statusTitle: "Status & Availability",
       statusDesc: "Open to freelance contracts, specialized vision/ML consulting, and full-time engineering roles.",
-      telemetry: {
-        cvTitle: "Computer Vision",
-        cvMetric: "120 FPS Real-Time",
-        cvDesc: "Spatial Object Detection & Multi-Object Tracking",
-        backendTitle: "Backend & Systems",
-        backendMetric: "<15ms Latency SLA",
-        backendDesc: "Resilient Distributed .NET & Python Queues",
-        aiTitle: "Production AI",
-        aiMetric: "99.4% ROC-AUC",
-        aiDesc: "Extreme Class-Imbalanced Decision Engines",
-        coreBadge: "LIVE NEURAL CORE",
-        coreStatus: "SYSTEM NOMINAL // GPU ACCELERATED",
-        toggleView: "Toggle Vision Viewfinder",
-      },
-    },
-    ticker: {
-      cvLabel: "Computer Vision Throughput",
-      cvVal: "120 FPS",
-      latencyLabel: "Inference Latency SLA",
-      latencyVal: "< 15ms",
-      qpsLabel: "Event Stream Throughput",
-      qpsVal: "50k+ QPS",
-      precisionLabel: "FraudGuard Decision Precision",
-      precisionVal: "99.4% ROC-AUC",
     },
     projects: {
       badge: "// PRODUCTION CASE STUDIES",
@@ -463,6 +461,29 @@ export const translations: Record<Language, Translations> = {
       available: "آماده برای همکاری",
       active: "آنلاین و فعال",
     },
+    visionHud: {
+      badge: "جریان بینایی ماشین // پایپ‌لاین زنده",
+      title: "موتور بینایی ویژن‌استریم",
+      fps: "۶۰.۰ فریم بر ثانیه",
+      latency: "۱۱.۲ میلی‌ثانیه",
+      activeTargets: "اهداف رهگیری‌شده",
+      modeDetection: "تشخیص اشیاء",
+      modeSegmentation: "بخش‌بندی معنایی",
+      modeHeatmap: "نقشهٔ حرارتی عصبی",
+      modelInfo: "YOLOv8x-TensorRT • FP16",
+      statusLive: "استنتاج زنده",
+      targetLock: "هدف قفل شد",
+      interactiveHint: "برای بررسی مختصات و رهگیری اهداف ماوس را حرکت دهید",
+      streamActive: "جریان حسگر ۰۱ • فعال",
+    },
+    telemetryTicker: {
+      badge: "شاخص‌های عملکرد",
+      latency: "تأخیر استنتاج کمتر از ۱۵ میلی‌ثانیه (YOLOv8x / TensorRT)",
+      precision: "دقت ۹۹.۴٪ در داده‌های نامتوازن (ROC-AUC)",
+      throughput: "پردازش بیش از ۵۰,۰۰۰ رویداد در ثانیه",
+      resilience: "معماری تاب‌آور و پایدار در پروداکشن",
+      stack: "PyTorch • CUDA • TensorRT • .NET 9 • FastStream • Next.js 15",
+    },
     hero: {
       handle: "@Nick-dev-anh",
       badge: "سیستم‌های کاربردی هوش مصنوعی",
@@ -477,30 +498,6 @@ export const translations: Record<Language, Translations> = {
       copiedText: "ایمیل با موفقیت کپی شد!",
       statusTitle: "وضعیت و دسترسی کاری",
       statusDesc: "آماده برای همکاری در پروژه‌های فریلنسری، مشاوره تخصصی هوش مصنوعی و بینایی ماشین، و فرصت‌های مهندسی تمام‌وقت.",
-      telemetry: {
-        cvTitle: "بینایی ماشین",
-        cvMetric: "۱۲۰ فریم در ثانیه",
-        cvDesc: "شناسایی بلادرنگ اشیا و ره‌گیری چندهدفه مکانی",
-        backendTitle: "معماری بک‌اند و سیستم‌ها",
-        backendMetric: "تاخیر کمتر از ۱۵ میلی‌ثانیه",
-        backendDesc: "صف‌های توزیع‌شده با پایپ‌لاین دات‌نت و پایتون",
-        aiTitle: "سیستم‌های هوش مصنوعی پروداکشن",
-        aiMetric: "۹۹.۴٪ دقت تفکیک ROC-AUC",
-        aiDesc: "موتورهای تصمیم‌گیری و مدیریت عدم توازن شدید داده",
-        coreBadge: "هسته عصبی هوش مصنوعی",
-        coreStatus: "وضعیت سیستم نرمال // شتاب‌دهنده گرافیکی فعال",
-        toggleView: "تغییر حالت نمایش هوش مصنوعی",
-      },
-    },
-    ticker: {
-      cvLabel: "نرخ پردازش بلادرنگ بینایی ماشین",
-      cvVal: "۱۲۰ FPS",
-      latencyLabel: "تاخیر استنتاج هوش مصنوعی",
-      latencyVal: "کمتر از ۱۵ms",
-      qpsLabel: "توان پردازش صف‌های رویداد",
-      qpsVal: "۵۰k+ QPS",
-      precisionLabel: "دقت تفکیک تقلب در FraudGuard",
-      precisionVal: "۹۹.۴٪ ROC-AUC",
     },
     projects: {
       badge: "// پروژه‌های شاخص مهندسی",

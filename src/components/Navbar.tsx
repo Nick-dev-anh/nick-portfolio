@@ -109,6 +109,7 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
           
           {/* Bilingual Language Switcher Button */}
           <button
+            id="nav-lang-toggle"
             type="button"
             onClick={toggleLanguage}
             aria-label={language === "en" ? "Switch language to Persian (FA)" : "تغییر زبان به انگلیسی (ENG)"}

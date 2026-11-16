@@ -6,6 +6,7 @@ import { GitBranch, ArrowUpRight, Play } from "lucide-react";
 import { Project } from "@/types";
 import { useLanguage } from "@/context/LanguageContext";
 import { CardTilt } from "@/components/animation/CardTilt";
+import { ProjectVisualHeader } from "@/components/ProjectVisualHeader";
 
 interface ProjectCardProps {
   project: Project;
@@ -29,6 +30,9 @@ export function ProjectCard({ project, onOpenArch }: ProjectCardProps) {
         <div className="absolute -top-12 -right-12 rtl:-right-auto rtl:-left-12 w-32 h-32 bg-lime/5 rounded-full blur-2xl group-hover:bg-lime/10 transition-colors pointer-events-none" />
 
       <div>
+        {/* Dynamic Interactive Visualizer Header */}
+        <ProjectVisualHeader projectId={project.id} />
+
         {/* Category & Badge */}
         <div className="flex items-center justify-between gap-2 mb-4">
           <span className="font-mono text-xs px-3 py-1 rounded-full bg-slate-950 text-slate-200 border border-slate-800 shadow-sm">

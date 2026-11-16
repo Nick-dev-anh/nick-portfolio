@@ -149,3 +149,24 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 nextjs-portal {
   display: none !important;
 }
+
+/* 6. Hardware-Accelerated Seamless Telemetry Marquee */
+@keyframes marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 35s linear infinite;
+  will-change: transform;
+}
+
+[dir="rtl"] .animate-marquee {
+  animation-direction: reverse;
+}
