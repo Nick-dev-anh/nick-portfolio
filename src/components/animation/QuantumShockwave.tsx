@@ -8,16 +8,17 @@ export interface QuantumShockwaveProps {
 }
 
 export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) {
-  const [coords, setCoords] = useState<{ x: number; y: number }>({ x: 50, y: 32 });
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [animating, setAnimating] = useState(false);
-
-  const ringRef = useRef<SVGCircleElement | null>(null);
-  const outerRingRef = useRef<SVGCircleElement | null>(null);
-  const coreFlashRef = useRef<SVGCircleElement | null>(null);
-  const animFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!active) return;
+
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (!ctx) return;
 
     // 1. Locate live pixel center of #navbar-logo-target
     const targetEl = document.getElementById("navbar-logo-target");
@@ -25,7 +26,9 @@ export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) 
     const originX = rect ? rect.left + rect.width / 2 : 52;
     const originY = rect ? rect.top + rect.height / 2 : 32;
 
-    setCoords({ x: originX, y: originY });
+    const width = (canvas.width = window.innerWidth);
+    const height = (canvas.height = window.innerHeight);
+
     setAnimating(true);
 
     const prefersReducedMotion =
@@ -38,140 +41,176 @@ export function QuantumShockwave({ active, onComplete }: QuantumShockwaveProps) 
       return;
     }
 
-    const duration = 1600; // Cinematic 1.6s wave traversal across entire screen
-    const maxRadius = Math.hypot(window.innerWidth, window.innerHeight) * 1.15;
+    const duration = 2400; // Cinematic 2.4s realistic fluid plasma traversal
+    const maxRadius = Math.hypot(width, height) * 1.15;
     const startTime = performance.now();
+
+    // 14 Seeded plasma spark embers traveling along the leading wave edge
+    const sparks = Array.from({ length: 14 }, (_, i) => ({
+      angle: (i / 14) * Math.PI * 1.6 + 0.1, // Frontal arc (downward & rightward)
+      jitter: (Math.random() - 0.5) * 18,
+      size: 1.5 + Math.random() * 2,
+      speedMod: 0.96 + Math.random() * 0.08,
+    }));
+
+    let animId: number;
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
       const p = Math.min(1, elapsed / duration);
 
-      // Fast-out, expansive exponential wave progression
-      const ease = 1 - Math.pow(1 - p, 2.2);
-      const currentR = maxRadius * ease;
+      ctx.clearRect(0, 0, width, height);
 
-      // Opacity envelope: stays luminous across 75% of flight, gracefully dissipating as it passes screen bounds
-      const alpha = p < 0.75 ? 1 : Math.max(0, 1 - (p - 0.75) / 0.25);
+      // Fast supersonic initial burst, tapering into a majestic sonic drift across screen
+      const ease = 1 - Math.pow(1 - p, 2.6);
+      const baseR = maxRadius * ease;
 
-      // Primary Wavefront Ring
-      if (ringRef.current) {
-        ringRef.current.setAttribute("r", currentR.toFixed(1));
-        ringRef.current.style.opacity = (alpha * 0.95).toFixed(3);
-        const strokeW = Math.max(2.5, 7 * (1 - p * 0.55));
-        ringRef.current.setAttribute("stroke-width", strokeW.toFixed(1));
+      // Opacity envelope: full ionization energy through 70% of viewport, then graceful dissipation
+      const alpha = p < 0.7 ? 1 : Math.max(0, 1 - (p - 0.7) / 0.3);
+
+      if (baseR > 4) {
+        // --- 1. HARMONIC ORGANIC PLASMA WAVEFRONT CALCULATION ---
+        const SAMPLES = 72; // Smooth angular interpolation
+        const pointsOuter: { x: number; y: number }[] = [];
+        const pointsInner: { x: number; y: number }[] = [];
+
+        const waveTime = elapsed * 0.0035;
+
+        for (let i = 0; i <= SAMPLES; i++) {
+          const theta = (i / SAMPLES) * Math.PI * 2;
+
+          // Directional kinetic momentum: downward-right forward bias from meteorite descent
+          const directional = 1 + 0.12 * Math.cos(theta - Math.PI * 0.32);
+
+          // Fluid dynamic surface ripple perturbation (high & low frequency harmonics)
+          const ripple1 = 0.045 * Math.sin(theta * 4 + waveTime);
+          const ripple2 = 0.025 * Math.cos(theta * 7 - waveTime * 1.4);
+          const turbulence = 0.015 * Math.sin(theta * 11 + waveTime * 2);
+
+          const rMod = baseR * directional * (1 + ripple1 + ripple2 + turbulence);
+          const x = originX + rMod * Math.cos(theta);
+          const y = originY + rMod * Math.sin(theta);
+          pointsOuter.push({ x, y });
+
+          // Secondary trailing compression wave (lagging 48px behind)
+          const innerR = Math.max(0, rMod - 48 * (1 - p * 0.35));
+          pointsInner.push({
+            x: originX + innerR * Math.cos(theta),
+            y: originY + innerR * Math.sin(theta),
+          });
+        }
+
+        // --- 2. AMBIENT PLASMA IONIZATION MIST ---
+        ctx.beginPath();
+        for (let i = 0; i < pointsOuter.length; i++) {
+          if (i === 0) ctx.moveTo(pointsOuter[i].x, pointsOuter[i].y);
+          else ctx.lineTo(pointsOuter[i].x, pointsOuter[i].y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(57, 255, 20, ${(alpha * 0.12).toFixed(3)})`;
+        ctx.lineWidth = Math.max(25, 65 * (1 - p * 0.5));
+        ctx.stroke();
+
+        // --- 3. TRAILING EMERALD RAREFACTION WAVE ---
+        ctx.beginPath();
+        for (let i = 0; i < pointsInner.length; i++) {
+          if (i === 0) ctx.moveTo(pointsInner[i].x, pointsInner[i].y);
+          else ctx.lineTo(pointsInner[i].x, pointsInner[i].y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(16, 185, 129, ${(alpha * 0.6).toFixed(3)})`;
+        ctx.lineWidth = Math.max(1.8, 3.8 * (1 - p * 0.5));
+        ctx.stroke();
+
+        // --- 4. UNDULATING ELECTRIC LIME PLASMA MANTLE ---
+        ctx.beginPath();
+        for (let i = 0; i < pointsOuter.length; i++) {
+          if (i === 0) ctx.moveTo(pointsOuter[i].x, pointsOuter[i].y);
+          else ctx.lineTo(pointsOuter[i].x, pointsOuter[i].y);
+        }
+        ctx.closePath();
+        ctx.shadowColor = "#39FF14";
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = `rgba(57, 255, 20, ${(alpha * 0.88).toFixed(3)})`;
+        ctx.lineWidth = Math.max(2.5, 5.5 * (1 - p * 0.45));
+        ctx.stroke();
+
+        // --- 5. RAZOR-SHARP WHITE-HOT IONIZATION CREST ---
+        ctx.beginPath();
+        for (let i = 0; i < pointsOuter.length; i++) {
+          if (i === 0) ctx.moveTo(pointsOuter[i].x, pointsOuter[i].y);
+          else ctx.lineTo(pointsOuter[i].x, pointsOuter[i].y);
+        }
+        ctx.closePath();
+        ctx.shadowColor = "#FFFFFF";
+        ctx.shadowBlur = 6;
+        ctx.strokeStyle = `rgba(255, 255, 255, ${(alpha * 0.95).toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Reset shadow
+        ctx.shadowBlur = 0;
+
+        // --- 6. PLASMA SPARK EMBERS TRAVELING ALONG CREST ---
+        sparks.forEach((s) => {
+          const theta = s.angle;
+          const directional = 1 + 0.12 * Math.cos(theta - Math.PI * 0.32);
+          const ripple = 0.045 * Math.sin(theta * 4 + waveTime);
+          const rSpark = baseR * directional * (1 + ripple) * s.speedMod + s.jitter;
+          const sx = originX + rSpark * Math.cos(theta);
+          const sy = originY + rSpark * Math.sin(theta);
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${(alpha * 0.9).toFixed(2)})`;
+          ctx.shadowColor = "#39FF14";
+          ctx.shadowBlur = 8;
+          ctx.fill();
+        });
+        ctx.shadowBlur = 0;
       }
 
-      // Secondary Emerald Compression Ring (trailing 42px behind)
-      if (outerRingRef.current) {
-        const secR = Math.max(0, currentR - 42 * (1 - p * 0.4));
-        outerRingRef.current.setAttribute("r", secR.toFixed(1));
-        outerRingRef.current.style.opacity = (alpha * 0.7).toFixed(3);
-      }
-
-      // Initial Impact Flash Bloom (concentrated at docking impact point, fades within 280ms)
-      if (coreFlashRef.current) {
-        const flashP = Math.min(1, elapsed / 280);
-        const flashR = 24 + flashP * 110;
+      // --- 7. IMPACT CORE FLASH BLOOM (Fades within 380ms) ---
+      if (elapsed < 380) {
+        const flashP = elapsed / 380;
+        const flashR = 28 + flashP * 140;
         const flashAlpha = Math.max(0, 1 - flashP);
-        coreFlashRef.current.setAttribute("r", flashR.toFixed(1));
-        coreFlashRef.current.style.opacity = flashAlpha.toFixed(2);
+
+        const grad = ctx.createRadialGradient(originX, originY, 0, originX, originY, flashR);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${(flashAlpha * 0.95).toFixed(2)})`);
+        grad.addColorStop(0.35, `rgba(57, 255, 20, ${(flashAlpha * 0.8).toFixed(2)})`);
+        grad.addColorStop(0.75, `rgba(16, 185, 129, ${(flashAlpha * 0.35).toFixed(2)})`);
+        grad.addColorStop(1, "rgba(57, 255, 20, 0)");
+
+        ctx.beginPath();
+        ctx.arc(originX, originY, flashR, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
       }
 
       if (p < 1) {
-        animFrameRef.current = requestAnimationFrame(tick);
+        animId = requestAnimationFrame(tick);
       } else {
+        ctx.clearRect(0, 0, width, height);
         setAnimating(false);
         if (onComplete) onComplete();
       }
     };
 
-    animFrameRef.current = requestAnimationFrame(tick);
+    animId = requestAnimationFrame(tick);
 
     return () => {
-      if (animFrameRef.current !== null) {
-        cancelAnimationFrame(animFrameRef.current);
-      }
+      cancelAnimationFrame(animId);
     };
   }, [active, onComplete]);
 
   if (!animating && !active) return null;
 
   return (
-    <svg
-      className="fixed inset-0 w-full h-full pointer-events-none z-[58] overflow-visible"
-      xmlns="http://www.w3.org/2000/svg"
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 w-full h-full pointer-events-none z-[58]"
       aria-hidden="true"
-    >
-      <defs>
-        {/* Quantum Shockwave Laser Gradient: White-Hot leading edge with electric lime & emerald wake */}
-        <radialGradient id="wavefrontLaserGrad" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-          <stop offset="35%" stopColor="#39FF14" stopOpacity="0.85" />
-          <stop offset="70%" stopColor="#10B981" stopOpacity="0.4" />
-          <stop offset="100%" stopColor="#39FF14" stopOpacity="0" />
-        </radialGradient>
-
-        {/* High-Energy Glow Filters */}
-        <filter id="wavefrontLaserGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b1" />
-          <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="b2" />
-          <feMerge>
-            <feMergeNode in="b2" />
-            <feMergeNode in="b1" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-        <filter id="wavefrontCoreGlow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur in="SourceGraphic" stdDeviation="16" />
-        </filter>
-      </defs>
-
-      {/* 1. Impact Origin Core Flare */}
-      <circle
-        ref={coreFlashRef}
-        cx={coords.x}
-        cy={coords.y}
-        r="24"
-        fill="#39FF14"
-        filter="url(#wavefrontCoreGlow)"
-        opacity="0"
-      />
-
-      {/* 2. Secondary Compression Wave Ring (Emerald) */}
-      <circle
-        ref={outerRingRef}
-        cx={coords.x}
-        cy={coords.y}
-        r="0"
-        fill="none"
-        stroke="#10B981"
-        strokeWidth="2"
-        opacity="0"
-      />
-
-      {/* 3. Primary Quantum Shockwave Ring (Electric Neon Lime + White Core) */}
-      <circle
-        ref={ringRef}
-        cx={coords.x}
-        cy={coords.y}
-        r="0"
-        fill="none"
-        stroke="#39FF14"
-        strokeWidth="5"
-        filter="url(#wavefrontLaserGlow)"
-        opacity="0"
-      />
-
-      {/* 4. Razor Sharp White-Hot Front Crest */}
-      <circle
-        cx={coords.x}
-        cy={coords.y}
-        r={ringRef.current?.getAttribute("r") ?? "0"}
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="1.2"
-        strokeOpacity="0.75"
-      />
-    </svg>
+    />
   );
 }

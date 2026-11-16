@@ -53,9 +53,12 @@
      - The `#navbar-logo-target` slot displays an active **pulsing magnetic docking reticle** (neon radar circle + tactical HUD corner ticks) framing the $36\times36\text{px}$ slot.
      - The Nick monogram converts from the central white node into an incandescent celestial meteorite head that launches from the card center toward the top command Navbar. It features a tapered teardrop plasma flame cone (38px -> 2px), glowing aerodynamic bow shock wave, and trailing stardust ember wake (flaking particles).
      - **Closed-Loop Dynamic Target Homing:** In `Preloader.tsx`, the flight loop continuously queries live coordinates of `#navbar-logo-target` on each animation frame, mathematically guaranteeing 0.00px deviation at docking impact ($p = 1.0$) and eliminating any offset from ongoing Navbar CSS entrance transitions.
-     - **Radial Quantum Shockwave Awakening System:**
+     - **Realistic Organic Plasma Shockwave Awakening System:**
        - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo` and the Preloader unmounts.
-       - A high-energy **Radial Quantum Shockwave** bursts outward from the exact docking origin $(x_{dock}, y_{dock})$, sweeping an expanding neon lime (`#39FF14`) & emerald (`#10B981`) energy ring across the entire viewport ($R: 0 \rightarrow 2000\text{px}$ in $\sim1600\text{ms}$).
+       - A physics-inspired **Realistic Organic Plasma Shockwave** bursts outward from the docking origin $(x_{dock}, y_{dock})$, propagating an organic, directional plasma wavefront across the entire viewport over a cinematic $\sim2400\text{ms}$ duration.
+      - **Fluid Dynamic & Organic Geometry:** Replaces rigid geometric circles with a directional, harmonically modulated plasma wavefront with downward-diagonal kinetic momentum and fluid surface ripples.
+      - **Multi-Layer Plasma Structure:** White-hot razor-sharp ionization crest (`#FFFFFF`), undulating Electric Lime (`#39FF14`) turbulent mantle with localized energy pulses, and trailing Emerald (`#10B981`) rarefaction rings.
+      - **Progressive Radial Awakening:** Elements across the entire page sequentially awaken with an incandescent edge flare as the organic wavefront sweeps over their spatial coordinates.
        - **Progressive Radial Awakening:** Elements across the entire page remain hidden/dormant and sequentially awaken with an incandescent edge flare as the expanding shockwave sweeps over their spatial coordinates:
          1. Command Navbar links & controls ($0\text{ms} \rightarrow 150\text{ms}$).
          2. Hero code framing tags `<html>`, `<body>`, `<h1>` ($180\text{ms} \rightarrow 280\text{ms}$).
