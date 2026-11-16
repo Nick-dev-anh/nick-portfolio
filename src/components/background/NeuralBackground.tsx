@@ -81,8 +81,25 @@ export function NeuralBackground({
       mouseY = null;
     };
 
+    const handleClick = (e: MouseEvent) => {
+      const cx = e.clientX;
+      const cy = e.clientY;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 280) {
+          const force = (1 - dist / 280) * 7.5;
+          p.vx += (dx / (dist + 1)) * force;
+          p.vy += (dy / (dist + 1)) * force;
+        }
+      }
+    };
+
     window.addEventListener("resize", handleResize, { passive: true });
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("click", handleClick, { passive: true });
     document.addEventListener("mouseleave", handleMouseLeave, { passive: true });
 
     let isVisible = true;
@@ -127,6 +144,10 @@ export function NeuralBackground({
           const p = particles[i];
           p.x += p.vx * dt;
           p.y += p.vy * dt;
+
+          // Friction decay to return to resting ambient drift
+          p.vx *= 0.98;
+          p.vy *= 0.98;
 
           if (p.x < -10) p.x = width + 10;
           else if (p.x > width + 10) p.x = -10;
@@ -219,6 +240,7 @@ export function NeuralBackground({
       cancelAnimationFrame(animId);
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("click", handleClick);
       document.removeEventListener("mouseleave", handleMouseLeave);
       document.removeEventListener("visibilitychange", handleVisibility);
     };

@@ -39,6 +39,17 @@ export interface Translations {
     stack: string;
     badge: string;
   };
+  visionLab: {
+    badge: string;
+    heading: string;
+    subheading: string;
+    card1Title: string;
+    card1Desc: string;
+    card2Title: string;
+    card2Desc: string;
+    card3Title: string;
+    card3Desc: string;
+  };
   hero: {
     handle: string;
     badge: string;
@@ -240,6 +251,21 @@ export const translations: Record<Language, Translations> = {
       throughput: "50,000+ QPS Distributed Event Ingestion",
       resilience: "100% Zero-Downtime Pipeline Architecture",
       stack: "PyTorch • CUDA • TensorRT • .NET 9 • FastStream • Next.js 15",
+    },
+    visionLab: {
+      badge: "// COMPUTER VISION & INFERENCE LAB",
+      heading: "Real-Time VisionStream Perception Lab",
+      subheading:
+        "An interactive simulation of a low-latency edge Computer Vision pipeline running YOLOv8x accelerated with TensorRT FP16 execution providers.",
+      card1Title: "Sub-15ms Real-Time Inference SLA",
+      card1Desc:
+        "Engineered for latency-critical autonomous robotics and edge perception, achieving steady 60 FPS pacing with zero dropped frames.",
+      card2Title: "Multi-Spectral Inspection Layers",
+      card2Desc:
+        "Switch seamlessly between raw object detection bounding boxes, polygonal neural instance masks, and Grad-CAM spatial activation heatmaps.",
+      card3Title: "Hardware Telemetry & Dynamic Target Lock",
+      card3Desc:
+        "Live memory buffer monitor, fluctuating GPU inference timing, and interactive mouse-tracking target crosshairs.",
     },
     hero: {
       handle: "@Nick-dev-anh",
@@ -483,6 +509,21 @@ export const translations: Record<Language, Translations> = {
       throughput: "پردازش بیش از ۵۰,۰۰۰ رویداد در ثانیه",
       resilience: "معماری تاب‌آور و پایدار در پروداکشن",
       stack: "PyTorch • CUDA • TensorRT • .NET 9 • FastStream • Next.js 15",
+    },
+    visionLab: {
+      badge: "// آزمایشگاه بینایی ماشین و استنتاج عصبی",
+      heading: "آزمایشگاه بینایی ماشین بلادرنگ ویژن‌استریم",
+      subheading:
+        "شبیه‌سازی تعاملی خط لولهٔ کم‌تأخیر بینایی ماشین در لبهٔ شبکه، مجهز به مدل YOLOv8x با شتاب‌دهنده سخت‌افزاری TensorRT FP16.",
+      card1Title: "تأخیر استنتاج زیر ۱۵ میلی‌ثانیه",
+      card1Desc:
+        "طراحی‌شده برای سیستم‌های رباتیک خودران و بینایی بدون افت فریم با نرخ نوسازی یکنواخت ۶۰ فریم بر ثانیه.",
+      card2Title: "لایه‌های بازرسی چندگانه",
+      card2Desc:
+        "جابه‌جایی روان میان کادرهای تشخیص اشیاء، ماسک‌های بخش‌بندی چندضلعی و نقشه‌های حرارتی گرادیان توجه (Grad-CAM).",
+      card3Title: "تله‌متری بلادرنگ و قفل پویا روی اهداف",
+      card3Desc:
+        "نمایشگر زنده بافر رم گرافیکی، نوسان زمانی استنتاج GPU و هدف‌یاب تعاملی هماهنگ با موقعیت ماوس.",
     },
     hero: {
       handle: "@Nick-dev-anh",

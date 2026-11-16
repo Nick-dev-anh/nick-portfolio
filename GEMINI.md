@@ -56,23 +56,24 @@
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), compact bilingual language toggle (`FA` / `ENG` with fixed-width container guaranteeing 0px CLS), dark/light mode toggle, social links.
    - Supports 3 transition states: `isPreloading`, `isDocking` (with pulsing magnetic reticle at `z-[59]`), and `isDocked` (with kinetic shockwave impact).
-3. **Open Spatial Hero Section (`Hero.tsx`) & VisionStream HUD:**
-   - Borderless, unboxed plain screen layout maximizing visibility of the full-viewport HTML5 interactive neural canvas.
-   - Zero opaque cards blocking pointer events or neural synapses: mouse movement dynamically ignites laser synapses across the entire viewport.
-   - Asymmetric Command Composition:
-     - Left column: Tactical discipline badge (`@Nick-dev-anh`), bold headline (`Hi, I'm Nick.`), engineering domains, narrative bio, and glassmorphic quick-action bar (`[Explore Featured Systems →]`, 1-Click Copy Email with instant toast, GitHub, LinkedIn).
-     - Right column: **Interactive VisionStream HUD Simulator (`VisionStreamHUD.tsx`)**:
-       - Replaces static avatar box and redundant badges with an interactive live Computer Vision & AI inspection terminal.
-       - Tactical Computer Vision stream featuring animated object detection bounding boxes, dynamic confidence tags (`[target: 0.99]`, `[latency: 11.2ms]`, `[tensor_rt: 60 FPS]`), and cursor-tracking target reticle with live coordinates.
-       - Interactive inspection mode toggle bar:
-         - `[Object Detection]` (dynamic bounding boxes & class labels)
-         - `[Neural Segmentation]` (glowing polygonal segmentation masks)
-         - `[Feature Heatmap / CAM]` (thermal activation gradient overlay)
-       - Real-time hardware telemetry HUD: inference latency counter, GPU memory buffer, and live frame pacing.
+3. **Open Spatial Clean Hero Section (`Hero.tsx`):**
+   - Borderless, pristine screen layout maximizing visibility of the full-viewport HTML5 interactive neural canvas.
+   - Zero opaque cards, boxes, or avatars blocking pointer events or neural synapses: mouse movement dynamically ignites laser synapses across the entire viewport, and click interactions generate kinetic particle shockwaves.
+   - Commanding typography composition:
+     - Tactical discipline badge (`@Nick-dev-anh • Production AI & Systems`).
+     - Bold headline (`Hi, I'm Nick.`).
+     - Core engineering domains (`AI Engineer • Computer Vision Engineer • Backend (.NET / Python)`).
+     - Senior narrative bio highlighting low-latency machine learning and resilient systems.
+     - Glassmorphic quick-action bar (`[Explore Featured Systems →]`, 1-Click Copy Email with instant toast, GitHub, LinkedIn).
 4. **High-Throughput Telemetry Ticker (`TelemetryTicker.tsx`):**
-   - Sleek, glowing edge-to-edge engineering telemetry strip between Hero and Projects showcase.
+   - Sleek, glowing edge-to-edge engineering telemetry strip between Hero and VisionStream AI Lab.
    - Live animated micro-metrics: `<15ms Latency SLA`, `99.4% Precision`, `50k+ QPS Ingestion`, `Zero-Downtime Automation`.
-5. **Featured Projects Showcase:**
+5. **Dedicated VisionStream AI Interactive Lab (`VisionStreamLab.tsx`):**
+   - Standalone flagship interactive section situated immediately below the telemetry strip.
+   - Two-column command layout:
+     - Left column: Architecture deep-dive, technical pipeline specifications (YOLOv8x, TensorRT FP16, CUDA runtime), and interactive inspection mode explanations.
+     - Right column: Interactive live **VisionStream HUD Simulator (`VisionStreamHUD.tsx`)** featuring real-time object detection bounding boxes, polygonal neural segmentation masks, Grad-CAM attention heatmaps, and mouse-tracking precision crosshairs.
+6. **Featured Projects Showcase:**
    - Staggered scroll-driven entrance reveals.
    - 3D perspective card tilt on hover.
    - Direct links to dedicated interactive simulator pages (`/demo/[id]`).

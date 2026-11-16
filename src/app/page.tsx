@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import TelemetryTicker from "@/components/TelemetryTicker";
+import { VisionStreamLab } from "@/components/VisionStreamLab";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ArchModal } from "@/components/ArchModal";
 import { SkillsMatrix } from "@/components/SkillsMatrix";
@@ -63,6 +64,9 @@ export default function Home() {
 
           {/* High-Throughput Engineering Telemetry Ticker */}
           <TelemetryTicker />
+
+          {/* Dedicated VisionStream AI & Inference Lab */}
+          <VisionStreamLab />
 
           {/* Featured Projects Section */}
           <section id="projects" className="py-16 md:py-24 border-t border-slate-500/40 dark:border-obsidian-border/70 relative">
