@@ -69,7 +69,7 @@
        ```
        with stylized dual-tone glow on the initial letter `N` (Electric Neon Lime `#39FF14` + Emerald `#10B981`).
      - Crisp single-line engineering subtitle: `Computer Vision / Intelligent Automation / Resilient Backend`.
-     - Single high-contrast hollow neon button: `[Explore Systems →]` with smooth-scroll to Featured Projects (`#projects`).
+     - Single adaptive button: `[Explore Systems →]` (Solid Tactical Obsidian `#05070A` with crisp white typography in Light Mode; hollow neon lime `#39FF14` in Dark Mode) with smooth-scroll to Featured Projects (`#projects`).
    - **Interactive 3D Parametric Spline Wave Canvas (`SplineWaveCanvas.tsx`):**
      - Hypnotic, flowing generative spline ribbon running on HTML5 Canvas at 60fps.
      - **Dual-Theme Adaptive Palette:**

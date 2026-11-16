@@ -91,10 +91,10 @@ export function Hero({ isLoading = false }: HeroProps) {
           <div className="pl-3 rtl:pl-0 rtl:pr-3 pt-3">
             <a
               href="#projects"
-              className="inline-flex items-center space-x-3 rtl:space-x-reverse px-8 py-3.5 border-2 border-[#39FF14] bg-slate-950 dark:bg-transparent text-[#39FF14] hover:bg-[#39FF14] hover:text-black font-mono text-xs sm:text-sm tracking-widest uppercase font-bold transition-all duration-300 shadow-[0_0_20px_rgba(57,255,20,0.2)] hover:shadow-[0_0_35px_rgba(57,255,20,0.65)] hover:scale-105 active:scale-95"
+              className="inline-flex items-center space-x-3 rtl:space-x-reverse px-8 py-3.5 border-2 border-[#05070A] dark:border-[#39FF14] bg-[#05070A] dark:bg-transparent text-white dark:text-[#39FF14] hover:bg-slate-900 hover:text-[#39FF14] dark:hover:bg-[#39FF14] dark:hover:text-black font-mono text-xs sm:text-sm tracking-widest uppercase font-bold transition-all duration-300 shadow-md dark:shadow-[0_0_20px_rgba(57,255,20,0.2)] hover:shadow-xl dark:hover:shadow-[0_0_35px_rgba(57,255,20,0.65)] hover:scale-105 active:scale-95 group"
             >
               <span>{t.hero.editorialBtn}</span>
-              <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+              <ArrowRight className="w-4 h-4 rtl:rotate-180 transition-transform duration-200 group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
             </a>
           </div>
         </motion.div>
