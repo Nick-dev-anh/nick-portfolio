@@ -13,28 +13,28 @@ export interface HeroProps {
 export function Hero({ isLoading = false }: HeroProps) {
   const { t, isRTL } = useLanguage();
 
-  // Option B: Heavy Breaking Sea-Wave Surge & Buoyant Push-Up System
-  // Submerged at +60px, pushed up by sea wave crest to -25px, then floating down to 0px
-  const seaWaveTransition = (delay: number, duration = 0.85): Transition => ({
+  // Option B: Extreme Breaking Sea-Wave Surge & Buoyant Push-Up System
+  // Submerged at +90px, pushed high into the air by sea wave crest to -65px, then floating down to 0px
+  const seaWaveTransition = (delay: number, duration = 1.35): Transition => ({
     duration,
     delay: isLoading ? 0 : delay,
-    times: [0, 0.42, 1],
+    times: [0, 0.40, 1],
     ease: "easeInOut",
   });
 
-  const seaWaveAnimate = (pushY = -25, tiltDeg = -2.5, submergedY = 60) => {
+  const seaWaveAnimate = (pushY = -65, tiltDeg = -4.0, submergedY = 90) => {
     if (isLoading) {
       return {
         opacity: 0,
         y: submergedY,
         rotate: isRTL ? -tiltDeg : tiltDeg,
-        filter: "brightness(2) blur(4px)",
+        filter: "brightness(2.2) blur(4px)",
       };
     }
     return {
       opacity: [0, 1, 1],
       y: [submergedY, pushY, 0],
-      rotate: isRTL ? [-tiltDeg, tiltDeg * 0.4, 0] : [tiltDeg, -tiltDeg * 0.4, 0],
+      rotate: isRTL ? [-tiltDeg, tiltDeg * 0.45, 0] : [tiltDeg, -tiltDeg * 0.45, 0],
       filter: [
         "brightness(2.2) blur(3px)",
         "brightness(1.5) blur(0px)",
@@ -45,16 +45,16 @@ export function Hero({ isLoading = false }: HeroProps) {
 
   return (
     <section className="relative w-full min-h-[calc(100vh-68px)] flex flex-col justify-between overflow-hidden bg-transparent select-none">
-      {/* 3D Parametric Spline Wave Canvas: Awakens as the shockwave strikes the right flank */}
+      {/* 3D Parametric Spline Wave Canvas: Awakens as the ocean swell strikes the right flank */}
       <motion.div
         initial={false}
         animate={{
           opacity: isLoading ? 0 : 1,
-          scale: isLoading ? 0.92 : 1,
+          scale: isLoading ? 0.90 : 1,
         }}
         transition={{
-          duration: 0.9,
-          delay: isLoading ? 0 : 1.55,
+          duration: 1.2,
+          delay: isLoading ? 0 : 2.80,
           ease: [0.16, 1, 0.3, 1],
         }}
         className="absolute inset-0 w-full h-full pointer-events-none z-0"
@@ -65,11 +65,11 @@ export function Hero({ isLoading = false }: HeroProps) {
       {/* Main Awwwards Editorial Content Container */}
       <div className="max-w-7xl mx-auto w-full px-6 sm:px-10 lg:px-16 pt-8 sm:pt-12 lg:pt-14 pb-6 flex-1 flex flex-col justify-center relative z-10">
         <div className="max-w-4xl space-y-3">
-          {/* 1. Editorial Top Code Tags: Awakens & pushed up at t = 280ms */}
+          {/* 1. Editorial Top Code Tags: Pushed up at t = 500ms */}
           <motion.div
             initial={false}
-            animate={seaWaveAnimate(-15, -1.5, 45)}
-            transition={seaWaveTransition(0.28, 0.75)}
+            animate={seaWaveAnimate(-35, -2.0, 65)}
+            transition={seaWaveTransition(0.50, 1.1)}
             className="space-y-0.5"
           >
             <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block">
@@ -82,39 +82,42 @@ export function Hero({ isLoading = false }: HeroProps) {
 
           {/* Headline Container with <h1> framing tags */}
           <div className="pt-1 pl-3 rtl:pl-0 rtl:pr-3">
-            {/* Opening <h1> Tag: Pushed up at t = 380ms */}
+            {/* Opening <h1> Tag: Pushed up at t = 700ms */}
             <motion.span
               initial={false}
-              animate={seaWaveAnimate(-18, -1.8, 50)}
-              transition={seaWaveTransition(0.38, 0.75)}
+              animate={seaWaveAnimate(-35, -2.5, 60)}
+              transition={seaWaveTransition(0.70, 1.15)}
               className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mb-1.5"
             >
               &lt;h1&gt;
             </motion.span>
 
-            {/* Massive Awwwards Stacked Headline: Sea Wave Buoyant Surge */}
-            <h1
-              className={`font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.02] select-none ${
+            {/* Massive Awwwards Stacked Headline: Extreme Sea Wave Buoyant Surge */}
+            <motion.h1
+              initial={false}
+              animate={seaWaveAnimate(-55, -2.5, 80)}
+              transition={seaWaveTransition(1.10, 1.40)}
+              className={`font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.02] select-none origin-bottom-left rtl:origin-bottom-right ${
                 isRTL
                   ? "text-3xl sm:text-5xl lg:text-6xl xl:text-7xl"
                   : "text-4xl sm:text-6xl lg:text-7xl xl:text-8xl"
               }`}
             >
-              {/* Line 1: Greeting - Surges up at t = 650ms */}
+              {/* Line 1: Greeting - Surges up at t = 1100ms */}
               <motion.span
                 initial={false}
-                animate={seaWaveAnimate(-26, -2.5, 60)}
-                transition={seaWaveTransition(0.65, 0.85)}
+                animate={seaWaveAnimate(-15, -1.5, 20)}
+                transition={seaWaveTransition(1.10, 1.25)}
                 className="block origin-bottom-left rtl:origin-bottom-right"
               >
                 {t.hero.editorialGreeting}
               </motion.span>
 
-              {/* Line 2: Name with Stylized Glowing 'N' - Surges up at t = 920ms */}
+              {/* Line 2: Name with Stylized Glowing 'N' - Surges up at t = 1350ms */}
               <motion.span
                 initial={false}
-                animate={seaWaveAnimate(-28, 2.5, 60)}
-                transition={seaWaveTransition(0.92, 0.85)}
+                animate={seaWaveAnimate(-15, 1.5, 20)}
+                transition={seaWaveTransition(1.35, 1.25)}
                 className="block origin-bottom-left rtl:origin-bottom-right"
               >
                 {t.hero.editorialNamePrefix}{" "}
@@ -127,33 +130,33 @@ export function Hero({ isLoading = false }: HeroProps) {
                 ,
               </motion.span>
 
-              {/* Line 3: Role - Surges up at t = 1200ms */}
+              {/* Line 3: Role - Surges up at t = 1600ms */}
               <motion.span
                 initial={false}
-                animate={seaWaveAnimate(-25, -2.0, 60)}
-                transition={seaWaveTransition(1.20, 0.85)}
+                animate={seaWaveAnimate(-15, -1.0, 20)}
+                transition={seaWaveTransition(1.60, 1.25)}
                 className="block text-slate-800 dark:text-slate-200 origin-bottom-left rtl:origin-bottom-right"
               >
                 {t.hero.editorialRole}
               </motion.span>
-            </h1>
+            </motion.h1>
 
-            {/* Closing </h1> Tag: Surges up at t = 1280ms */}
+            {/* Closing </h1> Tag: Surges up at t = 1850ms */}
             <motion.span
               initial={false}
-              animate={seaWaveAnimate(-16, 1.5, 45)}
-              transition={seaWaveTransition(1.28, 0.75)}
+              animate={seaWaveAnimate(-30, 2.0, 50)}
+              transition={seaWaveTransition(1.85, 1.15)}
               className="text-slate-600 dark:text-slate-500 font-mono text-xs sm:text-sm select-none block mt-1.5"
             >
               &lt;/h1&gt;
             </motion.span>
           </div>
 
-          {/* 2. Editorial Subtitle with <p> framing tags: Surges up at t = 1480ms */}
+          {/* 2. Editorial Subtitle with <p> framing tags: Surges up at t = 2150ms */}
           <motion.div
             initial={false}
-            animate={seaWaveAnimate(-20, -1.8, 55)}
-            transition={seaWaveTransition(1.48, 0.80)}
+            animate={seaWaveAnimate(-45, -2.0, 70)}
+            transition={seaWaveTransition(2.15, 1.30)}
             className="pl-3 rtl:pl-0 rtl:pr-3 pt-1 origin-bottom-left rtl:origin-bottom-right"
           >
             <span className="text-slate-600 dark:text-slate-500 font-mono text-xs select-none block opacity-70">
@@ -167,11 +170,11 @@ export function Hero({ isLoading = false }: HeroProps) {
             </span>
           </motion.div>
 
-          {/* 3. Tactical CTA Button: Surges up at t = 1720ms */}
+          {/* 3. Tactical CTA Button: Surges up at t = 2650ms */}
           <motion.div
             initial={false}
-            animate={seaWaveAnimate(-26, 2.2, 60)}
-            transition={seaWaveTransition(1.72, 0.85)}
+            animate={seaWaveAnimate(-50, 2.5, 75)}
+            transition={seaWaveTransition(2.65, 1.35)}
             className="pl-3 rtl:pl-0 rtl:pr-3 pt-3 origin-bottom-left rtl:origin-bottom-right"
           >
             <a
@@ -185,11 +188,11 @@ export function Hero({ isLoading = false }: HeroProps) {
         </div>
       </div>
 
-      {/* 4. Bottom Scroll Down Bar: Surges up at t = 2050ms */}
+      {/* 4. Bottom Scroll Down Bar: Surges up at t = 3900ms */}
       <motion.div
         initial={false}
-        animate={seaWaveAnimate(-12, 0, 30)}
-        transition={seaWaveTransition(2.05, 0.75)}
+        animate={seaWaveAnimate(-25, 0, 50)}
+        transition={seaWaveTransition(3.90, 1.1)}
         className="w-full px-6 sm:px-10 lg:px-16 pb-6 flex items-center justify-between z-10 text-slate-500 text-xs font-mono select-none"
       >
         <a

@@ -64,13 +64,15 @@
      - **Realistic Organic Plasma Shockwave Awakening System:**
        - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo` and the Preloader unmounts.
        - A physics-inspired **Realistic Organic Plasma Shockwave** bursts outward from the docking origin $(x_{dock}, y_{dock})$, propagating an organic, directional plasma wavefront across the entire viewport over a cinematic $\sim2400\text{ms}$ duration.
-       - **Ocean Sea Wave Dynamic Profile (Trochoidal Breaker):**
-         - Mathematical trochoidal ocean wave model with steep leading wave crest, deep trailing trough, and directional momentum from top-left to bottom-right across the viewport.
-         - Multi-tier sea-wave anatomy: deep emerald trough under-swell (`rgba(6, 78, 59, 0.85)` with 32px drop-shadow), thickened neon lime breaker body (8.5px - 14px), incandescent white-hot sea foam crest (3.5px - 4.5px with 12px aura), and 18 dynamic sea-spray particles cast into the air along the crest.
-       - **Heavy Breaking Wave Surge & Buoyant Push-Up System (Option B):**
-         - When the sea wave sweeps over elements, it physically pushes them upward like floating buoys caught on a surging breaker.
-         - Kinetic Buoyant Displacement: Elements start submerged at `y: +60px` (`opacity: 0`), get violently pushed up to `y: -25px` with a subtle rotational tilt (`rotate: -2.5deg`) as the wave crest lifts them, and then settle with fluid spring damping onto the baseline (`y: 0px`, `rotate: 0deg`).
-       - **Progressive Radial Awakening:** Elements across the entire page remain hidden/submerged and sequentially surf up on the rolling crest as the sea wave sweeps over their spatial coordinates:
+        - **Extreme Breaking Sea Wave Tsunami Profile (Option B):**
+          - Monumental 4.5s steady ocean swell traversal ($p^{1.2}$ natural velocity, zero supersonic flash), allowing eyes to track the entire wave rolling from top-left to bottom-right.
+          - Volumetric Ocean Water Body Fill: Canvas renders a semi-transparent water body polygon between the crest and trough (`rgba(6, 78, 59, 0.45)` deep ocean emerald to `rgba(57, 255, 20, 0.22)` luminous water), simulating an actual volume of water moving across the screen.
+          - Massive 140px Wave Crest Amplitude with curling breakers, deep atmospheric drop-shadow (`36px` blur), thick white-hot sea foam crest (4.5px - 6.0px), and 28 dynamic airborne sea-spray droplets.
+        - **Extreme Buoyant Push-Up System:**
+          - Submerged at `y: +90px` (`opacity: 0`, `rotate: -4deg`).
+          - As the 140px ocean breaker sweeps under each element, the crest powerfully lifts and pushes it high into the air at `y: -65px` (`rotate: +2deg`, brightness surge).
+          - Elements gently ride the backside of the swell and settle onto calm water level (`y: 0px`, `rotate: 0deg`) over a fluid 1.4s duration.
+        - **Progressive Radial Awakening:** Elements sequentially surf up on the rolling ocean breaker as the wave passes over them:
          1. Command Navbar links & controls ($0\text{ms} \rightarrow 150\text{ms}$).
          2. Hero code framing tags `<html>`, `<body>`, `<h1>` ($180\text{ms} \rightarrow 280\text{ms}$).
          3. Monumental stacked headline (`Hi, I'm Nick, AI engineer`) with stylized glowing initial `N` ($300\text{ms} \rightarrow 500\text{ms}$).

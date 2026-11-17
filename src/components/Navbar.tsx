@@ -91,10 +91,10 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
             initial={false}
             animate={
               isLoading && !isDocked
-                ? { opacity: 0, y: 12 }
-                : { opacity: [0, 1, 1], y: [12, -6, 0] }
+                ? { opacity: 0, y: 24 }
+                : { opacity: [0, 1, 1], y: [24, -12, 0] }
             }
-            transition={{ duration: 0.55, delay: isDocked ? 0.20 : 0, times: [0, 0.45, 1] }}
+            transition={{ duration: 0.85, delay: isDocked ? 0.35 : 0, times: [0, 0.42, 1] }}
             className="font-mono font-bold text-lg text-white tracking-tight inline-block"
           >
             Nick<span className="text-lime group-hover:animate-pulse">.dev</span>
@@ -110,10 +110,10 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
               initial={false}
               animate={
                 isLoading && !isDocked
-                  ? { opacity: 0, y: 15 }
-                  : { opacity: [0, 1, 1], y: [15, -7, 0] }
+                  ? { opacity: 0, y: 28 }
+                  : { opacity: [0, 1, 1], y: [28, -14, 0] }
               }
-              transition={{ duration: 0.6, delay: isDocked ? 0.30 + i * 0.10 : 0, times: [0, 0.45, 1] }}
+              transition={{ duration: 0.90, delay: isDocked ? 0.45 + i * 0.18 : 0, times: [0, 0.42, 1] }}
               className="hover:text-white dark:hover:text-lime transition-colors duration-200 rounded-md py-1 px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
             >
               {link.label}
@@ -126,10 +126,10 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
           initial={false}
           animate={
             isLoading && !isDocked
-              ? { opacity: 0, y: 15 }
-              : { opacity: [0, 1, 1], y: [15, -6, 0] }
+              ? { opacity: 0, y: 28 }
+              : { opacity: [0, 1, 1], y: [28, -12, 0] }
           }
-          transition={{ duration: 0.65, delay: isDocked ? 0.70 : 0, times: [0, 0.45, 1] }}
+          transition={{ duration: 0.95, delay: isDocked ? 1.15 : 0, times: [0, 0.42, 1] }}
           className="flex items-center space-x-2.5 rtl:space-x-reverse"
         >
           
