@@ -43,8 +43,16 @@
 ## 4. Key Sections & Functional Deliverables
 1. **Opening Animated Preloader & Meteorite Ascension (`Preloader.tsx`):**
    - High-tech initial loading screen featuring an animated **Neural Tensor Network Core** inside a tactical obsidian card with unified electric lime (`#39FF14`) and obsidian (`#05070A`) aesthetics.
-   - **Synaptic Node Traveler System:** Nick's miniature monogram logo (`NickLogo`) travels dynamically through the synaptic lines inside the neural network, hopping between input, hidden, and output nodes with a glowing laser trail.
-   - **Central Convergence ($100\%$ Progress):** As progress approaches 100%, the logo glides directly into the central incandescent white node, charging the core with a flaring particle bloom.
+   - **Synaptic Node Traveler System:** Nick's miniature monogram logo (`NickLogo`) travels dynamically through the synaptic lines inside the neural network, following a deterministic 7-stage neural loop strictly along rendered SVG lines:
+     1. `N0` (Input Top) $\rightarrow$ `N2` (Hidden Top)
+     2. `N2` (Hidden Top) $\rightarrow$ `N5` (Output Top)
+     3. `N5` (Output Top) $\rightarrow$ `N3` (Center first pass)
+     4. `N3` (Center) $\rightarrow$ `N6` (Output Bottom)
+     5. `N6` (Output Bottom) $\rightarrow$ `N4` (Hidden Bottom)
+     6. `N4` (Hidden Bottom) $\rightarrow$ `N1` (Input Bottom)
+     7. `N1` (Input Bottom) $\rightarrow$ **`N3` (Central Incandescent White Core - Final Convergence at 100%)**
+   - **Progress-Synchronized Topological Continuity:** Logo position is bound mathematically to the loading progress ($0\% \rightarrow 100\%$) with segment-by-segment cubic acceleration/deceleration, guaranteeing that the logo strictly follows physical network edges, never cuts across empty space or other nodes, and arrives squarely at `N3` at 100% progress without jumping.
+   - **Central Convergence & Charging ($100\%$ Progress):** As progress reaches 100%, the logo rests at `N3`, charging the core with a flaring particle bloom before ascending.
    - Precision numeric counter (0% -> 100%), laser progress bar, and cycling system telemetry lines.
    - Snappy ~1.8s duration with instant skip on click or `Esc` key press.
    - **Pre-Ascension Navbar Reveal & Meteorite Ascension System:**

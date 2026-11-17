@@ -36,43 +36,38 @@ export const TENSOR_NODES: Record<string, NodePoint> = {
   N6: { x: 116, y: 98 }, // Output Bottom
 };
 
-// Cyclic waypoint sequence along real rendered synaptic lines:
+// Deterministic 7-Stage Neural Loop strictly terminating at N3 (Central Incandescent White Core)
 export const SYNAPTIC_ROUTE: [NodePoint, NodePoint][] = [
-  [TENSOR_NODES.N0, TENSOR_NODES.N2], // 0: Input Top -> Hidden Top
-  [TENSOR_NODES.N2, TENSOR_NODES.N5], // 1: Hidden Top -> Output Top
-  [TENSOR_NODES.N5, TENSOR_NODES.N3], // 2: Output Top -> Hidden Center
-  [TENSOR_NODES.N3, TENSOR_NODES.N6], // 3: Hidden Center -> Output Bottom
-  [TENSOR_NODES.N6, TENSOR_NODES.N4], // 4: Output Bottom -> Hidden Bottom
-  [TENSOR_NODES.N4, TENSOR_NODES.N1], // 5: Hidden Bottom -> Input Bottom
-  [TENSOR_NODES.N1, TENSOR_NODES.N3], // 6: Input Bottom -> Hidden Center
-  [TENSOR_NODES.N3, TENSOR_NODES.N0], // 7: Hidden Center -> Input Top
+  [TENSOR_NODES.N0, TENSOR_NODES.N2], // 0: Input Top -> Hidden Top (0% -> 14.3%)
+  [TENSOR_NODES.N2, TENSOR_NODES.N5], // 1: Hidden Top -> Output Top (14.3% -> 28.6%)
+  [TENSOR_NODES.N5, TENSOR_NODES.N3], // 2: Output Top -> Hidden Center (28.6% -> 42.9%)
+  [TENSOR_NODES.N3, TENSOR_NODES.N6], // 3: Hidden Center -> Output Bottom (42.9% -> 57.1%)
+  [TENSOR_NODES.N6, TENSOR_NODES.N4], // 4: Output Bottom -> Hidden Bottom (57.1% -> 71.4%)
+  [TENSOR_NODES.N4, TENSOR_NODES.N1], // 5: Hidden Bottom -> Input Bottom (71.4% -> 85.7%)
+  [TENSOR_NODES.N1, TENSOR_NODES.N3], // 6: Input Bottom -> Hidden Center (FINAL TERMINAL at 100%)
 ];
 
-const SEGMENT_LENGTHS = SYNAPTIC_ROUTE.map(([from, to]) =>
-  Math.hypot(to.x - from.x, to.y - from.y)
-);
-const TOTAL_SYNAPTIC_LEN = SEGMENT_LENGTHS.reduce((sum, len) => sum + len, 0);
-
-// Precompute cumulative distances
-const CUMULATIVE_DIST: number[] = [0];
-for (let i = 0; i < SEGMENT_LENGTHS.length; i++) {
-  CUMULATIVE_DIST.push(CUMULATIVE_DIST[i] + SEGMENT_LENGTHS[i]);
-}
-
-function getSynapticPoint(dist: number): NodePoint {
-  const d = ((dist % TOTAL_SYNAPTIC_LEN) + TOTAL_SYNAPTIC_LEN) % TOTAL_SYNAPTIC_LEN;
-  for (let i = 0; i < SYNAPTIC_ROUTE.length; i++) {
-    if (d <= CUMULATIVE_DIST[i + 1]) {
-      const segFraction = (d - CUMULATIVE_DIST[i]) / (SEGMENT_LENGTHS[i] || 1);
-      const from = SYNAPTIC_ROUTE[i][0];
-      const to = SYNAPTIC_ROUTE[i][1];
-      return {
-        x: from.x + (to.x - from.x) * segFraction,
-        y: from.y + (to.y - from.y) * segFraction,
-      };
-    }
+export function getSynchronizedSynapticPoint(progressVal: number): NodePoint {
+  const p = Math.max(0, Math.min(100, progressVal)) / 100;
+  if (p >= 1) {
+    return TENSOR_NODES.N3;
   }
-  return TENSOR_NODES.N3;
+
+  const numSegments = SYNAPTIC_ROUTE.length;
+  const scaledP = p * numSegments;
+  const segIndex = Math.min(numSegments - 1, Math.floor(scaledP));
+  const rawFraction = scaledP - segIndex;
+
+  // Organic sinusoidal easing per segment: smooth deceleration through nodes, energetic surge across lines
+  const easedFraction = 0.5 - 0.5 * Math.cos(rawFraction * Math.PI);
+
+  const from = SYNAPTIC_ROUTE[segIndex][0];
+  const to = SYNAPTIC_ROUTE[segIndex][1];
+
+  return {
+    x: from.x + (to.x - from.x) * easedFraction,
+    y: from.y + (to.y - from.y) * easedFraction,
+  };
 }
 
 // Seeded static parameters for 14 stardust debris wake particles
@@ -104,7 +99,7 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
   // Status refs for synchronous, race-condition-free event and animation handling
   const phaseRef = useRef<PreloaderPhase>("bg_initial");
   const progressRef = useRef<number>(0);
-  const currentDistanceRef = useRef<number>(0);
+  const smoothProgressRef = useRef<number>(0);
   const synapticAnimRef = useRef<number | null>(null);
   const flightAnimRef = useRef<number | null>(null);
   const bootTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -461,11 +456,11 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
       setProgress((prev) => {
         if (prev >= 100) {
           if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
-          setTimeout(triggerLogoAscension, 160);
+          setTimeout(triggerLogoAscension, 220);
           return 100;
         }
 
-        const increment = prev < 25 ? 4 : prev < 65 ? 3 : prev < 88 ? 2 : 3;
+        const increment = prev < 25 ? 3 : prev < 65 ? 2 : prev < 85 ? 2 : 3;
         const next = Math.min(100, prev + increment);
 
         if (next < 25) setLogIndex(0);
@@ -476,7 +471,7 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
         progressRef.current = next;
         return next;
       });
-    }, 28);
+    }, 32);
 
     return () => {
       if (progressIntervalRef.current) {
@@ -490,40 +485,28 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
     progressRef.current = progress;
   }, [progress]);
 
-  // Synaptic Network Traveler Loop (2.2s per circuit) - only runs during active_boot
+  // Synaptic Network Traveler Loop - strictly progress-synchronized along real edges & terminates at N3
   useEffect(() => {
     if (phase !== "active_boot") return;
 
-    const loopDuration = 2200; // 2.2s per circuit
-    const startTime = performance.now();
+    smoothProgressRef.current = 0;
 
-    const tick = (now: number) => {
+    const tick = () => {
       if (phaseRef.current !== "active_boot") return;
 
       try {
         if (travelingLogoRef.current) {
-          const elapsed = now - startTime;
-          const progressVal = progressRef.current;
+          const target = progressRef.current;
+          // Smooth 60fps exponential tracking of progress:
+          smoothProgressRef.current += (target - smoothProgressRef.current) * 0.16;
 
-          // Regular synaptic route position along network lines
-          const progressRatio = (elapsed % loopDuration) / loopDuration;
-          const currentDistance = progressRatio * TOTAL_SYNAPTIC_LEN;
-          currentDistanceRef.current = currentDistance;
-          const routePt = getSynapticPoint(currentDistance);
-
-          // As progress nears 100% (progress >= 85), smoothly converge straight into the central white node N3 (76, 76)
-          let finalX = routePt.x;
-          let finalY = routePt.y;
-
-          if (progressVal >= 85) {
-            const convergeRatio = Math.min(1, (progressVal - 85) / 12);
-            // Cubic ease-out
-            const ease = 1 - Math.pow(1 - convergeRatio, 3);
-            finalX = routePt.x + (TENSOR_NODES.N3.x - routePt.x) * ease;
-            finalY = routePt.y + (TENSOR_NODES.N3.y - routePt.y) * ease;
+          // When target reaches 100 and traveler is within 0.15%, snap exactly to 100% (Node N3)
+          if (target >= 100 && 100 - smoothProgressRef.current < 0.15) {
+            smoothProgressRef.current = 100;
           }
 
-          travelingLogoRef.current.style.transform = `translate3d(${finalX.toFixed(1)}px, ${finalY.toFixed(1)}px, 0) translate(-50%, -50%)`;
+          const pt = getSynchronizedSynapticPoint(smoothProgressRef.current);
+          travelingLogoRef.current.style.transform = `translate3d(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px, 0) translate(-50%, -50%)`;
         }
       } catch {
         // Safe fallback
