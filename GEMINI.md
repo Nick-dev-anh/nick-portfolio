@@ -64,13 +64,13 @@
      - **Realistic Organic Plasma Shockwave Awakening System:**
        - Upon arrival at `#navbar-logo-target` ($t = 1150\text{ms}$), the flying logo seamlessly hands off to the stationary Navbar `NickLogo` and the Preloader unmounts.
        - A physics-inspired **Realistic Organic Plasma Shockwave** bursts outward from the docking origin $(x_{dock}, y_{dock})$, propagating an organic, directional plasma wavefront across the entire viewport over a cinematic $\sim2400\text{ms}$ duration.
-      - **Fluid Dynamic & Organic Geometry:** Replaces rigid geometric circles with a directional, harmonically modulated plasma wavefront with downward-diagonal kinetic momentum and fluid surface ripples.
-      - **Multi-Stage Volumetric Shadow & Thickened Tactical Beam (Option A):**
-        - Deep atmospheric penumbra drop-shadow (`shadowColor: rgba(6, 78, 59, 0.85)`, `shadowBlur: 30px`) under the wave providing 3D depth and high contrast.
-        - Electric Lime mantle thickened to 8.0px - 13.5px with a dense neon energy glow (`shadowColor: #39FF14`, `shadowBlur: 28px`).
-        - Incandescent white core crest thickened to 3.2px - 3.8px with crisp white core aura (`shadowColor: #FFFFFF`, `shadowBlur: 10px`).
-        - Trailing emerald rarefaction line thickened to 4.0px - 6.5px with dedicated emerald glow (`shadowColor: #10B981`, `shadowBlur: 12px`).
-       - **Progressive Radial Awakening:** Elements across the entire page remain hidden/dormant and sequentially awaken with an incandescent edge flare as the expanding shockwave sweeps over their spatial coordinates:
+       - **Ocean Sea Wave Dynamic Profile (Trochoidal Breaker):**
+         - Mathematical trochoidal ocean wave model with steep leading wave crest, deep trailing trough, and directional momentum from top-left to bottom-right across the viewport.
+         - Multi-tier sea-wave anatomy: deep emerald trough under-swell (`rgba(6, 78, 59, 0.85)` with 32px drop-shadow), thickened neon lime breaker body (8.5px - 14px), incandescent white-hot sea foam crest (3.5px - 4.5px with 12px aura), and 18 dynamic sea-spray particles cast into the air along the crest.
+       - **Heavy Breaking Wave Surge & Buoyant Push-Up System (Option B):**
+         - When the sea wave sweeps over elements, it physically pushes them upward like floating buoys caught on a surging breaker.
+         - Kinetic Buoyant Displacement: Elements start submerged at `y: +60px` (`opacity: 0`), get violently pushed up to `y: -25px` with a subtle rotational tilt (`rotate: -2.5deg`) as the wave crest lifts them, and then settle with fluid spring damping onto the baseline (`y: 0px`, `rotate: 0deg`).
+       - **Progressive Radial Awakening:** Elements across the entire page remain hidden/submerged and sequentially surf up on the rolling crest as the sea wave sweeps over their spatial coordinates:
          1. Command Navbar links & controls ($0\text{ms} \rightarrow 150\text{ms}$).
          2. Hero code framing tags `<html>`, `<body>`, `<h1>` ($180\text{ms} \rightarrow 280\text{ms}$).
          3. Monumental stacked headline (`Hi, I'm Nick, AI engineer`) with stylized glowing initial `N` ($300\text{ms} \rightarrow 500\text{ms}$).
