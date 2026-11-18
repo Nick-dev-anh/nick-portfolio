@@ -1,0 +1,3 @@
+# graphify internal cache & temporary metadata
+cache/
+.graphify_*
