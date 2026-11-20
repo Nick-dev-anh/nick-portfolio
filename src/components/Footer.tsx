@@ -1,12 +1,16 @@
 "use client";
 
 import React from "react";
-import { ArrowUp, Github, Linkedin, Mail } from "lucide-react";
+import { ArrowUp, Github, Linkedin, Mail, RotateCcw } from "lucide-react";
 import { profileData } from "@/data/profile";
 import { NickLogo } from "@/components/NickLogo";
 import { useLanguage } from "@/context/LanguageContext";
 
-export function Footer() {
+export interface FooterProps {
+  onReplayIntro?: () => void;
+}
+
+export function Footer({ onReplayIntro }: FooterProps) {
   const { language } = useLanguage();
 
   const scrollToTop = () => {
@@ -62,15 +66,30 @@ export function Footer() {
           </a>
         </div>
 
-        {/* Back to top */}
+        {/* Back to top & Replay */}
         <div className="flex items-center space-x-3 rtl:space-x-reverse">
+          {onReplayIntro && (
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              aria-label={language === "fa" ? "اجرای مجدد توالی معرفی سیستم" : "Replay System Boot Sequence"}
+              title={language === "fa" ? "اجرای مجدد توالی معرفی سیستم" : "Replay System Boot Sequence"}
+              className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-slate-700 text-xs text-slate-400 hover:text-lime font-mono transition-all shadow-sm cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-lime shrink-0" />
+              <span className="hidden sm:inline">
+                {language === "fa" ? "اجرای مجدد بوت" : "Replay Boot"}
+              </span>
+            </button>
+          )}
+
           <span className="text-xs text-slate-400 font-mono">
             © 2026 Nick. {language === "fa" ? "تمامی حقوق محفوظ است." : "All rights reserved."}
           </span>
           <button
             onClick={scrollToTop}
             aria-label="Back to top"
-            className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-lime transition-all shadow-sm"
+            className="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 hover:text-lime transition-all shadow-sm cursor-pointer"
           >
             <ArrowUp className="w-4 h-4" />
           </button>

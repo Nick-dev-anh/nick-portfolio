@@ -8,21 +8,35 @@ import { SplineWaveCanvas } from "@/components/background/SplineWaveCanvas";
 
 export interface HeroProps {
   isLoading?: boolean;
+  skipWave?: boolean;
 }
 
-export function Hero({ isLoading = false }: HeroProps) {
+export function Hero({ isLoading = false, skipWave = false }: HeroProps) {
   const { t, isRTL } = useLanguage();
 
   // Option B: Extreme Breaking Sea-Wave Surge & Buoyant Push-Up System
   // Submerged at +90px, pushed high into the air by sea wave crest to -65px, then floating down to 0px
-  const seaWaveTransition = (delay: number, duration = 1.35): Transition => ({
-    duration,
-    delay: isLoading ? 0 : delay,
-    times: [0, 0.40, 1],
-    ease: "easeInOut",
-  });
+  const seaWaveTransition = (delay: number, duration = 1.35): Transition => {
+    if (skipWave) {
+      return { duration: 0 };
+    }
+    return {
+      duration,
+      delay: isLoading ? 0 : delay,
+      times: [0, 0.40, 1],
+      ease: "easeInOut",
+    };
+  };
 
   const seaWaveAnimate = (pushY = -65, tiltDeg = -4.0, submergedY = 90) => {
+    if (skipWave) {
+      return {
+        opacity: 1,
+        y: 0,
+        rotate: 0,
+        filter: "brightness(1) blur(0px)",
+      };
+    }
     if (isLoading) {
       return {
         opacity: 0,

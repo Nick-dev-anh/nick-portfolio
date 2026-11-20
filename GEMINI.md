@@ -42,6 +42,15 @@
 ---
 
 ## 4. Key Sections & Functional Deliverables
+4. **Session-Based Intro Persistence (`sessionStorage`):**
+   - The opening sequence (Neural Preloader $\rightarrow$ Meteorite Ascension $\rightarrow$ 4.5s Tsunami Shockwave) executes exclusively on the **first visit of the browsing session**.
+   - Storage Key: `sessionStorage.getItem("nick_portfolio_intro_seen")`.
+   - On subsequent visits, internal navigation (e.g. returning from `/demo/[id]`), or page refreshes:
+     - `showPreloader` is `false` immediately.
+     - `isDocked` is `true` immediately.
+     - `QuantumShockwave` remains dormant (`active={false}`).
+     - Zero FOUC or flicker: Navbar, Hero, and interactive Canvas start in their fully settled resting positions.
+   - **Replay Capability:** A subtle `[↺ Replay System Boot]` trigger in the footer allows visitors/recruiters to re-experience the full cinematic boot on demand without clearing browser session manually.
 1. **Opening Animated Preloader & Meteorite Ascension (`Preloader.tsx`):**
    - High-tech initial loading screen featuring an animated **Neural Tensor Network Core** inside a tactical obsidian card with unified electric lime (`#39FF14`) and obsidian (`#05070A`) aesthetics.
    - **Synaptic Node Traveler System:** Nick's miniature monogram logo (`NickLogo`) travels dynamically through the synaptic lines inside the neural network, following a deterministic 7-stage neural loop strictly along rendered SVG lines:

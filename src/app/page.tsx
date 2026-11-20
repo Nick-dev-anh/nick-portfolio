@@ -18,11 +18,39 @@ import { Preloader } from "@/components/Preloader";
 import { NeuralBackground } from "@/components/background/NeuralBackground";
 import { QuantumShockwave } from "@/components/animation/QuantumShockwave";
 
+const INTRO_SEEN_KEY = "nick_portfolio_intro_seen";
+
 export default function Home() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [showPreloader, setShowPreloader] = useState<boolean>(true);
+
+  // Lazy initializers read sessionStorage synchronously on first render (client only),
+  // eliminating any 1-frame flash on returning visits.
+  const [showPreloader, setShowPreloader] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false; // SSR: never render preloader
+    try {
+      return sessionStorage.getItem(INTRO_SEEN_KEY) !== "true";
+    } catch {
+      return true;
+    }
+  });
   const [isAscending, setIsAscending] = useState<boolean>(false);
-  const [isDocked, setIsDocked] = useState<boolean>(false);
+  const [isDocked, setIsDocked] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return sessionStorage.getItem(INTRO_SEEN_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [triggerWave, setTriggerWave] = useState<boolean>(false);
+  const [skipWave, setSkipWave] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return sessionStorage.getItem(INTRO_SEEN_KEY) === "true";
+    } catch {
+      return false;
+    }
+  });
   const { t } = useLanguage();
 
   const handleAscendStart = React.useCallback(() => {
@@ -33,6 +61,26 @@ export default function Home() {
     setIsDocked(true);
     setIsAscending(false);
     setShowPreloader(false);
+    setTriggerWave(true);
+    try {
+      sessionStorage.setItem(INTRO_SEEN_KEY, "true");
+    } catch {}
+  }, []);
+
+  const handleWaveComplete = React.useCallback(() => {
+    setTriggerWave(false);
+  }, []);
+
+  const handleReplayIntro = React.useCallback(() => {
+    try {
+      sessionStorage.removeItem(INTRO_SEEN_KEY);
+    } catch {}
+    window.scrollTo({ top: 0, behavior: "instant" });
+    setSkipWave(false);
+    setIsDocked(false);
+    setIsAscending(false);
+    setTriggerWave(false);
+    setShowPreloader(true);
   }, []);
 
   return (
@@ -47,7 +95,7 @@ export default function Home() {
 
       <div className="min-h-screen flex flex-col bg-[#a8b5c4] dark:bg-obsidian text-slate-950 dark:text-slate-light relative selection:bg-lime selection:text-black transition-colors duration-300">
         {/* Radial Quantum Shockwave Awakening: Sweeps entire viewport on meteorite dock */}
-        <QuantumShockwave active={isDocked} />
+        <QuantumShockwave active={triggerWave} onComplete={handleWaveComplete} />
 
         {/* Interactive Neural Tensor Graph Background (Mounts smoothly once preloader finishes to avoid duplicate RAF loops) */}
         {!showPreloader && <NeuralBackground />}
@@ -57,11 +105,12 @@ export default function Home() {
           isLoading={!isDocked}
           isDocking={isAscending && !isDocked}
           isDocked={isDocked}
+          skipWave={skipWave}
         />
 
         <main className="flex-1">
           {/* Bento Hero Section with synchronized avatar dock & cascade */}
-          <Hero isLoading={!isDocked} />
+          <Hero isLoading={!isDocked} skipWave={skipWave} />
 
           {/* Skills & Technical Matrix */}
           <SkillsMatrix />
@@ -103,8 +152,8 @@ export default function Home() {
           <ContactForm />
         </main>
 
-        {/* Footer */}
-        <Footer />
+        {/* Footer with Replay Intro Capability */}
+        <Footer onReplayIntro={handleReplayIntro} />
 
         {/* Interactive Architecture Modal */}
         <ArchModal
