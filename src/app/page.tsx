@@ -7,7 +7,6 @@ import { Hero } from "@/components/Hero";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ArchModal } from "@/components/ArchModal";
 import { SkillsMatrix } from "@/components/SkillsMatrix";
-import { AboutSection } from "@/components/AboutSection";
 import { ContactForm } from "@/components/ContactForm";
 import { Footer } from "@/components/Footer";
 import { projectsData } from "@/data/projects";
@@ -64,6 +63,9 @@ export default function Home() {
           {/* Bento Hero Section with synchronized avatar dock & cascade */}
           <Hero isLoading={!isDocked} />
 
+          {/* Skills & Technical Matrix */}
+          <SkillsMatrix />
+
           {/* Featured Projects Section */}
           <section id="projects" className="py-16 md:py-24 border-t border-slate-500/40 dark:border-obsidian-border/70 relative">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -96,12 +98,6 @@ export default function Home() {
 
             </div>
           </section>
-
-          {/* Skills & Technical Matrix */}
-          <SkillsMatrix />
-
-          {/* Engineering Philosophy & About */}
-          <AboutSection />
 
           {/* Contact & Socials */}
           <ContactForm />

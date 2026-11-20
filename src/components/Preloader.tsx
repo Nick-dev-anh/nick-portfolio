@@ -724,7 +724,7 @@ export function Preloader({ onComplete, onAscend }: PreloaderProps) {
                 <span className="inline-block w-[2.5px] h-5 sm:h-6 bg-lime ml-1.5 animate-pulse align-middle shadow-[0_0_8px_#39FF14]" />
               </h1>
               <p className="text-xs font-mono text-slate-400">
-                AI • Computer Vision • Intelligent Systems
+                Applied AI • Python Automation • LLM Workflows
               </p>
             </div>
 

@@ -1,10 +1,11 @@
-# Project Rules & Specification: Nick's Engineering Portfolio
+# Project Rules & Specification: Nick's Portfolio
 
 ## 1. Project Overview & Persona
 - **Name / Brand:** Nick (`@Nick-dev-anh`)
-- **Headline / Title:** AI Engineer • Computer Vision Engineer • Backend Engineer (.NET / Python) • Intelligent Automation Specialist
-- **Core Focus:** Building production-grade AI systems, real-time computer vision pipelines, high-throughput automation engines, and resilient backend architectures.
-- **Tone:** Technical, confident, pragmatic, and transparent (no fluff, clear explanations of how systems work under the hood).
+- **Headline / Title:** Applied AI & Python Software Developer
+- **Sub-Headline:** Python Automation, LLM Workflows & Backend Data Pipelines
+- **Core Focus:** Building applied AI systems, autonomous LLM workflows, automated Python background pipelines, and resilient backend architectures.
+- **Tone:** AI-Enthusiastic, curious, innovative, pragmatic, and builder-oriented (passionate about emerging generative models, agentic systems, and high-velocity automation).
 - **Profiles:**
   - GitHub: [github.com/Nick-dev-anh](https://github.com/Nick-dev-anh)
   - LinkedIn: [linkedin.com/in/nick-dev-anh](https://www.linkedin.com/in/nick-dev-anh)
@@ -81,6 +82,7 @@
        - Instant fallback on skip or `prefers-reduced-motion: reduce`.
 2. **Command Header (Navbar):**
    - Brand monogram (`Nick.dev`), compact bilingual language toggle (`FA` / `ENG` with fixed-width container guaranteeing 0px CLS), dark/light mode toggle, social links.
+   - Navigation links ordered chronologically: `Skills` (`#skills`), `Projects` (`#projects`), `Contact` (`#contact`).
    - Supports 3 transition states: `isPreloading`, `isDocking` (with pulsing magnetic reticle at `z-[59]`), and `isDocked` (with kinetic shockwave impact).
 3. **Awwwards Editorial Hero & Interactive 3D Spline Wave (`Hero.tsx` & `SplineWaveCanvas.tsx`):**
    - Directly inspired by Reference 1 (Jack/Awwwards style): minimal, commanding typography with maximum negative space and zero card clutter.
@@ -90,43 +92,35 @@
        ```
        Hi,
        I'm Nick,
-       AI engineer
+       Applied AI & Python Developer
        ```
        with stylized dual-tone glow on the initial letter `N` (Electric Neon Lime `#39FF14` + Emerald `#10B981`).
-     - Crisp single-line engineering subtitle: `Computer Vision / Intelligent Automation / Resilient Backend`.
-     - Single adaptive button: `[Explore Systems →]` (Solid Tactical Obsidian `#05070A` with crisp white typography in Light Mode; hollow neon lime `#39FF14` in Dark Mode) with smooth-scroll to Featured Projects (`#projects`).
+     - Crisp single-line sub-headline: `Python Automation, LLM Workflows & Backend Data Pipelines`.
+     - Single adaptive button: `[Explore Skills & Systems →]` with smooth-scroll to Skills Matrix (`#skills`).
    - **Interactive 3D Parametric Spline Wave Canvas (`SplineWaveCanvas.tsx`):**
      - Hypnotic, flowing generative spline ribbon running on HTML5 Canvas at 60fps.
-     - **Dual-Theme Adaptive Palette:**
-       - **Dark Mode:** Luminous Electric Neon Lime (`#39FF14`) transitioning into vibrant Emerald (`#10B981`) with glowing white-hot core filaments (zero clashing cyan).
-       - **Light Mode:** High-contrast Tactical Obsidian Charcoal (`#05070A` / `#0F172A`) transitioning into deep architectural emerald (`#064E3B` / `#047857`) and dark steel filaments, providing crisp, ink-like contrast against the `#A8B5C4` metallic silver slate background.
-     - Interactive physics: Mouse position and movement velocity organically twist, warp, and pull the spline wave.
-     - Auto-pauses on visibility change and honors `prefers-reduced-motion`.
-4. **Featured Projects Showcase:**
+     - Dual-theme adaptive palette: Electric Neon Lime & Emerald in Dark Mode, Obsidian Charcoal & deep emerald in Light Mode.
+4. **Technical Arsenal & Skills Matrix (`SkillsMatrix.tsx` at `#skills`):**
+   - Positioned prominently above projects to emphasize core technical foundation in Python, LLM APIs, automation, and backend pipelines.
+   - Grouped into core domains with 3D tilt perspective category cards and highlight badges.
+5. **Applied Projects Showcase (`#projects`):**
    - Staggered scroll-driven entrance reveals.
    - 3D perspective card tilt on hover.
    - Direct links to dedicated interactive simulator pages (`/demo/[id]`).
-5. **Interactive 3D & Dynamic Visualizers Showcase:**
-   - **FraudGuard AI Dynamic ROC Curve (`RocCurveVisualizer.tsx`):**
-     - Interactive decision threshold ($\tau$) slider connected to real-time animated ROC curve marker.
-   - **Customer Persona 3D Clustering Point Cloud (`ClusterVisualizer3D.tsx`):**
-     - Interactive 3D Canvas showing customer points in 3D PCA space ($PC_1, PC_2, PC_3$) with 360° orbit rotation.
-   - **Semantic Recommender Vector Compass (`SemanticRadarVisualizer.tsx`):**
-     - Multi-dimensional cosine similarity radar mapping query vectors against TED talk embeddings with live waveform feedback.
-6. **Interactive Architecture Modals (`ArchModal.tsx`):**
+6. **Interactive 3D & Dynamic Visualizers Showcase:**
+   - **FraudGuard AI Dynamic ROC Curve (`RocCurveVisualizer.tsx`):** Interactive decision threshold ($\tau$) slider.
+   - **Customer Persona 3D Clustering Point Cloud (`ClusterVisualizer3D.tsx`):** Interactive 3D Canvas showing customer points in 3D PCA space.
+   - **Semantic Recommender Vector Compass (`SemanticRadarVisualizer.tsx`):** Multi-dimensional cosine similarity radar mapping query vectors against embeddings.
+7. **Interactive Architecture Modals (`ArchModal.tsx`):**
    - Deep-dive into data pipelines, algorithmic trade-offs, and GitHub source links.
-7. **Technical Arsenal & Skills Matrix:**
-   - Grouped into 4 core engineering domains with 3D tilt category cards and highlight badges.
-8. **About Me / CS Philosophy:**
-   - Clean, senior engineer first-person narrative with scroll-triggered principle reveals.
-9. **Contact & Direct Channels (`ContactForm.tsx`):**
+8. **Contact & Direct Channels (`ContactForm.tsx`):**
    - 1-Click email copy with instant floating toast feedback.
    - **Tactical Email Dispatcher Popover:** Interactive `[↗]` trigger button opening an OLED obsidian popover with direct webmail links (Gmail Web compose, Outlook Web compose, and default OS `mailto:`), guaranteeing 100% reliable dispatch regardless of whether a desktop mail client is configured in the OS.
    - GitHub & LinkedIn direct integration cards with 3D tilt perspective.
    - Grounded live status indicator (Worldwide Remote, < 24h response guarantee).
-10. **Obsidian Footer:**
+9. **Obsidian Footer:**
    - Grounded terminal design with copyright and back-to-top button.
-11. **Interactive Neural Tensor Graph Background (`NeuralBackground.tsx`):**
+10. **Interactive Neural Tensor Graph Background (`NeuralBackground.tsx`):**
    - High-performance HTML5 Canvas background rendering an interactive constellation of AI tensor nodes and synaptic connections.
    - Omnipresent across both Opening Preloader, Main Site, and all dedicated Interactive Demo simulator pages (`/demo/[id]`): Shares unified interactive styling, cursor proximity tracking, and click shockwaves across the entire application.
    - Cursor proximity tracking: Moving the mouse dynamically draws laser-thin neon lime neural synapses between nearby nodes.

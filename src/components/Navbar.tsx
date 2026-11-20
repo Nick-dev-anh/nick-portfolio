@@ -32,9 +32,8 @@ export function Navbar({ isLoading = false, isDocking = false, isDocked = false 
   }, [mobileMenuOpen]);
 
   const navLinks = [
-    { label: t.nav.projects, href: "#projects" },
     { label: t.nav.skills, href: "#skills" },
-    { label: t.nav.about, href: "#about" },
+    { label: t.nav.projects, href: "#projects" },
     { label: t.nav.contact, href: "#contact" },
   ];
 

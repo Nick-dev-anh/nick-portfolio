@@ -6,33 +6,34 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nick-dev-anh.github
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Nick | AI & Computer Vision Engineer • Backend (.NET / Python)",
+  title: "Nick | Applied AI & Python Software Developer • LLM Workflows & Pipelines",
   description:
-    "Engineering portfolio of Nick (@Nick-dev-anh). Production-grade AI systems, real-time computer vision, intelligent automation, and resilient .NET / Python backend architectures.",
+    "Portfolio of Nick (@Nick-dev-anh). Applied AI, autonomous LLM workflows, intelligent Python automation, and resilient backend data pipelines.",
   icons: {
     icon: "/assets/logo.svg",
     shortcut: "/assets/logo.svg",
     apple: "/assets/logo.svg",
   },
   keywords: [
-    "AI Engineer",
-    "Computer Vision",
-    "Machine Learning",
-    "Python",
-    "C# .NET",
-    "OpenCV",
-    "YOLO",
+    "Applied AI Developer",
+    "Python Developer",
+    "LLM Workflows",
+    "Agentic AI",
+    "LangChain",
+    "LlamaIndex",
+    "Python Automation",
+    "Backend Data Pipelines",
+    "FastAPI",
     "Playwright",
     "Pydantic",
-    "Streamlit",
-    "Fraud Detection",
+    "Machine Learning",
     "Nick Dev"
   ],
   authors: [{ name: "Nick", url: "https://github.com/Nick-dev-anh" }],
   openGraph: {
-    title: "Nick | AI & Computer Vision Engineer",
+    title: "Nick | Applied AI & Python Software Developer",
     description:
-      "Production-grade AI systems, real-time computer vision, intelligent automation, and resilient .NET / Python architectures.",
+      "Applied AI, autonomous LLM workflows, intelligent Python automation, and resilient backend data pipelines.",
     type: "website",
     url: "https://github.com/Nick-dev-anh",
     images: [
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
         url: "/assets/linkedin_banner.png",
         width: 1584,
         height: 396,
-        alt: "Nick - AI & Computer Vision Engineer"
+        alt: "Nick - Applied AI & Python Software Developer"
       }
     ]
   }

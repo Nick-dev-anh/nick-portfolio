@@ -3,18 +3,18 @@ import { ProfileData } from "@/types";
 export const profileData: ProfileData = {
   name: "Nick",
   handle: "@Nick-dev-anh",
-  title: "AI Engineer • Computer Vision Engineer • Backend (.NET / Python) • Intelligent Automation Specialist",
-  statusText: "Available for freelance contracts & full-time roles",
+  title: "Applied AI & Python Software Developer • Python Automation, LLM Workflows & Backend Data Pipelines",
+  statusText: "Available for freelance contracts & full-time software developer roles",
   email: "nick.dev.anh@gmail.com",
   github: "https://github.com/Nick-dev-anh",
   linkedin: "https://www.linkedin.com/in/nick-dev-anh/",
   location: "Worldwide (Remote)",
   summary:
-    "Computer Science graduate engineering real-world AI pipelines, computer vision systems, and resilient backend architectures. I bridge the gap between machine learning models and high-performance, low-latency software.",
+    "Passionate Applied AI & Python Software Developer specializing in autonomous LLM workflows, intelligent Python automation, and resilient backend data pipelines. Driven by deep curiosity for emerging AI breakthroughs and crafting software that turns cutting-edge models into high-impact products.",
   aboutParagraphs: [
-    "I am a software engineer with a deep foundation in Computer Science, specializing in applied AI, Computer Vision, and high-throughput backend services. My focus is pragmatic: taking complex models and deploying them into dependable, maintainable software systems that solve real business problems.",
-    "I approach engineering with a first-principles mindset. I believe in writing clean, well-tested code, understanding system behavior from the ground up, and choosing the simplest architecture that solves the problem reliably. I prioritize low latency, deterministic execution, and maintainability over unnecessary complexity.",
-    "Beyond algorithms, I build robust backend architectures using C# (.NET) and Python, integrating high-performance databases, RESTful APIs, and automated CI/CD workflows."
+    "I am an applied AI software developer driven by an authentic enthusiasm for modern artificial intelligence, generative models, and intelligent automation. My focus is hands-on and builder-first: exploring the frontiers of LLM workflows, multi-agent frameworks, and high-throughput Python backends to build tools that solve genuine friction.",
+    "To me, software development is about relentless curiosity and craft. I love digging into how new models think, designing prompt chains and agentic loops with tools like LangChain and LlamaIndex, and turning messy data into clean, automated pipelines. Whether experimenting with local models or orchestrating enterprise APIs, I build with high standards for speed, clarity, and reliability.",
+    "Beyond model experimentation, I build robust, production-ready backend architectures and automated scripts using Python and modern cloud tooling, ensuring every system runs predictably, efficiently, and at scale."
   ],
   stats: [
     {
