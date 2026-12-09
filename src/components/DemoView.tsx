@@ -23,6 +23,8 @@ import { useTheme } from "@/context/ThemeContext";
 import { ClusterVisualizer3D } from "@/components/visualizers/ClusterVisualizer3D";
 import { RocCurveVisualizer } from "@/components/visualizers/RocCurveVisualizer";
 import { SemanticRadarVisualizer } from "@/components/visualizers/SemanticRadarVisualizer";
+import { RagPipelineVisualizer } from "@/components/visualizers/RagPipelineVisualizer";
+import { AgentTraceVisualizer } from "@/components/visualizers/AgentTraceVisualizer";
 import { NeuralBackground } from "@/components/background/NeuralBackground";
 
 interface DemoViewProps {
@@ -1423,6 +1425,16 @@ export function DemoView({ project }: DemoViewProps) {
 
           </div>
         )}
+
+        {/* ========================================================================= */}
+        {/* 4. RAG DOCUMENT ASSISTANT SIMULATOR                                       */}
+        {/* ========================================================================= */}
+        {project.id === "rag-document-assistant" && <RagPipelineVisualizer />}
+
+        {/* ========================================================================= */}
+        {/* 5. MULTI-TENANT AI SUPPORT AGENT SIMULATOR                                */}
+        {/* ========================================================================= */}
+        {project.id === "ai-support-agent" && <AgentTraceVisualizer />}
 
       </main>
 

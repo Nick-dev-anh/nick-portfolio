@@ -110,16 +110,19 @@
      - Hypnotic, flowing generative spline ribbon running on HTML5 Canvas at 60fps.
      - Dual-theme adaptive palette: Electric Neon Lime & Emerald in Dark Mode, Obsidian Charcoal & deep emerald in Light Mode.
 4. **Technical Arsenal & Skills Matrix (`SkillsMatrix.tsx` at `#skills`):**
-   - Positioned prominently above projects to emphasize core technical foundation in Python, LLM APIs, automation, and backend pipelines.
-   - Grouped into core domains with 3D tilt perspective category cards and highlight badges.
+   - Positioned prominently above projects to emphasize core technical foundation in Applied AI, LLMs, RAG, Agents, and Python/FastAPI backends.
+   - Grouped into 4 focused domains (`LLMs, RAG & AI Agents`, `Python Backend & APIs`, `Databases & Vector Stores`, `Core ML & Tooling`) with honest proficiency levels (`Core`, `Hands-on`, `Building With`, `Foundational`).
+   - Excludes unrelated legacy skills (C#/.NET, SQL Server, Playwright scraping, YOLO).
 5. **Applied Projects Showcase (`#projects`):**
-   - Staggered scroll-driven entrance reveals.
-   - 3D perspective card tilt on hover.
+   - Staggered scroll-driven entrance reveals (`projectsData.filter(p => p.featured)`).
+   - Active featured trio: `FraudGuard AI` (kept), `RAG Document Assistant` (new), `Multi-Tenant AI Support Agent` (new).
+   - Preserved legacy projects (`customer-persona-clustering`, `semantic-content-recommender`) remain in `projects.ts` with `featured: false` and working `/demo/[id]` routes for future re-activation.
    - Direct links to dedicated interactive simulator pages (`/demo/[id]`).
 6. **Interactive 3D & Dynamic Visualizers Showcase:**
    - **FraudGuard AI Dynamic ROC Curve (`RocCurveVisualizer.tsx`):** Interactive decision threshold ($\tau$) slider.
-   - **Customer Persona 3D Clustering Point Cloud (`ClusterVisualizer3D.tsx`):** Interactive 3D Canvas showing customer points in 3D PCA space.
-   - **Semantic Recommender Vector Compass (`SemanticRadarVisualizer.tsx`):** Multi-dimensional cosine similarity radar mapping query vectors against embeddings.
+   - **RAG Document Assistant Simulator (`RagPipelineVisualizer.tsx`):** Interactive chunk size/overlap & top-$k$ ChromaDB cosine retrieval + grounded answer simulator.
+   - **Multi-Tenant AI Support Agent Simulator (`AgentTraceVisualizer.tsx`):** Interactive LangGraph ReAct trace & tenant-isolation (`alice` vs `bob`) simulator.
+   - **Preserved Visualizers:** `ClusterVisualizer3D.tsx` & `SemanticRadarVisualizer.tsx` retained for archived demo routes.
 7. **Interactive Architecture Modals (`ArchModal.tsx`):**
    - Deep-dive into data pipelines, algorithmic trade-offs, and GitHub source links.
 8. **Contact & Direct Channels (`ContactForm.tsx`):**

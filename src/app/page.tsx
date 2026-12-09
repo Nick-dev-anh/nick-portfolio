@@ -133,16 +133,18 @@ export default function Home() {
                 </p>
               </Reveal>
 
-              {/* Project Cards Grid with Staggered Entrance */}
+              {/* Project Cards Grid with Staggered Entrance (Active Featured Projects) */}
               <StaggerContainer staggerDelay={0.12} className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-                {projectsData.map((project) => (
-                  <StaggerItem key={project.id} className="h-full">
-                    <ProjectCard
-                      project={project}
-                      onOpenArch={(p) => setSelectedProject(p)}
-                    />
-                  </StaggerItem>
-                ))}
+                {projectsData
+                  .filter((project) => project.featured)
+                  .map((project) => (
+                    <StaggerItem key={project.id} className="h-full">
+                      <ProjectCard
+                        project={project}
+                        onOpenArch={(p) => setSelectedProject(p)}
+                      />
+                    </StaggerItem>
+                  ))}
               </StaggerContainer>
 
             </div>

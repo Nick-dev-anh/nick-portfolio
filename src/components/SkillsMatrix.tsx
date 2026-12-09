@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { BrainCircuit, Server, Bot, Code2 } from "lucide-react";
+import { BrainCircuit, Server, Database, Bot, Code2 } from "lucide-react";
 import { skillsData } from "@/data/skills";
 import { useLanguage } from "@/context/LanguageContext";
 import { CardTilt } from "@/components/animation/CardTilt";
@@ -10,6 +10,7 @@ import { Reveal, StaggerContainer, StaggerItem } from "@/components/animation/Re
 const iconMap: Record<string, React.ReactNode> = {
   BrainCircuit: <BrainCircuit className="w-5 h-5 text-lime" />,
   Server: <Server className="w-5 h-5 text-lime" />,
+  Database: <Database className="w-5 h-5 text-lime" />,
   Bot: <Bot className="w-5 h-5 text-lime" />,
   Code2: <Code2 className="w-5 h-5 text-lime" />,
 };
@@ -18,10 +19,10 @@ export function SkillsMatrix() {
   const { t, language } = useLanguage();
 
   const categoryTranslations: Record<string, { title: string; desc: string }> = {
-    "AI, Machine Learning & Computer Vision": t.skills.categories.ai,
-    "Backend & Systems Architecture": t.skills.categories.backend,
-    "Intelligent Automation & Data Pipelines": t.skills.categories.automation,
-    "Modern Web & Developer Tools": t.skills.categories.web,
+    "LLMs, RAG & AI Agents": t.skills.categories.llmRag,
+    "Python Backend & APIs": t.skills.categories.pythonBackend,
+    "Databases & Vector Stores": t.skills.categories.databases,
+    "Core ML & Developer Tools": t.skills.categories.mlTools,
   };
 
   return (

@@ -2,60 +2,52 @@ import { SkillCategory } from "@/types";
 
 export const skillsData: SkillCategory[] = [
   {
-    title: "AI, Machine Learning & Computer Vision",
-    description: "Building production deep learning models, vision pipelines, and real-time inference systems.",
+    title: "LLMs, RAG & AI Agents",
+    description: "Building retrieval pipelines, tool-calling workflows, and stateful ReAct agents with Gemini and LangGraph.",
     iconName: "BrainCircuit",
     skills: [
-      { name: "Python", proficiency: "Production", highlight: true },
-      { name: "OpenCV", proficiency: "Production", highlight: true },
-      { name: "PyTorch & CNNs", proficiency: "Advanced", highlight: true },
-      { name: "YOLO Object Detection", proficiency: "Advanced", highlight: true },
-      { name: "Scikit-Learn", proficiency: "Production", highlight: true },
-      { name: "Imbalanced Learning (Balanced RF)", proficiency: "Production" },
-      { name: "TF-IDF & Cosine Similarity", proficiency: "Production" },
-      { name: "Prompt Engineering & LLMs", proficiency: "Advanced" }
+      { name: "LangGraph & ReAct Loops", proficiency: "Hands-on", highlight: true },
+      { name: "RAG Pipelines", proficiency: "Core", highlight: true },
+      { name: "Tool & Function Calling", proficiency: "Hands-on", highlight: true },
+      { name: "Google Gemini API", proficiency: "Core", highlight: true },
+      { name: "ChromaDB & Embeddings", proficiency: "Hands-on" },
+      { name: "Prompt Engineering", proficiency: "Hands-on" }
     ]
   },
   {
-    title: "Backend & Systems Architecture",
-    description: "Designing low-latency services, structured databases, and resilient APIs.",
+    title: "Python Backend & APIs",
+    description: "Designing async REST services, Pydantic V2 schemas, and JWT-authenticated endpoints with FastAPI.",
     iconName: "Server",
     skills: [
-      { name: "C# (.NET)", proficiency: "Production", highlight: true },
-      { name: "Microsoft SQL Server", proficiency: "Production", highlight: true },
-      { name: "RESTful API Design", proficiency: "Production", highlight: true },
-      { name: "Clean Architecture & DI", proficiency: "Advanced" },
-      { name: "Entity Framework Core", proficiency: "Advanced" },
-      { name: "Relational Schema Design", proficiency: "Production" },
-      { name: "Microservices & Asynchronous Tasks", proficiency: "Advanced" }
+      { name: "Python 3.12", proficiency: "Core", highlight: true },
+      { name: "FastAPI", proficiency: "Core", highlight: true },
+      { name: "Asyncio & httpx", proficiency: "Hands-on", highlight: true },
+      { name: "Pydantic V2", proficiency: "Hands-on", highlight: true },
+      { name: "JWT Auth & bcrypt", proficiency: "Building With" },
+      { name: "RESTful APIs", proficiency: "Core" }
     ]
   },
   {
-    title: "Intelligent Automation & Data Pipelines",
-    description: "Autonomous data harvesting, browser emulation, and schema validation engines.",
-    iconName: "Bot",
+    title: "Databases & Vector Stores",
+    description: "Working with ChromaDB cosine search, async SQLAlchemy 2.0, and clean relational schemas.",
+    iconName: "Database",
     skills: [
-      { name: "Playwright Automation", proficiency: "Production", highlight: true },
-      { name: "Pydantic Schemas", proficiency: "Production", highlight: true },
-      { name: "BeautifulSoup4", proficiency: "Production" },
-      { name: "Pandas & NumPy", proficiency: "Production", highlight: true },
-      { name: "Dynamic JS Scraping", proficiency: "Production" },
-      { name: "Automated Data Cleaners", proficiency: "Production" },
-      { name: "Excel / OpenPyXL Delivery", proficiency: "Production" }
+      { name: "ChromaDB (Cosine Search)", proficiency: "Hands-on", highlight: true },
+      { name: "SQLAlchemy 2.0 (Async)", proficiency: "Hands-on", highlight: true },
+      { name: "SQLite & SQL", proficiency: "Core", highlight: true },
+      { name: "Relational Schema Design", proficiency: "Building With" }
     ]
   },
   {
-    title: "Modern Web & Developer Tools",
-    description: "High-performance frontends, version control, and development environments.",
+    title: "Core ML & Developer Tools",
+    description: "Applying Scikit-Learn, Pandas, NumPy, PyTorch fundamentals, Git, and async Pytest suites.",
     iconName: "Code2",
     skills: [
-      { name: "TypeScript", proficiency: "Advanced", highlight: true },
-      { name: "Next.js 15 & React 19", proficiency: "Advanced", highlight: true },
-      { name: "Tailwind CSS", proficiency: "Production", highlight: true },
-      { name: "Git & GitHub Actions", proficiency: "Production", highlight: true },
-      { name: "Streamlit UI", proficiency: "Production" },
-      { name: "Modern HTML5 & CSS3", proficiency: "Production" },
-      { name: "Linux / Bash Shell", proficiency: "Proficient" }
+      { name: "PyTorch", proficiency: "Foundational" },
+      { name: "Scikit-Learn", proficiency: "Hands-on", highlight: true },
+      { name: "Pandas & NumPy", proficiency: "Core", highlight: true },
+      { name: "Git & GitHub", proficiency: "Core", highlight: true },
+      { name: "Pytest (Async Testing)", proficiency: "Building With" }
     ]
   }
 ];

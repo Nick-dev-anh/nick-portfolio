@@ -84,10 +84,10 @@ export interface Translations {
     heading: string;
     subheading: string;
     categories: {
-      ai: { title: string; desc: string };
-      backend: { title: string; desc: string };
-      automation: { title: string; desc: string };
-      web: { title: string; desc: string };
+      llmRag: { title: string; desc: string };
+      pythonBackend: { title: string; desc: string };
+      databases: { title: string; desc: string };
+      mlTools: { title: string; desc: string };
     };
   };
   about: {
@@ -289,13 +289,13 @@ export const translations: Record<Language, Translations> = {
       editorialGreeting: "Hi,",
       editorialNamePrefix: "I'm",
       editorialRole: "Applied AI & Python Developer",
-      editorialSubtitle: "Python Automation, LLM Workflows & Backend Data Pipelines",
+      editorialSubtitle: "Applied AI, RAG Pipelines, LangGraph Agents & FastAPI Backends",
       editorialBtn: "Explore Skills & Systems",
     },
     projects: {
       badge: "// PRODUCTION CASE STUDIES",
       heading: "Featured Engineering Systems",
-      subheading: "Ready-to-inspect architectures handling severe class imbalance, high-dimensional clustering, and semantic NLP retrieval.",
+      subheading: "Hands-on systems covering RAG document retrieval, multi-tenant LangGraph agents, and imbalanced fraud detection.",
       demoBtn: "Launch Project Demo",
       howItWorksBtn: "How It Works",
       githubBtn: "GitHub Code",
@@ -319,28 +319,40 @@ export const translations: Record<Language, Translations> = {
           category: "NLP & Search",
           description: "A semantic recommendation system that analyzes text transcripts, synopses, and themes using TF-IDF vectorization and cosine similarity to deliver context-aware, hyper-relevant media recommendations.",
         },
+        "rag-document-assistant": {
+          title: "RAG Document Assistant",
+          subtitle: "FastAPI Document Ingestion, ChromaDB Retrieval & Grounded Q&A",
+          category: "Applied AI & RAG",
+          description: "An end-to-end RAG backend built with FastAPI, ChromaDB, and the Google Gemini API. Ingests documents into overlapping paragraph chunks and answers questions strictly from retrieved context with refusal guardrails.",
+        },
+        "ai-support-agent": {
+          title: "Multi-Tenant AI Support Agent",
+          subtitle: "LangGraph ReAct Agent with JWT Auth, Async SQL & ChromaDB Tools",
+          category: "AI Agents & Backend",
+          description: "A multi-tenant customer support agent built with FastAPI, LangGraph, async SQLAlchemy 2.0, and ChromaDB. Uses closure-bound tools and JWT auth to isolate user order lookups and policy retrieval.",
+        },
       },
     },
     skills: {
       badge: "// TECHNICAL ARSENAL",
-      heading: "Production Skills & Technologies",
-      subheading: "A comprehensive matrix of frameworks, systems, and engineering disciplines I use to architect dependable software.",
+      heading: "Core Skills & Technologies",
+      subheading: "The Applied AI, Python backend, and data tools I actively build and learn with.",
       categories: {
-        ai: {
-          title: "AI, Machine Learning & Computer Vision",
-          desc: "Building production deep learning models, vision pipelines, and real-time inference systems.",
+        llmRag: {
+          title: "LLMs, RAG & AI Agents",
+          desc: "Building retrieval pipelines, tool-calling workflows, and stateful ReAct agents with Gemini and LangGraph.",
         },
-        backend: {
-          title: "Backend & Systems Architecture",
-          desc: "Designing low-latency services, structured databases, and resilient APIs.",
+        pythonBackend: {
+          title: "Python Backend & APIs",
+          desc: "Designing async REST services, Pydantic V2 schemas, and JWT-authenticated endpoints with FastAPI.",
         },
-        automation: {
-          title: "Intelligent Automation & Data Pipelines",
-          desc: "Autonomous data harvesting, browser emulation, and schema validation engines.",
+        databases: {
+          title: "Databases & Vector Stores",
+          desc: "Working with ChromaDB cosine search, async SQLAlchemy 2.0, and clean relational schemas.",
         },
-        web: {
-          title: "Modern Web & Developer Tools",
-          desc: "High-performance frontends, version control, and development environments.",
+        mlTools: {
+          title: "Core ML & Developer Tools",
+          desc: "Applying Scikit-Learn, Pandas, NumPy, PyTorch fundamentals, Git, and async Pytest suites.",
         },
       },
     },
@@ -552,13 +564,13 @@ export const translations: Record<Language, Translations> = {
       editorialGreeting: "سلام،",
       editorialNamePrefix: "من",
       editorialRole: "توسعه‌دهنده هوش مصنوعی کاربردی و پایتون",
-      editorialSubtitle: "اتوماسیون پایتون، گردش‌کارهای LLM و خطوط داده بک‌اند",
+      editorialSubtitle: "هوش مصنوعی کاربردی، پایپ‌لاین‌های RAG، عامل‌های LangGraph و بک‌اند FastAPI",
       editorialBtn: "مشاهدهٔ مهارت‌ها و سیستم‌ها",
     },
     projects: {
       badge: "// پروژه‌های شاخص مهندسی",
       heading: "سیستم‌های توسعه‌یافته و آماده پروداکشن",
-      subheading: "معماری‌های عملیاتی برای مدیریت عدم توازن شدید داده‌ها در تشخیص تقلب، خوشه‌بندی چندبُعدی کاربران و موتور جستجوی معنایی NLP.",
+      subheading: "سیستم‌های عملی در زمینهٔ بازیابی اسناد با RAG، عامل‌های چندمستأجرهٔ LangGraph و تشخیص تقلب در داده‌های نامتوازن.",
       demoBtn: "اجرای دمو زنده سیستم",
       howItWorksBtn: "معماری و نحوه کارکرد",
       githubBtn: "سورس‌کد در گیت‌هاب",
@@ -582,28 +594,40 @@ export const translations: Record<Language, Translations> = {
           category: "NLP & Search",
           description: "سیستم پیشنهاد هوشمند محتوا که مفاهیم و متون را با بردارسازی غیرخطی TF-IDF و ماتریس تشابه کسینوسی پردازش کرده و مرتبط‌ترین نتایج را بر اساس مفهوم ارائه می‌دهد.",
         },
+        "rag-document-assistant": {
+          title: "دستیار هوشمند اسناد (RAG)",
+          subtitle: "دریافت اسناد با FastAPI، بازیابی ChromaDB و پرسش‌وپاسخ مستند",
+          category: "Applied AI & RAG",
+          description: "یک بک‌اند کامل RAG ساخته‌شده با FastAPI، ChromaDB و API جمینای گوگل؛ اسناد متنی را به بخش‌های هم‌پوشان تقسیم کرده و پاسخ‌ها را صرفاً بر پایهٔ متن بازیابی‌شده و همراه با ارجاع به منبع تولید می‌کند.",
+        },
+        "ai-support-agent": {
+          title: "عامل پشتیبانی هوشمند چندمستأجره",
+          subtitle: "عامل ReAct با LangGraph، احراز هویت JWT، دیتابیس ناهمگام و ابزارهای ChromaDB",
+          category: "AI Agents & Backend",
+          description: "عامل پشتیبانی مشتری با FastAPI، LangGraph، SQLAlchemy 2.0 ناهمگام و ChromaDB؛ کاربران احراز هویت‌شده از طریق حلقهٔ استدلال ReAct به سفارش‌های خود در SQLite و اسناد خط‌مشی دسترسی دارند و جداسازی دادهٔ هر کاربر تضمین می‌شود.",
+        },
       },
     },
     skills: {
       badge: "// جعبه‌ابزار و مهارت‌های فنی",
-      heading: "مهارت‌های فنی و ابزارهای پروداکشن",
-      subheading: "مجموعه‌ای از فریم‌ورک‌ها، ابزارها و استانداردهای مهندسی که برای توسعه نرم‌افزارهای مطمئن، سریع و مقیاس‌پذیر به کار می‌برم.",
+      heading: "مهارت‌ها و ابزارهای کلیدی",
+      subheading: "مجموعهٔ ابزارهای هوش مصنوعی کاربردی، بک‌اند پایتون و پایگاه‌داده که به‌صورت عملی با آن‌ها سیستم می‌سازم.",
       categories: {
-        ai: {
-          title: "هوش مصنوعی، یادگیری ماشین و Computer Vision",
-          desc: "طراحی و پیاده‌سازی مدل‌های دیپ لرنینگ، پایپ‌لاین‌های پردازش تصویر و سیستم‌های استنتاج بلادرنگ.",
+        llmRag: {
+          title: "مدل‌های زبانی، RAG و عامل‌های هوشمند",
+          desc: "پیاده‌سازی پایپ‌لاین‌های بازیابی، فراخوانی ابزارها (Tool Calling) و عامل‌های ReAct با Gemini و LangGraph.",
         },
-        backend: {
-          title: "معماری سیستم و توسعه بک‌اند (.NET و Python)",
-          desc: "طراحی سرویس‌های با تاخیر پایین، بهینه‌سازی دیتابیس‌ها و ساخت APIهای مقیاس‌پذیر و پایدار.",
+        pythonBackend: {
+          title: "بک‌اند پایتون و APIها",
+          desc: "طراحی سرویس‌های ناهمگام REST، اعتبارسنجی با Pydantic V2 و احراز هویت JWT در FastAPI.",
         },
-        automation: {
-          title: "اتوماسیون هوشمند و خطوط پردازش داده",
-          desc: "استخراج خودکار داده‌ها با Playwright، اعتبارسنجی ساختار داده با Pydantic و ساخت پایپ‌لاین‌های استاندارد.",
+        databases: {
+          title: "پایگاه‌های داده و ذخیره‌سازی برداری",
+          desc: "کار با جستجوی کسینوسی در ChromaDB، SQLAlchemy 2.0 ناهمگام و طراحی اسکیمای رابطه‌ای.",
         },
-        web: {
-          title: "توسعه وب مدرن و ابزارهای مهندسی",
-          desc: "فرانت‌اندهای بهینه‌سازی‌شده با Next.js و React، سیستم‌های کنترل نسخه با گیت و فرآیندهای CI/CD.",
+        mlTools: {
+          title: "یادگیری ماشین پایه و ابزارهای توسعه",
+          desc: "استفاده از Scikit-Learn، Pandas، NumPy، مبانی PyTorch، گیت و تست‌های ناهمگام با Pytest.",
         },
       },
     },

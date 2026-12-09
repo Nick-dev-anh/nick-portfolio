@@ -16,7 +16,13 @@ export interface Project {
   id: string;
   title: string;
   subtitle: string;
-  category: "Machine Learning" | "Computer Vision" | "NLP & Search" | "Intelligent Automation";
+  category:
+    | "Machine Learning"
+    | "Computer Vision"
+    | "NLP & Search"
+    | "Intelligent Automation"
+    | "Applied AI & RAG"
+    | "AI Agents & Backend";
   description: string;
   problem: string;
   solution: string;
@@ -31,7 +37,7 @@ export interface Project {
 
 export interface SkillItem {
   name: string;
-  proficiency: "Production" | "Advanced" | "Proficient";
+  proficiency: "Core" | "Hands-on" | "Building With" | "Foundational";
   highlight?: boolean;
 }
 

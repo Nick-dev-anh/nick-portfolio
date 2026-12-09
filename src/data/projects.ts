@@ -99,7 +99,7 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "https://github.com/Nick-dev-anh/customer-segmentation-clustering",
     liveUrl: "http://localhost:8502",
-    featured: true,
+    featured: false,
     pipeline: [
       {
         step: 1,
@@ -168,7 +168,7 @@ export const projectsData: Project[] = [
     ],
     githubUrl: "https://github.com/Nick-dev-anh/ted-talks-recommender",
     liveUrl: "http://localhost:8503",
-    featured: true,
+    featured: false,
     pipeline: [
       {
         step: 1,
@@ -207,6 +207,143 @@ export const projectsData: Project[] = [
       "Implemented sublinear term frequency scaling (1 + log(tf)) to prevent high-frequency conversational terms from disproportionately dominating mathematical vector projections.",
       "Leveraged sparse matrix dot-product equivalence of cosine similarity on L2-normalized vectors to achieve sub-20ms multi-thousand document retrieval without heavy GPU dependencies.",
       "Fused pure semantic vector proximity with normalized engagement metrics in a hybrid re-ranker, resolving the cold-start and niche-relevance dilemma."
+    ]
+  },
+  {
+    id: "rag-document-assistant",
+    title: "RAG Document Assistant",
+    subtitle: "FastAPI Document Ingestion, ChromaDB Retrieval & Grounded Q&A",
+    category: "Applied AI & RAG",
+    description:
+      "An end-to-end Retrieval-Augmented Generation (RAG) backend built with FastAPI, ChromaDB, and the Google Gemini API. It ingests Markdown and plain-text documents, indexes overlapping paragraph chunks with vector embeddings, and answers questions strictly from retrieved context with source citations and refusal guardrails.",
+    problem:
+      "General-purpose LLM prompts hallucinate or guess when asked about private documentation, internal notes, or project-specific details that do not exist in their pretraining weights.",
+    solution:
+      "Built an async FastAPI ingestion and query pipeline that splits documents into overlapping paragraph chunks, stores embeddings in ChromaDB with cosine distance, retrieves the top-k matching chunks, and enforces a grounded prompt template that cites sources or refuses when context is insufficient.",
+    metrics: [
+      { label: "Vector Store", value: "ChromaDB" },
+      { label: "Distance Metric", value: "Cosine" },
+      { label: "API Layer", value: "FastAPI Async" },
+      { label: "Guardrail", value: "Grounded Refusal" }
+    ],
+    techStack: [
+      "Python 3.12",
+      "FastAPI",
+      "ChromaDB",
+      "Google Gemini API",
+      "Pydantic V2",
+      "Asyncio",
+      "Pytest"
+    ],
+    githubUrl: "https://github.com/Nick-dev-anh/rag-document-assistant",
+    featured: true,
+    pipeline: [
+      {
+        step: 1,
+        title: "Paragraph & Overlap Chunking",
+        description: "Splits uploaded documents into clean, overlapping text chunks.",
+        technicalDetail:
+          "Normalizes whitespace and segments Markdown or plain-text files along paragraph boundaries with configurable chunk size and token/character overlap so context is not lost across split edges.",
+        badge: "Chunking"
+      },
+      {
+        step: 2,
+        title: "ChromaDB Cosine Indexing",
+        description: "Embeds each chunk and persists vectors with source metadata in ChromaDB.",
+        technicalDetail:
+          "Generates dense vector embeddings via the Gemini embedding model and stores them in a persistent ChromaDB collection configured with hnsw:space = cosine for normalized angular similarity.",
+        badge: "ChromaDB"
+      },
+      {
+        step: 3,
+        title: "Top-K Semantic Retrieval",
+        description: "Queries ChromaDB to fetch the most relevant context chunks for a user question.",
+        technicalDetail:
+          "Embeds the incoming user query, runs a top-k nearest-neighbor search against ChromaDB, and filters results by similarity score before assembling the prompt context window.",
+        badge: "Top-K Search"
+      },
+      {
+        step: 4,
+        title: "Grounded Gemini Generation & Refusal Guardrail",
+        description: "Generates answers strictly from retrieved chunks and refuses unsupported queries.",
+        technicalDetail:
+          "Prompts the Gemini model with explicit grounding instructions and chunk citations; if no chunk passes the relevance threshold or the answer is absent from context, the system returns a deterministic refusal instead of hallucinating.",
+        badge: "Grounded LLM"
+      }
+    ],
+    keyDecisions: [
+      "Used paragraph-aware chunking with overlap rather than fixed-size character slicing to keep complete thoughts intact for embedding.",
+      "Configured ChromaDB with cosine distance so retrieval scores remain comparable regardless of chunk length variations.",
+      "Enforced a strict refusal guardrail in both the retrieval threshold and system prompt to prevent ungrounded answers on out-of-scope questions."
+    ]
+  },
+  {
+    id: "ai-support-agent",
+    title: "Multi-Tenant AI Support Agent",
+    subtitle: "LangGraph ReAct Agent with JWT Auth, Async SQL & ChromaDB Tools",
+    category: "AI Agents & Backend",
+    description:
+      "A multi-tenant customer support agent built with FastAPI, LangGraph, async SQLAlchemy 2.0, and ChromaDB. Authenticated users interact with a ReAct reasoning loop that queries their own order records in SQLite and company policy documents in ChromaDB while strictly isolating tenant data.",
+    problem:
+      "Support agents need to combine structured database lookups (such as order status) with unstructured policy search, without letting prompt injection or LLM tool arguments leak another user's records.",
+    solution:
+      "Implemented JWT and bcrypt authentication in FastAPI, bound the authenticated user ID via Python closures to LangGraph tools so the model cannot forge tenant IDs, and paired MemorySaver conversation checkpointing with hybrid async SQL and ChromaDB retrieval.",
+    metrics: [
+      { label: "Agent Loop", value: "LangGraph ReAct" },
+      { label: "Auth & Security", value: "JWT + bcrypt" },
+      { label: "Database", value: "Async SQLAlchemy" },
+      { label: "Isolation", value: "Closure-Bound" }
+    ],
+    techStack: [
+      "Python 3.12",
+      "LangGraph",
+      "FastAPI",
+      "SQLAlchemy 2.0",
+      "ChromaDB",
+      "JWT & bcrypt",
+      "Pydantic V2",
+      "Google Gemini API"
+    ],
+    githubUrl: "https://github.com/Nick-dev-anh/ai-support-agent",
+    featured: true,
+    pipeline: [
+      {
+        step: 1,
+        title: "JWT & bcrypt Authentication",
+        description: "Secures agent endpoints with hashed credentials and signed bearer tokens.",
+        technicalDetail:
+          "Hashes user passwords with bcrypt and issues short-lived JWT access tokens via FastAPI dependencies, resolving the verified tenant identity before any agent graph runs.",
+        badge: "JWT Auth"
+      },
+      {
+        step: 2,
+        title: "Closure-Bound Tenant Tools",
+        description: "Binds the authenticated user ID directly inside Python tool closures.",
+        technicalDetail:
+          "Constructs per-request LangGraph tools where user_id is captured from the verified JWT dependency via closure rather than exposed as an LLM-supplied parameter, preventing cross-tenant data access.",
+        badge: "Tenant Isolation"
+      },
+      {
+        step: 3,
+        title: "LangGraph ReAct & MemorySaver",
+        description: "Orchestrates multi-step reasoning, tool execution, and conversation memory.",
+        technicalDetail:
+          "Runs a stateful LangGraph ReAct loop with MemorySaver thread checkpointing so the agent can decide when to call SQL or policy tools and retain context across follow-up turns.",
+        badge: "LangGraph"
+      },
+      {
+        step: 4,
+        title: "Hybrid SQL + Policy Retrieval",
+        description: "Combines async SQLAlchemy order queries with ChromaDB policy search.",
+        technicalDetail:
+          "Routes structured account and order questions to async SQLAlchemy 2.0 queries on SQLite while delegating shipping, refund, and SLA questions to ChromaDB vector retrieval.",
+        badge: "Hybrid Tools"
+      }
+    ],
+    keyDecisions: [
+      "Bound tenant identity via Python closures instead of passing user_id as a tool argument so prompt injection cannot trick the LLM into querying another user's rows.",
+      "Used async SQLAlchemy 2.0 with aiosqlite alongside FastAPI to keep database I/O non-blocking during concurrent agent requests.",
+      "Separated structured transactional lookups (SQL) from unstructured FAQ/policy search (ChromaDB) as distinct LangGraph tools for clearer reasoning traces."
     ]
   }
 ];
