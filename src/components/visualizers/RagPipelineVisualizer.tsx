@@ -268,9 +268,9 @@ export function RagPipelineVisualizer() {
   const generatedAnswer = useMemo(() => {
     if (!isGrounded || topChunks.length === 0) {
       return isFa
-        ? `پاسخ ایمن (Refusal): بیشینه شباهت کسینوسی بازیابی‌شده (${maxScore.toFixed(
+        ? `پاسخ داده نشد: بیشترین شباهت کسینوسی پیداشده (${maxScore.toFixed(
             2
-          )}) کمتر از آستانه اطمینان (0.35) است. برای جلوگیری از توهم (Hallucination)، مدل از تولید پاسخ خارج از اسناد خودداری کرد.`
+          )}) کمتر از حد اطمینان (0.35) است. برای اینکه مدل حدس نزند و جواب نادرست نسازد، پاسخ متوقف شد.`
         : `Safe Refusal: Maximum retrieved cosine similarity (${maxScore.toFixed(
             2
           )}) fell below the 0.35 grounding threshold. Per system guardrail, Gemini refuses to speculate outside the indexed ChromaDB context.`;
@@ -281,18 +281,18 @@ export function RagPipelineVisualizer() {
 
     if (primaryTopic === "returns") {
       return isFa
-        ? `مشتریان می‌توانند محصولات سخت‌افزاری را تا ۳۰ روز پس از تحویل از طریق پورتال RMA مرجوع کنند. کالاهای بازنشده ۱۰۰٪ بازپرداخت می‌شوند و سخت‌افزارهای بازشده (در صورت سالم بودن) شامل ۱۵٪ کارمزد بازرسی و انبارداری هستند. ${citations}`
+        ? `مشتری‌ها تا ۳۰ روز بعد از تحویل می‌توانند سخت‌افزارها را از پورتال RMA برگردانند. کالای بازنشده ۱۰۰٪ هزینه را پس می‌گیرد و کالای بازشده (در صورت سالم بودن) ۱۵٪ کارمزد انبارداری دارد. ${citations}`
         : `Hardware products can be returned within 30 calendar days via the self-service RMA portal. Unopened items receive a full 100% refund within 5–7 business days, whereas opened non-defective electronics incur a 15% inspection and restocking fee. ${citations}`;
     }
 
     if (primaryTopic === "shipping") {
       return isFa
-        ? `ارسال استاندارد ۳ تا ۵ روز کاری و ارسال اکسپرس ۲۴ ساعته است. در صورتی که تاخیر گمرک یا شرکت حمل از ۴۸ ساعت فراتر رود، تیکت اولویت‌دار SHIP-ESC برای تیم لجستیک سطح ۲ ثبت می‌شود. ${citations}`
+        ? `ارسال عادی ۳ تا ۵ روز کاری و ارسال سریع ۲۴ ساعته است. اگر تاخیر گمرک یا شرکت پست از ۴۸ ساعت بیشتر شود، یک تیکت فوری (SHIP-ESC) برای تیم لجستیک باز می‌شود. ${citations}`
         : `Standard shipping takes 3–5 business days (24h dispatch for Express Air). Any carrier or customs delay exceeding 48 hours past the SLA window must be escalated to Tier-2 Logistics with a SHIP-ESC priority ticket. ${citations}`;
     }
 
     return isFa
-      ? `تمامی درخواست‌های عملیاتی نیازمند توکن OAuth 2.0 Bearer JWT با عمر ۱۵ دقیقه هستند. کلیدهای X-API-Key هر ۹۰ روز چرخش می‌یابند و محدودیت نرخ درخواست ۱۲۰ درخواست در دقیقه (خطای HTTP 429) اعمال می‌شود. ${citations}`
+      ? `درخواست‌ها به توکن OAuth 2.0 Bearer JWT با اعتبار ۱۵ دقیقه نیاز دارند. کلیدهای X-API-Key هر ۹۰ روز عوض می‌شوند و سقف درخواست ۱۲۰ مورد در دقیقه (خطای HTTP 429) است. ${citations}`
       : `Production endpoints require an OAuth 2.0 Bearer JWT (15-minute TTL) in the Authorization header, with X-API-Key rotation every 90 days. Traffic is capped at 120 req/min via a sliding window, returning HTTP 429 + Retry-After when exceeded. ${citations}`;
   }, [isGrounded, topChunks, maxScore, isFa]);
 
@@ -305,13 +305,13 @@ export function RagPipelineVisualizer() {
             <Database className="w-5 h-5 text-emerald-700 dark:text-lime" />
             <span>
               {isFa
-                ? "شبیه‌ساز تعاملی خط لوله RAG و بازیابی برداری"
+                ? "شبیه‌ساز دستیار اسناد (RAG) و جست‌وجوی برداری"
                 : "Interactive RAG Chunking & ChromaDB Retrieval Simulator"}
             </span>
           </h2>
           <p className="text-xs font-mono text-slate-700 dark:text-slate-muted mt-1 font-medium">
             {isFa
-              ? "تنظیم زنده اندازه قطعه (Chunk Size)، همپوشانی (Overlap)، Top-K و بررسی محافظ ضدتوهم Gemini"
+              ? "تنظیم اندازهٔ تکه‌ها (Chunk Size)، هم‌پوشانی (Overlap)، تعداد نتایج (Top-K) و تست پاسخ‌گویی بر اساس متن"
               : "Live RecursiveCharacterTextSplitter tuning, simulated ChromaDB cosine scoring & Gemini citation guardrails"}
           </p>
         </div>
@@ -445,7 +445,7 @@ export function RagPipelineVisualizer() {
             }}
             placeholder={
               isFa
-                ? "سوال خود را درباره اسناد سازمانی وارد کنید..."
+              ? "سوال خود را دربارهٔ اسناد بنویسید..."
                 : "Ask a question against the indexed knowledge base..."
             }
             className="w-full rounded-xl bg-slate-950 text-white border border-slate-800 focus:border-lime/60 focus:outline-none py-3 pl-10 pr-4 rtl:pl-4 rtl:pr-10 text-sm font-mono placeholder:text-slate-500"
@@ -465,7 +465,7 @@ export function RagPipelineVisualizer() {
           <div className="flex items-center space-x-2 rtl:space-x-reverse text-xs font-mono font-bold">
             <Sparkles className={`w-4 h-4 ${isGrounded ? "text-lime" : "text-amber-400"}`} />
             <span>
-              {isFa ? "خروجی تولیدی Gemini (مبتنی بر اسناد)" : "Gemini Grounded Synthesis"}
+              {isFa ? "پاسخ Gemini (فقط از متن بازیابی‌شده)" : "Gemini Grounded Synthesis"}
             </span>
           </div>
 
@@ -484,10 +484,10 @@ export function RagPipelineVisualizer() {
             <span>
               {isGrounded
                 ? isFa
-                  ? "مستند به بافت بازیابی‌شده (Grounded)"
+                  ? "مستند به متن بازیابی‌شده"
                   : "Grounded in retrieved context"
                 : isFa
-                  ? "بافت ناکافی ← رد پاسخ (Refusal)"
+                  ? "اطلاعات کافی نیست ← پاسخ داده نشد"
                   : "Insufficient context -> Refusal"}
             </span>
           </div>
