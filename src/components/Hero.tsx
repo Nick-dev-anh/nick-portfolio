@@ -113,7 +113,7 @@ export function Hero({ isLoading = false, skipWave = false }: HeroProps) {
               transition={seaWaveTransition(1.10, 1.40)}
               className={`font-extrabold tracking-tight text-slate-950 dark:text-white leading-[1.02] select-none origin-bottom-left rtl:origin-bottom-right ${
                 isRTL
-                  ? "text-3xl sm:text-5xl lg:text-6xl xl:text-7xl"
+                  ? "text-3xl sm:text-4xl lg:text-5xl xl:text-6xl"
                   : "text-4xl sm:text-6xl lg:text-7xl xl:text-8xl"
               }`}
             >
@@ -141,7 +141,7 @@ export function Hero({ isLoading = false, skipWave = false }: HeroProps) {
                   </span>
                   <span className="text-slate-950 dark:text-white">ick</span>
                 </span>
-                ,
+                {isRTL ? "،" : ","}
               </motion.span>
 
               {/* Line 3: Role - Surges up at t = 1600ms */}

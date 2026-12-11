@@ -563,7 +563,7 @@ export const translations: Record<Language, Translations> = {
       statusDesc: "آماده برای همکاری در پروژه‌های فریلنسری یا موقعیت‌های شغلی مرتبط با هوش مصنوعی و بک‌اند پایتون.",
       editorialGreeting: "سلام،",
       editorialNamePrefix: "من",
-      editorialRole: "توسعه‌دهندهٔ هوش مصنوعی کاربردی و پایتون",
+      editorialRole: "توسعه‌دهندهٔ هوش مصنوعی کاربردی و پایتون هستم",
       editorialSubtitle: "هوش مصنوعی کاربردی، سیستم‌های RAG، عامل‌های LangGraph و بک‌اند FastAPI",
       editorialBtn: "دیدن مهارت‌ها و پروژه‌ها",
     },
