@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://nick-dev-anh.github.io";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://hamidaskari.site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     description:
       "Applied AI, autonomous LLM workflows, intelligent Python automation, and resilient backend data pipelines.",
     type: "website",
-    url: "https://github.com/Nick-dev-anh",
+    url: siteUrl,
     images: [
       {
         url: "/assets/linkedin_banner.png",
