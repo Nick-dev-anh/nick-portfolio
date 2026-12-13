@@ -31,19 +31,26 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Nick", url: "https://github.com/Nick-dev-anh" }],
   openGraph: {
-    title: "Nick | Applied AI & Python Software Developer",
+    title: "Nick | Applied AI & Python Developer",
     description:
-      "Applied AI, autonomous LLM workflows, intelligent Python automation, and resilient backend data pipelines.",
+      "Building grounded LLM applications, RAG systems, LangGraph AI agents, and FastAPI backends.",
     type: "website",
     url: siteUrl,
     images: [
       {
-        url: "/assets/linkedin_banner.png",
-        width: 1584,
-        height: 396,
-        alt: "Nick - Applied AI & Python Software Developer"
+        url: "/assets/og_banner.png",
+        width: 1200,
+        height: 630,
+        alt: "Nick - Applied AI & Python Developer"
       }
     ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Nick | Applied AI & Python Developer",
+    description:
+      "Building grounded LLM applications, RAG systems, LangGraph AI agents, and FastAPI backends.",
+    images: ["/assets/og_banner.png"]
   }
 };
 
